@@ -110,3 +110,29 @@ nav.menu .dd>button.cta:hover{background:var(--naranja);filter:brightness(1.08)}
 .dd.der .sub{left:auto;right:0;min-width:280px}
 .dd.der .sub a small{display:block;font-size:.78rem;color:var(--suave);font-weight:400}
 @media(max-width:1180px){nav.menu .dd.der{order:-1;margin-bottom:6px}nav.menu .dd>button.cta{margin:0;width:100%;text-align:left}.dd.der .sub a small{color:rgba(255,255,255,.75)}}
+
+/* ===== TEMA OSCURO AZUL tipo vidrio (10 dic 2026). Para volver al diseño claro, borrar desde aquí hasta FIN TEMA OSCURO. ===== */
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap');
+:root{--azul:#8FCBFF;--azul-osc:#06162B;--celeste:#4A9BE8;--naranja:#4A9BE8;--cta-txt:#041021;--oro-osc:#8FCBFF;--oro-suave:rgba(74,155,232,.12);--fondo:#040D1A;--fondo2:rgba(74,155,232,.10);--sup:rgba(255,255,255,.045);--texto:#E6EEF7;--suave:#A9BACB;--borde:rgba(74,155,232,.24);color-scheme:dark}
+body{background:radial-gradient(900px 620px at 18% 4%,rgba(74,155,232,.28),transparent 70%),radial-gradient(900px 700px at 92% 45%,rgba(24,102,176,.22),transparent 70%),#040D1A fixed;color:var(--texto)}
+h1,h2,h3{font-family:"Sora","Roboto",system-ui,sans-serif;color:#fff;letter-spacing:-.4px}
+a{color:#8FCBFF}
+header.top{background:rgba(4,13,26,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(74,155,232,.25)}
+.aviso-top{background:#06162B;border-bottom-color:#4A9BE8}
+.dd .sub{background:#0A1A30;border:1px solid var(--borde)}
+.dd .sub a{color:var(--texto)}.dd .sub a:hover{background:rgba(74,155,232,.14);color:#fff}
+@media(max-width:1180px){nav.menu{background:#06162B}}
+.hero{background:radial-gradient(700px 400px at 20% 20%,rgba(74,155,232,.30),transparent 70%),linear-gradient(135deg,#06162B,#0B2A4D)}
+.hero.foto{background:#06162B}
+.b-bl,.alt,.card,.box,.docs a,table.t,.sem,.testi,.cifra,.visor,.video,.servicio,.acceso,.info,.nota{background:rgba(255,255,255,.045)!important;border-color:var(--borde)!important;color:var(--texto);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card img{background:#0A1A30}
+.docs .ic.l{background:rgba(74,155,232,.14)}
+.hero .btn.b-bl{background:transparent!important;color:#fff;border:1px solid rgba(255,255,255,.5)!important}
+.b-ac,.hero .btn.b-ac,nav.menu a.cta,nav.menu .dd>button.cta{background:#4A9BE8;color:#041021!important;box-shadow:0 0 24px rgba(74,155,232,.4)}
+.acceso .ico{background:#1866B0}
+.acceso b{color:#fff}
+.franja{background:linear-gradient(120deg,rgba(11,80,139,.85),rgba(24,102,176,.7));border-block:1px solid rgba(143,203,255,.3)}
+.logo-vig{background:#fff}
+footer,.pie{background:rgba(4,13,26,.7);color:var(--suave)}
+input,select,textarea{background:rgba(255,255,255,.06);color:var(--texto);border-color:var(--borde)}
+/* ===== FIN TEMA OSCURO ===== */
