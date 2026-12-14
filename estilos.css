@@ -136,3 +136,8 @@ header.top{background:rgba(4,13,26,.78);backdrop-filter:blur(16px);-webkit-backd
 footer,.pie{background:rgba(4,13,26,.7);color:var(--suave)}
 input,select,textarea{background:rgba(255,255,255,.06);color:var(--texto);border-color:var(--borde)}
 /* ===== FIN TEMA OSCURO ===== */
+
+/* 14 dic 2026: colores de la prematrícula (iguales a AcademIA) */
+.btn.b-pre{background:#FFC93C!important;color:#1B2A3A!important;border-color:#FFC93C!important;font-weight:700}
+.btn.b-ant{background:#fff!important;color:#0B3B6E!important;border:2px solid #0B3B6E!important;font-weight:700}
+.m-nue{border-left-color:#FFC93C!important}.m-ant{border-left-color:#fff!important}
