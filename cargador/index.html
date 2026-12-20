@@ -106,6 +106,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tbar{position:fixed;left:12px;right:12px;top:60px;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
 #tbar>*{pointer-events:auto}
 #horo{position:fixed;right:12px;bottom:22px;padding:6px 12px;border-radius:999px;font-size:14px;display:flex;gap:6px;align-items:center;z-index:5}#horo.hid{display:none}@media(max-width:700px){#horo{top:132px;bottom:auto;right:8px}}
+#guia{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(560px,calc(100vw - 300px));padding:10px 14px 10px 16px;border-radius:14px;border-left:4px solid var(--am);z-index:6;pointer-events:none;display:flex;gap:10px;align-items:flex-start}
+#guia small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--am);font-weight:700}
+#guia b{display:block;font-size:15px;line-height:1.35;font-weight:600}
+#guia.ok{border-left-color:var(--ok)}#guia.ok small{color:var(--ok)}
+#guia.flash{animation:gfl .6s}@keyframes gfl{0%{transform:translateX(-50%) scale(1.04)}100%{transform:translateX(-50%) scale(1)}}
+@media(max-width:700px){#guia{top:186px;bottom:auto;left:8px;right:76px;width:auto;transform:none;padding:7px 10px}#guia b{font-size:13px}#guia.flash{animation:none}#wpA{top:262px!important}}
 #wpA{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:14px;z-index:6;pointer-events:none}#wpA svg{transition:transform .15s}@media(max-width:700px){#wpA{bottom:auto;top:192px}}#wpA.c path{fill:#E0A21A}
 #ttl{max-width:min(420px,calc(100vw - 150px));text-align:left;padding:8px 12px;min-height:0;border-radius:14px;background:var(--sf2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #ttl b{font-family:Sora;font-size:15px;display:block}
@@ -133,7 +139,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media(max-width:700px){#marc{padding:5px 10px}#marc b{font-size:17px;white-space:nowrap}#gau{left:12px;right:82px;bottom:auto;top:136px;justify-content:space-between;gap:6px;padding:6px 8px}#gau b{font-size:13px}#gau .pl{display:none}#ttl{max-width:calc(100vw - 130px)}#acc{top:136px}#acc button{width:54px;height:46px}}
 </style>
 <div id="hud" class="hid">
-  <div id="tbar"><button id="ttl" class="glass"><b id="objT"></b><span id="objD"></span></button><div id="wpA" class="glass hid" aria-live="polite"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l7 16-7-4-7 4z" fill="#8FCBFF" stroke="#fff" stroke-width="1"/></svg><span id="wpD"></span></div><div id="marc" class="glass"><b id="pts">100</b><span id="tie">0:00</span><small id="horoM"></small></div></div>
+  <div id="tbar"><button id="ttl" class="glass"><b id="objT"></b><span id="objD"></span></button><div id="guia" class="glass"><div><small id="guiaN">Siguiente paso</small><b id="guiaT"></b></div></div><div id="wpA" class="glass hid" aria-live="polite"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l7 16-7-4-7 4z" fill="#8FCBFF" stroke="#fff" stroke-width="1"/></svg><span id="wpD"></span></div><div id="marc" class="glass"><b id="pts">100</b><span id="tie">0:00</span><small id="horoM"></small></div></div>
   <div id="acc">
     <button id="bLlave" aria-label="Encender o apagar"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>Llave</button>
     <button id="bCint" aria-label="Cinturón"><svg class="i" viewBox="0 0 24 24"><path d="M6 3l12 18M4 12h16"/><rect x="9" y="10" width="6" height="4" rx="1"/></svg>Cinturón</button>
@@ -876,6 +882,48 @@ function task(){
     case 'cf_integral':return VQ.fill>=4&&vac&&enPark();}
   return false;}
 
+
+/* ---------- Guía paso a paso para el operador ---------- */
+const GM={cf_tolva:['A',TV,1.8,'la tolva'],cf_volq:['A',VQ,6,'la volqueta'],cf_v:['A',VQ,4,'la volqueta'],cf_peaton:['A',TV,1.8,'la tolva'],cf_angosto:['A',ZC,1.8,'la zona azul al fondo del paso angosto'],
+ cf_reloj:['A',VQ,8,'la volqueta'],cf_integral:['A',VQ,4,'la volqueta'],cf_rampa:['B',ZP,1.8,'la zona azul del acopio elevado (suba por la rampa)'],cf_acopio:['B',ZA,5.5,'la zona azul del acopio'],cf_trafico:['B',VQ,1.8,'la volqueta'],libre:['A',VQ,99,'la volqueta o la tolva']};
+const nomPila=k=>k==='A'?'la pila de arena (amarilla, al norte)':'la pila de grava (gris, al norte)';
+function llenar(k){const q=k==='A'?pileA:pileB,d=Math.hypot(fk.x-q.x,fk.z-q.z);
+  if(d>q.r+7)return `Vaya a ${nomPila(k)} para llenar el cucharón. Lleve el cucharón bajo y recogido`;
+  if(fk.h>.15)return 'Frente a la pila: baje el cucharón hasta el piso (Bajar, F)';
+  if(fk.tilt>12||fk.tilt<-10)return `Ponga el cucharón plano: ${fk.tilt>0?'inclínelo adelante (Volcar, E)':'recójalo un poco (Q)'} hasta unos 0°`;
+  return 'Avance despacio (W) y entre a la pila con el cucharón plano hasta que se llene';}
+function guia(){
+  if(!ex||ex.over)return null;
+  if(!belt)return ['Arranque · paso 1 de 5','Póngase el cinturón de seguridad (botón Cinturón o tecla C)'];
+  if(!engine)return ['Arranque · paso 2 de 5','Encienda el cargador con la llave (botón Llave o tecla K)'];
+  if(!hornRun)return ['Arranque · paso 3 de 5','Toque la bocina para avisar que va a moverse (botón Bocina o tecla H)'];
+  if(park&&!(task()))return ['Arranque · paso 4 de 5','Quite el freno de parqueo (botón Parqueo o tecla P)'];
+  const trasl=fk.h>=.2&&fk.h<=.8&&fk.tilt>=10;
+  if(task())return ['Último paso','Estacione: baje el cucharón al piso (F), ponga el freno de parqueo (P) y apague el equipo (K)','ok'];
+  const g=GM[ex.id],lleno=fk.load>.5;
+  if(ex.wp&&ex.wi<ex.wp.length){const w=ex.wp[ex.wi],N=`Recorrido · punto ${ex.wi+1} de ${ex.wp.length}`;
+    if(w.c==='c'&&!lleno)return [N,'Este punto (ámbar) se pasa con el cucharón lleno. '+llenar(g?g[0]:'A')];
+    if(lleno&&fk.tilt<10)return [N,'Recoja el cucharón (Recoger, Q) para no derramar el material'];
+    if(!trasl)return ['Arranque · paso 5 de 5','Ponga el cucharón en posición de traslado: a 20–80 cm del piso (Subir R / Bajar F) y recogido hacia atrás (Q)'];
+    return [N,`Siga la flecha hasta el punto ${ex.wi+1} (${w.c==='c'?'ámbar: con carga':'azul'}). Máximo 10 km/h`];}
+  if(ex.id==='cf_cond')return ['Tarea','Entre al recuadro azul de estacionamiento (al norte de la pista) y deténgase'];
+  if(!g)return ['Tarea','Practique libremente'];
+  const [k,o,meta,dest]=g;
+  if(ex.id==='cf_rampa'&&o.fill>=meta)return ['Tarea','Baje de la rampa despacio, de frente y con el cucharón cerca del piso'];
+  if(ex.id==='cf_angosto'&&o.fill>=meta)return ['Tarea','Salga del paso angosto en reversa (S), derecho y sin girar'];
+  if(o.fill>=meta&&fk.load>.15)return ['Tarea','Termine de vaciar el cucharón (Volcar, E)'];
+  const falta=Math.max(1,Math.ceil((meta-o.fill)/2.1)),cuenta=meta<99?` · faltan ${falta} ${falta>1?'cucharones':'cucharón'}`:'';
+  if(!lleno)return ['Tarea'+cuenta,llenar(k)];
+  const q=k==='A'?pileA:pileB;
+  if(Math.hypot(fk.x-q.x,fk.z-q.z)<q.r+5&&fk.v>=0)return ['Tarea'+cuenta,fk.tilt<10?'Cucharón lleno: recójalo (Recoger, Q) para no derramar':'Cucharón lleno: retroceda (S) para salir de la pila, súbalo a 20–80 cm y diríjase al destino'];
+  const d=Math.hypot(fk.x-o.x,fk.z-o.z),rim=o===VQ?VQ.rim:o===TV?TV.rim:0;
+  if(d>13)return ['Tarea'+cuenta,`Lleve la carga hasta ${dest} con el cucharón bajo (20–80 cm) y recogido`];
+  if(rim&&fk.h<rim-.4)return ['Tarea'+cuenta,`Deténgase frente a ${dest} y suba el cucharón por encima del borde (Subir, R): necesita más de ${String(rim).replace('.',',')} m`];
+  return ['Tarea'+cuenta,`Avance despacio hasta que el cucharón quede encima de ${dest} y descargue volcándolo (Volcar, E)`];}
+let guiaAnt='';
+function guiaHud(){const g=mode==='play'?guia():null,el=$('guia');if(!el)return;el.classList.toggle('hid',!g);if(!g)return;
+  $('guiaN').textContent=g[0];if(g[1]!==guiaAnt){guiaAnt=g[1];$('guiaT').textContent=g[1];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');if(ex&&ex.time>1)beep(660,.08,.04,'sine');}
+  el.classList.toggle('ok',g[2]==='ok');}
 /* ---------- Peatones y otra volqueta ---------- */
 function pedStep(dt){for(const ped of peds){if(!ped.on)continue;ped.t+=dt;const zb=ped.zb,alongZ=zb.dir==='z';
   let quieto=true;if(ped.wait>0)ped.wait-=dt;else{const sp=ped.dir*LV[nivel].ped*dt;const nx=ped.x+(alongZ?0:sp),nz=ped.z+(alongZ?sp:0);
@@ -984,7 +1032,7 @@ function loop(t){const dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;clock+=dt;fpsN++;
   else if(mode==='replay')replayStep(dt);
   loopSound();draw(dt);requestAnimationFrame(loop);}
 
-function hud(){
+function hud(){guiaHud();
   {const on=mode==='play'&&ex&&ex.wp&&ex.wi<ex.wp.length&&!ex.over;$('wpA').classList.toggle('hid',!on);
    if(on){const w=ex.wp[ex.wi];tmpV.set(w.x,1,w.z).applyMatrix4(cam.matrixWorldInverse);const ang=Math.atan2(tmpV.x,-tmpV.z);
      $('wpA').querySelector('svg').style.transform=`rotate(${ang*180/Math.PI}deg)`;$('wpA').classList.toggle('c',w.c==='c');
@@ -1064,7 +1112,7 @@ function start(){show('dIntro',false);const e=EJ[cur];setup(e.id);ex.teo=QS?`${Q
 function startLibre(){if(!puedePracticar())return;setup('libre');show('inicio',false);show('bInicio');playUI('Práctica libre','Todo el patio sin calificación: pilas de arena y grava, volqueta, tolva, rampa, paso angosto, conos, peatones y tráfico. Las faltas solo se avisan.');}
 function playUI(t,d){mode='play';document.body.classList.add('jug');view=0;$('vN').textContent=VN[0];$('objT').textContent=t;$('objD').textContent=d;$('ttl').classList.toggle('min',innerWidth<700);show('hud');show('tc',true);$('tc').classList.toggle('pc',!coarse);hud();updBtns();setTimeout(()=>{if(mode==='play'&&view===0)toast('Para ver desde la cabina toque el botón amarillo «Ver cabina» (a la derecha)'+(coarse?'':' o la tecla V'),'h');},2500);}
 $('ttl').onclick=()=>$('ttl').classList.toggle('min');
-function toInicio(){mode='inicio';document.body.classList.remove('jug');for(const id of ['hud','tc','res','cert','insp','dIntro','doc','quiz','repBar'])show(id,false);show('inicio');show('bInicio',false);setup('inicio');ex=null;lista();}
+function toInicio(){mode='inicio';if($('guia'))$('guia').classList.add('hid');document.body.classList.remove('jug');for(const id of ['hud','tc','res','cert','insp','dIntro','doc','quiz','repBar'])show(id,false);show('inicio');show('bInicio',false);setup('inicio');ex=null;lista();}
 
 /* ---------- Inspección ---------- */
 const PTS=[
