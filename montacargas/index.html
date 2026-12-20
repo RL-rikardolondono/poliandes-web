@@ -95,7 +95,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <div class="seg" id="niv"></div>
       <p class="note" id="nivTxt"></p>
       <p class="note" id="notaLocal">Los resultados se guardan en este navegador.</p>
-      <p class="note" style="font-size:12px;opacity:.7">Modelo 3D del montacargas: «Forklift low poly» de Ricardo Sanchez (Sketchfab), licencia CC BY 4.0.</p>
+      <p class="note" style="font-size:12px;opacity:.7">Modelo 3D del montacargas: «Forklift low poly» de Ricardo Sanchez (Sketchfab), licencia CC BY 4.0. · <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a> · <a href="eliminar-cuenta.html" target="_blank" rel="noopener" style="color:inherit">Eliminar cuenta</a></p>
     </div>
     <div><div id="lista"></div></div>
   </div>
@@ -1107,7 +1107,10 @@ let HISTV=[];
 const ONLINE=document.querySelector('meta[name="mc-api"]')?.content||'';
 const URL_APP=location.origin+location.pathname;
 let SES=null,SRV=[];
-const PLAN={hora:5000};const PERS=()=>!!SES&&SES.usuario?.rol!=='super';const COP=n=>'$'+n.toLocaleString('es-CO');
+/* App de Google Play (TWA com.skynetgenesis.montacargas): cobra con la facturación de Google, 15 % más caro; sin Bold */
+const EN_PLAY=(()=>{try{if(document.referrer.startsWith('android-app://com.skynetgenesis.montacargas')||new URLSearchParams(location.search).get('src')==='play')sessionStorage.setItem('mcPlay','1');return sessionStorage.getItem('mcPlay')==='1';}catch(e){return false;}})();
+const PLAY_HORAS=[1,2,3,4,5,6,7,8,9,10,15,20,30,40,50,100];
+const PLAN={hora:EN_PLAY?5750:5000};const PERS=()=>!!SES&&SES.usuario?.rol!=='super';const COP=n=>'$'+n.toLocaleString('es-CO');
 async function api(m,p,b){const t=SES?.token;const r=await fetch(ONLINE+p,{method:m,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});
   let j={};try{j=await r.json();}catch(e){}if(r.status===401&&SES){salir(true);}if(!r.ok)throw new Error(j.error||'No se pudo conectar. Intente de nuevo.');return j;}
 function guardaSes(){try{SES?localStorage.setItem('mcia-ses',JSON.stringify({token:SES.token})):localStorage.removeItem('mcia-ses');}catch(e){}}
@@ -1192,7 +1195,7 @@ function nuevaClave(token){const d=ov('cuenta',`<h2>Cree su contraseña</h2><for
   ojos(d);$('fNc').onsubmit=async e=>{e.preventDefault();if($('nP').value!==$('nP2').value){toast('Las contraseñas no coinciden','g');return;}
     try{const r=await api('POST','/clave/nueva',{token,clave:$('nP').value});await entrar(r);cerrar('cuenta');history.replaceState(null,'',location.pathname);toast('Contraseña guardada','ok');}catch(x){toast(x.message,'g');}};}
 async function entrar(r){SES={token:r.token||SES?.token,usuario:r.usuario,inst:r.inst};guardaSes();if(SES.inst?.logo)setEscudo(SES.inst.logo);else setEscudo(ESCUDO);
-  SRV=[];if(SES.usuario.rol==='estudiante'){try{SRV=await api('GET','/practicas');}catch(e){}}heroOnline();lista();}
+  SRV=[];if(SES.usuario.rol==='estudiante'){try{SRV=await api('GET','/practicas');}catch(e){}}heroOnline();lista();playPendientes();}
 function salir(venc){SES=null;SRV=[];guardaSes();setEscudo(ESCUDO);for(const id of ['cuenta','panelO'])cerrar(id);heroOnline();lista();if(venc)ingreso('Su sesión terminó. Ingrese de nuevo.');}
 
 /* ---------- Guardar práctica y constancia ---------- */
@@ -1279,11 +1282,15 @@ function tabPago(){const e=SES.inst.estado;
      <button type="button" id="pgP" aria-label="Una hora más" style="min-width:48px;font-size:22px">+</button></div>
    <p id="pgT" style="font-size:18px"></p>
    <div class="row"><button class="pri" id="pgO">Pagar</button></div>
-   <p class="note">Pago con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Desde otro país puede pagar con PayPal.</p>${PERS()?'':'<div id="pgU"></div>'}`;
-  const val=()=>{const n=+$('pgN').value;return Number.isInteger(n)&&n>=1&&n<=2000?n:0;};
+   <p class="note">${EN_PLAY?'El pago se hace con Google Play.':'Pago con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Desde otro país puede pagar con PayPal.'}</p>${PERS()?'':'<div id="pgU"></div>'}
+   ${PERS()?'<h3 style="margin-top:26px">Eliminar mi cuenta</h3><p class="note">Borra su cuenta, sus prácticas, constancias y el saldo de horas que le quede. No se puede deshacer.</p><div class="row"><button id="pgDel">Eliminar mi cuenta</button></div>':''}`;
+  const val=()=>{const n=+$('pgN').value;return Number.isInteger(n)&&n>=1&&n<=2000&&(!EN_PLAY||PLAY_HORAS.includes(n))?n:0;};
+  const paso=d=>{const n=val()||1;if(!EN_PLAY)return Math.min(2000,Math.max(1,n+d));const i=PLAY_HORAS.indexOf(n);return PLAY_HORAS[Math.min(PLAY_HORAS.length-1,Math.max(0,(i<0?0:i)+d))];};
+  if(EN_PLAY){$('pgN').readOnly=true;}
+  if($('pgDel'))$('pgDel').onclick=eliminarCuenta;
   const pinta=()=>{const n=val();$('pgT').innerHTML=n?`${n} hora${n>1?'s':''} × ${COP(PLAN.hora)} = <b>${COP(n*PLAN.hora)}</b>`:'Escriba un número entero de horas, de 1 a 2.000. No se venden fracciones de hora.';$('pgO').disabled=!n;};
-  $('pgN').oninput=pinta;$('pgM').onclick=()=>{$('pgN').value=Math.max(1,(val()||1)-1);pinta();};$('pgP').onclick=()=>{$('pgN').value=Math.min(2000,(val()||0)+1);pinta();};pinta();
-  $('pgO').onclick=()=>{const n=val();if(!n){toast('Escriba un número entero de horas, de 1 a 2.000. No se venden fracciones de hora.','g');return;}pagarBold('montacargas-ia:paq_hora-x'+n,String(SES.inst.id),1);};
+  $('pgN').oninput=pinta;$('pgM').onclick=()=>{$('pgN').value=paso(-1);pinta();};$('pgP').onclick=()=>{$('pgN').value=paso(1);pinta();};pinta();
+  $('pgO').onclick=()=>{const n=val();if(!n){toast('Escriba un número entero de horas, de 1 a 2.000. No se venden fracciones de hora.','g');return;}if(EN_PLAY)pagarPlay(n);else pagarBold('montacargas-ia:paq_hora-x'+n,String(SES.inst.id),1);};
   if(!PERS())api('GET','/horas/uso').then(L=>{if(!L.length)return;$('pgU').innerHTML=`<h3>Horas usadas por persona</h3><table><tr><th>Nombre</th><th>Grupo</th><th>Uso</th><th>Último día</th></tr>${L.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${esc(x.grupo||'')}</td><td>${fmtH(x.seg)}</td><td>${esc(String(x.ultimo).slice(0,10))}</td></tr>`).join('')}</table>`;}).catch(()=>{});}
 const fmtH=s=>{const m=Math.floor(s/60);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`;};
 /* Horómetro: la hora de uso corre desde que la persona entra con su cuenta a la app; se informa cada minuto.
@@ -1302,6 +1309,20 @@ setInterval(()=>{const now=Date.now(),dt=Math.min(120,Math.round((now-horoT)/100
   if(now-horoAct>600000){horoEnvia().finally(()=>{toast('Sesión cerrada por 10 minutos sin uso, para no gastar sus horas.','h');salir();});horoAct=now;return;}
   if(SES.inst.estado.activa){horoSeg+=dt;if(horoSeg>=60||horoSeg>=SES.inst.estado.seg)horoEnvia();}horoPinta();},1000);
 addEventListener('pagehide',()=>{if(horoSeg&&SES)try{fetch(ONLINE+'/horas/consumir',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+SES.token},body:JSON.stringify({seg:Math.min(90,horoSeg)})});horoSeg=0;}catch(e){}});
+async function playSvc(){if(!('getDigitalGoodsService' in window))throw new Error('Actualice la app desde Google Play para comprar horas.');return window.getDigitalGoodsService('https://play.google.com/billing');}
+async function playAplica(svc,sku,token){const r=await api('POST','/play/compra',{sku,token});try{await svc.consume(token);}catch(e){}
+  if(SES?.inst){const{ok,horas,repetido,...e}=r;SES.inst.estado=e;}heroOnline();horoPinta();return r;}
+async function pagarPlay(n){const sku='horas_'+n;
+  try{const svc=await playSvc();const det=await svc.getDetails([sku]);if(!det||!det.length)throw new Error('Ese paquete de horas no está disponible en Google Play.');
+    const pr=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku}}],{total:{label:'Total',amount:{currency:'COP',value:'0'}}});
+    const resp=await pr.show();const token=resp.details&&resp.details.purchaseToken;await resp.complete('success');if(!token)throw new Error('Google Play no devolvió la compra.');
+    const r=await playAplica(svc,sku,token);toast(r.repetido?'Esta compra ya estaba aplicada.':`Listo: se sumaron ${n} hora${n>1?'s':''} a su saldo.`,'ok');if($('pC')&&PT==='pago')tabPago();}
+  catch(e){if(e&&e.name==='AbortError')return;toast('No se completó la compra: '+(e&&e.message||'intente de nuevo'),'g');}}
+async function playPendientes(){if(!EN_PLAY||!SES||!PERS())return;try{const svc=await playSvc();const L=await svc.listPurchases();for(const p of L||[])if(/^horas_\d+$/.test(p.itemId))try{await playAplica(svc,p.itemId,p.purchaseToken);}catch(e){}}catch(e){}}
+function eliminarCuenta(){const d=ov('delO',`<h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus prácticas, sus constancias y el saldo de horas que le quede. Esto no se puede deshacer.</p>
+   <label class="fld"><span>Escriba su contraseña para confirmar</span><input id="delC" type="password" autocomplete="current-password"></label>
+   <div class="row"><button class="pri" id="delS" style="background:#b42318">Eliminar definitivamente</button><button id="delX">Cancelar</button></div>`);
+  $('delX').onclick=()=>cerrar('delO');$('delS').onclick=async()=>{try{await api('POST','/cuenta/eliminar',{clave:$('delC').value});cerrar('delO');cerrar('panelO');salir();toast('Su cuenta fue eliminada.','ok');}catch(e){toast(e.message,'g');}};}
 function pagarBold(plan,empresa,meses){const url=`https://skynetgenesis.com/bold-firma.php?plan=${encodeURIComponent(plan)}&empresa=${encodeURIComponent(empresa)}&meses=${meses||1}&volver=${encodeURIComponent(URL_APP)}`;
   fetch(url).then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error(d&&d.error||'sin firma');
     const go=()=>{try{new window.BoldCheckout({orderId:d.orderId,currency:d.currency,amount:String(d.amount),apiKey:d.apiKey,integritySignature:d.signature,description:d.description||'Montacargas-IA',redirectionUrl:d.redirectionUrl||URL_APP}).open();}catch(e){toast('No se pudo abrir la pasarela de pagos','g');}};
