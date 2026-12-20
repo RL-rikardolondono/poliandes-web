@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Simulador Profesional de Montacargas</title>
-<meta name="claude:search" content="Simulador 3D de operación de montacargas para estudiantes de maquinaria pesada. El estudiante enciende el equipo, hace la inspección preoperacional, conduce en una pista de conos, apila estibas en estantería, carga camiones abiertos y cerrados, sube una rampa, maniobra en pasillo angosto, retira cargas altas y practica con peatones, tráfico y sobrecarga en doce prácticas, con vista desde la cabina. Cada práctica tiene examen teórico corto, niveles de dificultad, puntaje con faltas, repetición y constancia verificable. Parecido a un simulador de conducción o un juego de bodega.">
+<meta name="claude:search" content="Simulador 3D de operación de montacargas para estudiantes de maquinaria pesada. El estudiante enciende el equipo, hace la inspección preoperacional, conduce en una pista de conos, apila estibas en estantería, carga camiones abiertos y cerrados, sube una rampa, maniobra en pasillo angosto, retira cargas altas y practica con peatones, tráfico y sobrecarga en doce prácticas, con vista desde la cabina. Cada práctica tiene examen teórico corto, niveles de dificultad, puntaje con faltas, repetición e historial de resultados. Parecido a un simulador de conducción o un juego de bodega.">
 <meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
@@ -86,7 +86,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   <div class="wrap">
     <div class="glass hero">
       <h1>Sea un operador experto de montacargas</h1>
-      <p>Entrene en una bodega 3D tan real como el trabajo: cargue, apile y maniobre desde la cabina, equivóquese aquí y no en la vida real, y llegue al equipo con la confianza de un operador experimentado. 12 prácticas progresivas, calificación profesional y constancia verificable.</p>
+      <p>Entrene en una bodega 3D tan real como el trabajo: cargue, apile y maniobre desde la cabina, equivóquese aquí y no en la vida real, y llegue al equipo con la confianza de un operador experimentado. 12 prácticas progresivas, calificación profesional e historial de resultados.</p>
       <label for="nom">Nombre del estudiante</label>
       <input id="nom" autocomplete="name" placeholder="Nombre y apellido">
       <label for="gru">Grupo o curso</label>
@@ -259,7 +259,7 @@ kbd{font:600 12px/1 "Public Sans";padding:3px 6px;border-radius:6px;background:#
   <span class="tag" id="rE"></span>
   <p id="rX"></p>
   <ul id="rF"></ul>
-  <div class="row"><button class="pri" id="rSig">Siguiente práctica</button><button id="rRepl">Ver repetición</button><button id="rRep">Repetir</button><button id="rCert">Ver constancia</button><button id="rIni">← Inicio</button></div>
+  <div class="row"><button class="pri" id="rSig">Siguiente práctica</button><button id="rRepl">Ver repetición</button><button id="rRep">Repetir</button><button id="rIni">← Inicio</button></div>
 </div></div>
 
 <style>
@@ -650,7 +650,7 @@ const EJ=[
 const MAXP=100,APRUEBA=60;
 const LV={b:{n:'Básico',lim:1.5,f:.75,q:2,ped:.9,d:'Más tiempo y faltas que descuentan menos.'},
           i:{n:'Intermedio',lim:1,f:1,q:3,ped:1.1,d:'Condiciones normales de evaluación.'},
-          c:{n:'Certificación',lim:.75,f:1.25,q:5,ped:1.4,d:'Menos tiempo, faltas más costosas y peatones más rápidos.'}};
+          c:{n:'Experto',lim:.75,f:1.25,q:5,ped:1.4,d:'Menos tiempo, faltas más costosas y peatones más rápidos.'}};
 let nivel='i';
 const QZ=[
  ['¿Qué debe revisar antes de levantar una carga?',['La placa de capacidad del montacargas','El color de la estiba','La hora de entrega','La temperatura de la bodega'],'La placa dice cuánto peso puede levantar el equipo y a qué altura. Superarla puede volcarlo.'],
@@ -1044,7 +1044,7 @@ function verFinal(){const P=progreso();const {n,g}=who();const ok=P.fin>=APRUEBA
   $('rF').innerHTML=EJ.map((e,i)=>`<li>${i+1}. ${esc(e.t)}: ${P.por[i]} / ${MAXP}</li>`).join('');
   const d=new Date();lastRec={id:'F'+Date.now().toString(36).toUpperCase(),n,g,e:'final',et:`Resultado final (${EJ.length} prácticas)`,lv:P.lvN,teo:'',p:P.fin,m:MAXP,ok,f:[],t:0,final:true,d:d.toLocaleDateString('es-CO')+' '+d.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'})};
   if(SES&&ok)enviarPractica(lastRec);
-  show('rCert',ok);show('rSig',false);show('rRepl',false);show('rRep',false);show('res');}
+  show('rSig',false);show('rRepl',false);show('rRep',false);show('res');}
 let cur=0;
 function intro(i){if(!puedePracticar())return;const {n}=who();if(!n){toast('Escriba primero el nombre del estudiante');$('nom').focus();return;}
   cur=i;if(i<0){startLibre();return;}const e=EJ[i];$('iT').textContent=`${i+1}. ${e.t}`;$('iD').textContent=(RUTA[e.id]?`Recorrido de ${RUTA[e.id].length} puntos de control (unos ${Math.round(rutaLen(e.id)/10)*10} m por la bodega): los azules se pasan sin carga y los ámbar con la carga. `:'')+e.d+` Nivel: ${LV[nivel].n}.`;$('iTips').innerHTML=e.tips.map(t=>`<li>${esc(t)}</li>`).join('');
@@ -1110,7 +1110,7 @@ function finish(){if(!ex||ex.libre){return;}ex.over=true;const ok=!ex.grave&&ex.
   $('rT').textContent=`${e.t} · ${LV[nivel].n}`;$('rP').textContent=rec.p+' / '+MAXP;$('rE').textContent=ok?'Aprobado':'No aprobado';$('rE').className='tag '+(ok?'ok':'no');
   $('rX').textContent=`${ok?'Práctica aprobada':'Práctica no aprobada'} (mínimo ${APRUEBA} de ${MAXP}). `+(rec.teo?`Examen teórico: ${rec.teo} correctas. `:'')+(ex.faltas.length?(ex.grave?'Hubo una falta grave: en una evaluación real el instructor detiene la práctica.':'Faltas cometidas:'):'Sin faltas. Excelente operación.');
   $('rF').innerHTML=ex.faltas.map(f=>`<li>${esc(f.txt)} (−${f.pts})</li>`).join('');
-  show('rCert',false);show('rRep');show('rSig',cur<EJ.length-1);show('rRepl',!!lastRun);show('res');}
+  show('rRep');show('rSig',cur<EJ.length-1);show('rRepl',!!lastRun);show('res');}
 let RPL=null;
 function startReplay(){if(!lastRun)return;show('res',false);setup(lastRun.id);for(const pd of peds){pd.on=false;pd.g.visible=false;if(pd.casco)pd.casco.visible=false;for(const bt of pd.botas||[])bt.k.visible=false;}NPC.on=false;NPC.g.visible=false;RPL={t:0,i:0,fi:0,x:1};mode='replay';$('repX').textContent='×2';show('repBar');show('bInicio');}
 function replayStep(dt){const r=lastRun.rec;RPL.t+=dt*RPL.x;while(RPL.i<r.length-1&&r[RPL.i+1].t<=RPL.t)RPL.i++;const s=r[RPL.i];
@@ -1125,7 +1125,7 @@ $('rRepl').onclick=startReplay;
 $('rRep').onclick=()=>{show('res',false);intro(cur);};
 $('rSig').onclick=()=>{show('res',false);intro(cur+1);};
 $('rIni').onclick=toInicio;$('rRep').classList.remove('hid');
-$('rCert').onclick=()=>{const r=lastRec;if(ONLINE){certOnline(r);return;}$('cP').innerHTML=`<img src="${ESCUDO}" alt="Escudo de la institución"><h2>Constancia de práctica en simulador</h2><p>El Simulador Profesional de Montacargas certifica que</p><div class="nm">${esc(r.n)}</div>
+if(false)$('rCert').onclick=()=>{const r=lastRec;if(ONLINE){certOnline(r);return;}$('cP').innerHTML=`<img src="${ESCUDO}" alt="Escudo de la institución"><h2>Constancia de práctica en simulador</h2><p>El Simulador Profesional de Montacargas certifica que</p><div class="nm">${esc(r.n)}</div>
  <p>${r.g?esc(r.g)+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} <b>«${esc(r.et)}»</b>, nivel <b>${esc(r.lv)}</b>, con <b>${r.p} de ${MAXP} puntos</b>${r.teo?` y examen teórico ${esc(r.teo)}`:''} el ${esc(r.d.replace(/\.$/,''))}.</p>
  <p>Código de verificación: <b>MC-${esc(r.id)}</b></p>
  <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de montacargas ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
@@ -1342,7 +1342,7 @@ function tabPago(){const e=SES.inst.estado;
    <p id="pgT" style="font-size:18px"></p>
    <div class="row"><button class="pri" id="pgO">Pagar</button></div>
    <p class="note">${EN_PLAY?'El pago se hace con Google Play.':'Pago con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Desde otro país puede pagar con PayPal.'}</p>${PERS()?'':'<div id="pgU"></div>'}
-   ${PERS()?'<h3 style="margin-top:26px">Eliminar mi cuenta</h3><p class="note">Borra su cuenta, sus prácticas, constancias y el saldo de horas que le quede. No se puede deshacer.</p><div class="row"><button id="pgDel">Eliminar mi cuenta</button></div>':''}`;
+   ${PERS()?'<h3 style="margin-top:26px">Eliminar mi cuenta</h3><p class="note">Borra su cuenta, sus prácticas, resultados y el saldo de horas que le quede. No se puede deshacer.</p><div class="row"><button id="pgDel">Eliminar mi cuenta</button></div>':''}`;
   const val=()=>{const n=+$('pgN').value;return Number.isInteger(n)&&n>=1&&n<=2000&&(!EN_PLAY||PLAY_HORAS.includes(n))?n:0;};
   const paso=d=>{const n=val()||1;if(!EN_PLAY)return Math.min(2000,Math.max(1,n+d));const i=PLAY_HORAS.indexOf(n);return PLAY_HORAS[Math.min(PLAY_HORAS.length-1,Math.max(0,(i<0?0:i)+d))];};
   if(EN_PLAY){$('pgN').readOnly=true;}
@@ -1378,7 +1378,7 @@ async function pagarPlay(n){const sku='horas_'+n;
     const r=await playAplica(svc,sku,token);toast(r.repetido?'Esta compra ya estaba aplicada.':`Listo: se sumaron ${n} hora${n>1?'s':''} a su saldo.`,'ok');if($('pC')&&PT==='pago')tabPago();}
   catch(e){if(e&&e.name==='AbortError')return;toast('No se completó la compra: '+(e&&e.message||'intente de nuevo'),'g');}}
 async function playPendientes(){if(!EN_PLAY||!SES||!PERS())return;try{const svc=await playSvc();const L=await svc.listPurchases();for(const p of L||[])if(/^horas_\d+$/.test(p.itemId))try{await playAplica(svc,p.itemId,p.purchaseToken);}catch(e){}}catch(e){}}
-function eliminarCuenta(){const d=ov('delO',`<h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus prácticas, sus constancias y el saldo de horas que le quede. Esto no se puede deshacer.</p>
+function eliminarCuenta(){const d=ov('delO',`<h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus prácticas, sus resultados y el saldo de horas que le quede. Esto no se puede deshacer.</p>
    <label class="fld"><span>Escriba su contraseña para confirmar</span><input id="delC" type="password" autocomplete="current-password"></label>
    <div class="row"><button class="pri" id="delS" style="background:#b42318">Eliminar definitivamente</button><button id="delX">Cancelar</button></div>`);
   $('delX').onclick=()=>cerrar('delO');$('delS').onclick=async()=>{try{await api('POST','/cuenta/eliminar',{clave:$('delC').value});cerrar('delO');cerrar('panelO');salir();toast('Su cuenta fue eliminada.','ok');}catch(e){toast(e.message,'g');}};}
@@ -1411,7 +1411,7 @@ async function arranqueOnline(){
     const vivo=await Promise.race([fetch(ONLINE+'/ping').then(r=>r.ok).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),3500))]);
     if(!vivo){let ya=0;try{ya=+sessionStorage.getItem('mc-abrir')||0;}catch(e){}
       if(Date.now()-ya>600000){try{sessionStorage.setItem('mc-abrir',Date.now());}catch(e){}location.href='https://skynetgenesis.com/abrir.html?app=montacargas-ia'+location.hash;return;}}}
-  const rutaHash=()=>{const h=location.hash;if(h.startsWith('#verificar='))verificar(decodeURIComponent(h.slice(11)));if(h.startsWith('#clave='))nuevaClave(h.slice(7));};
+  const rutaHash=()=>{const h=location.hash;if(h.startsWith('#clave='))nuevaClave(h.slice(7));};
   rutaHash();addEventListener('hashchange',rutaHash);
   let t=null;try{t=JSON.parse(localStorage.getItem('mcia-ses')||'null')?.token;}catch(e){}
   if(t){SES={token:t};try{await entrar(await api('GET','/yo'));}catch(e){SES=null;guardaSes();}}
