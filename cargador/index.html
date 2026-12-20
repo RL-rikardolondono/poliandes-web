@@ -94,7 +94,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <div class="seg" id="niv"></div>
       <p class="note" id="nivTxt"></p>
       <p class="note" id="notaLocal">Los resultados se guardan en este navegador.</p>
-      <p class="note" style="font-size:12px;opacity:.7">Personas 3D: «Animated Human» de Quaternius (CC0). · <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener" style="color:inherit">Términos</a> · <a href="eliminar-cuenta.html" target="_blank" rel="noopener" style="color:inherit">Eliminar cuenta</a></p>
+      <p class="note" style="font-size:12px;opacity:.7">Cargador 3D: «Wheel Loader» de doty_aecom (CC BY 4.0). Personas 3D: «Animated Human» de Quaternius (CC0). · <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener" style="color:inherit">Términos</a> · <a href="eliminar-cuenta.html" target="_blank" rel="noopener" style="color:inherit">Eliminar cuenta</a></p>
     </div>
     <div><div id="lista"></div></div>
   </div>
@@ -536,7 +536,7 @@ function wheelL(par,x,z){const g=new THREE.Group();g.position.set(x,WR,z);par.ad
   wheels.push(sp);return g;}
 for(const x of [-1.05,1.05]){wheelL(RF,x,-2.6);wheelL(FF,x,1.6);}
 // brazos (pivote en el marco delantero z 1,05 · y 2,25)
-const BP={z:1.05,y:2.25,L:2.85};
+const BP={z:.9,y:2.06,L:2.2},BKY=.92;   // pivote de los brazos, largo y altura del pasador sobre el fondo del cucharón (modelo 3D real)
 const BOOM=new THREE.Group();BOOM.position.set(0,BP.y,BP.z);FF.add(BOOM);
 for(const x of [-.72,.72]){const a=RB(.22,.34,BP.L+.2,.06,MS.yel,x,0,BP.L/2,BOOM);}
 RB(1.6,.24,.3,.06,MS.yel,0,-.12,BP.L*.55,BOOM);                  // travesaño
@@ -561,12 +561,12 @@ const escPl=[];
 // Escudo de la institución: costados del capó, contrapeso, puertas y parte trasera de la cabina
 for(const [par,x,y,z,ry,sz] of [[RF,0,1.42,-4.48,Math.PI,.78],[RF,1.0,1.9,-2.75,Math.PI/2,.95],[RF,-1.0,1.9,-2.75,-Math.PI/2,.95],
   [CAB,1.0,.62,.15,Math.PI/2,.6],[CAB,-1.0,.62,.15,-Math.PI/2,.6],[CAB,0,1.25,-.9,Math.PI,.5]]){
-  const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),escMat);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=2;par.add(m);escPl.push(m);}
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),escMat);m.position.set(x,y,z);m.rotation.y=ry;m.renderOrder=2;m.userData.keep=1;par.add(m);escPl.push(m);}
 // placas blancas detrás del escudo en las puertas para que se vea sobre el vidrio
 for(const s2 of [-1,1]){const p=RB(.02,.72,.72,.04,MT.white,s2*.99,.62,.15,CAB);}
 // nombre del equipo en el capó
 {const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#1b1d22';g.font='bold 60px Sora, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SKYNET GENESIS',256,50);
- const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;for(const s2 of [-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.24),new THREE.MeshStandardMaterial({map:t,transparent:true}));m.position.set(s2*.956,2.25,-2.4);m.rotation.y=s2*Math.PI/2;RF.add(m);}}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;for(const s2 of [-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.24),new THREE.MeshStandardMaterial({map:t,transparent:true}));m.position.set(s2*.956,2.25,-2.4);m.rotation.y=s2*Math.PI/2;m.userData.keep=1;m.userData.deco=s2;RF.add(m);}}
 
 /* ---------- Volqueta en movimiento (tráfico de obra) ---------- */
 const NPCg=new THREE.Group();const npcV=mkVolqueta(NPCg);npcV.g.rotation.y=0;S.add(NPCg);NPCg.visible=false;
@@ -582,6 +582,54 @@ function mkPed(zb,vc){const p={g:new THREE.Group(),x:0,z:0,dir:1,wait:0,on:false
 const ped=mkPed(zebra,0xd4ff2a),ped2=mkPed(zebra2,0xff8a2a);
 const peds=[ped,ped2];
 
+/* ---------- Modelo 3D real del cargador («Wheel Loader» de doty_aecom, CC BY 4.0) ---------- */
+// Se parte el modelo en marco trasero, marco delantero, ruedas, brazos y cucharón para que se muevan como el real.
+const CFM={xc:6.698,zc:-4.082,fx:4.963,rx:8.433,wr:.931,pv:[5.80,2.06],pin:[4.12,1.05],xff:6.45};
+const mWheels=[];let modeloOK=false;
+const MODELO=(document.querySelector('meta[name=cf-modelo]')||{}).content||'cargador.glb';
+new GLTFLoader().load(MODELO,gl=>{try{
+  const root=gl.scene;root.updateMatrixWorld(true);root.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.transparent){m.opacity=.16;m.depthWrite=false;m.roughness=.05;m.metalness=.1;}});
+  let bnode=null;root.traverse(o=>{if(o.name==='Bucket')bnode=o;});
+  const inB=o=>{for(let p=o;p;p=p.parent)if(p===bnode)return true;return false;};
+  const parts={};const get=['getX','getY','getZ','getW'];
+  root.traverse(o=>{if(!o.isMesh)return;
+    let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);
+    const P=g.attributes.position,n=P.count/3,b=inB(o),keys=new Array(n);
+    for(let t=0;t<n;t++){let x=0,y=0,z=0;for(let k=0;k<3;k++){x+=P.getX(3*t+k);y+=P.getY(3*t+k);z+=P.getZ(3*t+k);}x/=3;y/=3;z/=3;
+      keys[t]=b?(x<4.15?'bk':'boom'):Math.hypot(x-CFM.fx,y-CFM.wr)<CFM.wr+.03&&Math.abs(z-CFM.zc)>.75?'wf':Math.hypot(x-CFM.rx,y-CFM.wr)<CFM.wr+.03&&Math.abs(z-CFM.zc)>.75?'wr':(x<CFM.xff&&y<2.9)?'ff':'rf';}
+    for(const key of new Set(keys)){const idx=[];for(let t=0;t<n;t++)if(keys[t]===key)idx.push(t);
+      const ng=new THREE.BufferGeometry();
+      for(const nm in g.attributes){const A=g.attributes[nm],sz=A.itemSize,arr=new Float32Array(idx.length*3*sz);let w=0;
+        for(const t of idx)for(let k=0;k<3;k++)for(let c=0;c<sz;c++)arr[w++]=A[get[c]](3*t+k);
+        ng.setAttribute(nm,new THREE.BufferAttribute(arr,sz));}
+      // del sistema del modelo (adelante = −x) al del cargador (adelante = +z), centrado en la articulación
+      for(const nm of ['position','normal']){const A=ng.attributes[nm];if(!A)continue;for(let i=0;i<A.count;i++){const x=A.getX(i),y=A.getY(i),z=A.getZ(i);
+        if(nm==='position')A.setXYZ(i,z-CFM.zc,y,CFM.xc-x);else A.setXYZ(i,z,y,-x);}}
+      ng.deleteAttribute('tangent');
+      (parts[key]=parts[key]||[]).push(new THREE.Mesh(ng,o.material));}});
+  // ocultar el cargador hecho con código (se conservan escudos, letrero y material en el cucharón)
+  FK.traverse(o=>{if(o.isMesh&&!o.userData.keep&&o!==BKH)o.visible=false;});
+  const zf=CFM.xc-CFM.fx,zr=CFM.xc-CFM.rx;
+  const put=(key,par,tx,ty,tz,rx=0,sz=1)=>{for(const m of parts[key]||[]){m.geometry.translate(-tx,-ty,-tz);if(rx)m.geometry.rotateX(rx);if(sz!==1)m.geometry.scale(1,1,sz);m.castShadow=true;m.receiveShadow=true;par.add(m);}};
+  put('rf',RF,0,0,0);put('ff',FF,0,0,0);
+  const WF=new THREE.Group();WF.position.set(0,CFM.wr,zf);FF.add(WF);put('wf',WF,0,CFM.wr,zf);mWheels.push(WF);
+  const WRg=new THREE.Group();WRg.position.set(0,CFM.wr,zr);RF.add(WRg);put('wr',WRg,0,CFM.wr,zr);mWheels.push(WRg);
+  const pvz=CFM.xc-CFM.pv[0],pnz=CFM.xc-CFM.pin[0],a0=Math.atan2(CFM.pin[1]-CFM.pv[1],pnz-pvz),L0=Math.hypot(CFM.pin[1]-CFM.pv[1],pnz-pvz);
+  put('boom',BOOM,0,CFM.pv[1],pvz,a0,BP.L/L0);
+  put('bk',BKG,0,CFM.pin[1],pnz);
+  BKH.position.set(0,-BKY+.12,1.0);BKH.scale.x=1.25;
+  // escudos y letrero sobre la carrocería real
+  const bx=(z0,z1,y0,y1)=>{let mx=0;for(const m of parts.rf||[]){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);if(z>z0&&z<z1&&y>y0&&y<y1)mx=Math.max(mx,Math.abs(p.getX(i)));}}return mx;};
+  let zmin=0;for(const m of parts.rf||[]){m.geometry.computeBoundingBox();zmin=Math.min(zmin,m.geometry.boundingBox.min.z);}
+  const hood=bx(-3.6,-2.6,1.7,2.5),cab=bx(-1.1,-.3,2.1,2.5);
+  const E=escPl;
+  if(E[0]){E[0].position.set(0,1.75,zmin-.02);E[0].parent!==RF&&RF.attach(E[0]);E[0].position.set(0,1.75,zmin-.02);}
+  for(const [i,s2] of [[1,1],[2,-1]])if(E[i]){E[i].position.set(s2*(hood+.02),2.25,-3.1);E[i].scale.setScalar(.75);}
+  for(const [i,s2] of [[3,1],[4,-1]])if(E[i]){RF.attach(E[i]);E[i].position.set(s2*(cab+.02),2.3,-.7);E[i].rotation.set(0,s2*Math.PI/2,0);E[i].scale.setScalar(.75);}
+  if(E[5]){RF.attach(E[5]);E[5].visible=false;}
+  RF.traverse(o=>{if(o.userData.deco){o.position.set(o.userData.deco*(hood+.02),1.82,-3.1);}});
+  modeloOK=true;
+}catch(err){console.warn('modelo del cargador',err);}},undefined,e=>console.warn('modelo del cargador no cargó',e));
 // Trabajadores 3D: «Animated Human» de Quaternius (CC0), con camisa de alta visibilidad y casco
 const PERSONA=(document.querySelector('meta[name=mc-persona]')||{}).content||'persona.glb';
 function telaTex(camisa){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
@@ -635,12 +683,12 @@ function cOver(x,z,rad,r){const [lx,lz]=toL(r,x,z),qx=clamp(lx,-r.hw,r.hw),qz=cl
 function lw(x,z,rot,lx,lz){const c=Math.cos(rot),s=Math.sin(rot);return [x+lx*c+lz*s,z-lx*s+lz*c];}
 const band=(a,b)=>a.y0<b.y1-1e-3&&b.y0<a.y1-1e-3;
 const inR=(r,x,z)=>Math.abs(x-r.x)<=r.hw&&Math.abs(z-r.z)<=r.hd;
-const LEN=3.2,CAPB=2.3,HMAX=3.4;   // distancia entre ejes, capacidad del cucharón (m³), altura máxima del fondo del cucharón
+const LEN=3.2,CAPB=2.3,HMAX=3.1;   // distancia entre ejes, capacidad del cucharón (m³), altura máxima del fondo del cucharón
 function pose(s){const sn=Math.sin(s.th),cs=Math.cos(s.th);const gF=gr(s.x+sn*1.6,s.z+cs*1.6),gR=gr(s.x-sn*2.6,s.z-cs*2.6),sl=(gF-gR)/4.2;return {gF,gR,sl,y0:gR+sl*2.6};}
-const boomA=h=>Math.asin(clamp((h+.55-BP.y)/BP.L,-1,1));
+const boomA=h=>Math.asin(clamp((h+BKY-BP.y)/BP.L,-1,1));
 function circles(s){const thf=s.th+s.steer;return [[s.th,-3.3,1.2],[s.th,-1.9,1.25],[thf,1.5,1.3]].map(([t,lz,r])=>{const [x,z]=lw(s.x,s.z,t,0,lz);return {x,z,r};});}
-function bucketR(s){const P=pose(s),a=boomA(s.h),zl=BP.z+BP.L*Math.cos(a)+.55,thf=s.th+s.steer;const [x,z]=lw(s.x,s.z,thf,0,zl);const y=P.y0+P.sl*zl+s.h;return {x,z,hw:1.4,hd:.7,rot:thf,y0:y,y1:y+1.0};}
-function edgeP(s){const B=bucketR(s);const [x,z]=lw(B.x,B.z,B.rot,0,.75);return {x,z,y:B.y0};}
+function bucketR(s){const P=pose(s),a=boomA(s.h),zl=BP.z+BP.L*Math.cos(a)+1.0,thf=s.th+s.steer;const [x,z]=lw(s.x,s.z,thf,0,zl);const y=P.y0+P.sl*zl+s.h;return {x,z,hw:1.5,hd:1.0,rot:thf,y0:y,y1:y+1.0};}
+function edgeP(s){const B=bucketR(s);const [x,z]=lw(B.x,B.z,B.rot,0,1.0);return {x,z,y:B.y0};}
 const pileK=q=>Math.max(.15,q.h/q.h0);
 function digPile(s){const B=bucketR(s);if(s.h>.4)return null;for(const q of piles){const k=pileK(q),r=q.r*(.6+.4*k);if(Math.hypot(B.x-q.x,B.z-q.z)<r*.92+.5)return q;}return null;}
 function blocked(s){
@@ -972,13 +1020,13 @@ function draw(dt){
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,0);
   FF.rotation.y=fk.steer;const a=boomA(fk.h);BOOM.rotation.x=-a;BK.rotation.x=a-fk.tilt*D2R;swi.rotation.z=fk.steer*4;
   BKH.visible=fk.load>.03;BKH.scale.y=Math.max(.001,.75*Math.sqrt(fk.load/CAPB));BKH.material=fk.mat==='grava'?MS.grava:MS.sand;
-  for(const w of wheels)w.rotation.x+=fk.v*dt/WR;
+  for(const w of wheels)w.rotation.x+=fk.v*dt/WR;for(const w of mWheels)w.rotation.x+=fk.v*dt/CFM.wr;
   bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?16:0;
   const sn=Math.sin(fk.th),cs=Math.cos(fk.th),Y0=P.y0;
   const play=mode==='play'||mode==='replay';
   if(!play){const a2=clock*.12;tmpV.set(fk.x+Math.sin(a2)*12,5.5,fk.z+Math.cos(a2)*12);look.set(fk.x,1.8,fk.z);cam.position.lerp(tmpV,.08);}
   else if(view===0||mode==='replay'){const pt=innerWidth<innerHeight,dd=pt?13:11;tmpV.set(fk.x-sn*dd,Y0+(pt?8:6.4),fk.z-cs*dd);look.set(fk.x+sn*3.5,Y0+1.6+fk.h*.3,fk.z+cs*3.5);cam.position.lerp(tmpV,Math.min(1,dt*5));}
-  else if(view===1){const back=(fk.v<-.05||inp.thr<0)&&!drag?Math.PI*.92:0;lookBack+=(back-lookBack)*Math.min(1,dt*3);const yw=fk.th+cabYaw+lookBack,pt=cabPitch-Math.atan(P.sl)*.8;const lean=lookBack/Math.PI*.15;const [x,z]=lw(fk.x,fk.z,fk.th,lean,-1.0);const ey=Y0+3.05+P.sl*-1.0;cam.position.set(x,ey,z);look.set(x+Math.sin(yw)*Math.cos(pt),ey+Math.sin(pt),z+Math.cos(yw)*Math.cos(pt));}
+  else if(view===1){const back=(fk.v<-.05||inp.thr<0)&&!drag?Math.PI*.92:0;lookBack+=(back-lookBack)*Math.min(1,dt*3);const yw=fk.th+cabYaw+lookBack,pt=cabPitch-Math.atan(P.sl)*.8;const lean=lookBack/Math.PI*.15;const [x,z]=lw(fk.x,fk.z,fk.th,lean,-.8);const ey=Y0+3.0+P.sl*-.8;cam.position.set(x,ey,z);look.set(x+Math.sin(yw)*Math.cos(pt),ey+Math.sin(pt),z+Math.cos(yw)*Math.cos(pt));}
   else{tmpV.set(fk.x,30,fk.z-.01);look.set(fk.x,0,fk.z);cam.position.lerp(tmpV,Math.min(1,dt*4));}
   if(view!==1||!play){cam.position.x=clamp(cam.position.x,-40,40);cam.position.z=clamp(cam.position.z,-30,30);}
   cam.lookAt(look);
