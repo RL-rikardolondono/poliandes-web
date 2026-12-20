@@ -107,6 +107,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tbar{position:fixed;left:12px;right:12px;top:60px;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
 #tbar>*{pointer-events:auto}
 #horo{position:fixed;right:12px;bottom:22px;padding:6px 12px;border-radius:999px;font-size:14px;display:flex;gap:6px;align-items:center;z-index:5}#horo.hid{display:none}@media(max-width:700px){#horo{top:132px;bottom:auto;right:8px}}
+#guia{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(560px,calc(100vw - 300px));padding:10px 14px 10px 16px;border-radius:14px;border-left:4px solid var(--am);z-index:6;pointer-events:none;display:flex;gap:10px;align-items:flex-start}
+#guia small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--am);font-weight:700}
+#guia b{display:block;font-size:15px;line-height:1.35;font-weight:600}
+#guia.ok{border-left-color:var(--ok)}#guia.ok small{color:var(--ok)}
+#guia.flash{animation:gfl .6s}@keyframes gfl{0%{transform:translateX(-50%) scale(1.04)}100%{transform:translateX(-50%) scale(1)}}
+@media(max-width:700px){#guia{top:186px;bottom:auto;left:8px;right:76px;width:auto;transform:none;padding:7px 10px}#guia b{font-size:13px}#guia.flash{animation:none}#wpA{top:262px!important}}
 #wpA{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:14px;z-index:6;pointer-events:none}#wpA svg{transition:transform .15s}@media(max-width:700px){#wpA{bottom:auto;top:192px}}#wpA.c path{fill:#E0A21A}
 #ttl{max-width:min(420px,calc(100vw - 150px));text-align:left;padding:8px 12px;min-height:0;border-radius:14px;background:var(--sf2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #ttl b{font-family:Sora;font-size:15px;display:block}
@@ -134,7 +140,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media(max-width:700px){#marc{padding:5px 10px}#marc b{font-size:17px;white-space:nowrap}#gau{left:12px;right:82px;bottom:auto;top:136px;justify-content:space-between;gap:6px;padding:6px 8px}#gau b{font-size:13px}#gau .pl{display:none}#ttl{max-width:calc(100vw - 130px)}#acc{top:136px}#acc button{width:54px;height:46px}}
 </style>
 <div id="hud" class="hid">
-  <div id="tbar"><button id="ttl" class="glass"><b id="objT"></b><span id="objD"></span></button><div id="wpA" class="glass hid" aria-live="polite"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l7 16-7-4-7 4z" fill="#8FCBFF" stroke="#fff" stroke-width="1"/></svg><span id="wpD"></span></div><div id="marc" class="glass"><b id="pts">100</b><span id="tie">0:00</span><small id="horoM"></small></div></div>
+  <div id="tbar"><button id="ttl" class="glass"><b id="objT"></b><span id="objD"></span></button><div id="guia" class="glass hid"><div><small id="guiaN">Siguiente paso</small><b id="guiaT"></b></div></div><div id="wpA" class="glass hid" aria-live="polite"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 3l7 16-7-4-7 4z" fill="#8FCBFF" stroke="#fff" stroke-width="1"/></svg><span id="wpD"></span></div><div id="marc" class="glass"><b id="pts">100</b><span id="tie">0:00</span><small id="horoM"></small></div></div>
   <div id="acc">
     <button id="bLlave" aria-label="Encender o apagar"><svg class="i" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg>Llave</button>
     <button id="bCint" aria-label="Cinturón"><svg class="i" viewBox="0 0 24 24"><path d="M6 3l12 18M4 12h16"/><rect x="9" y="10" width="6" height="4" rx="1"/></svg>Cinturón</button>
@@ -818,6 +824,59 @@ function task(){
   if(ex.id==='integral'){const p=ex.pals[0],b={x:-23.5,z:16,hw:1.2,hd:1.7,rot:0};return Math.abs(p.y-TB)<.05&&p.x>18&&p.x<26&&Math.abs(p.z)<1.25&&!carry&&circles(s,2).every(q=>cOver(q.x,q.z,.01,b));}
   return false;}
 
+
+/* ---------- Guía paso a paso para el operador ---------- */
+const num=v=>String(v).replace('.',',');
+const enZ=(p,x,z,r)=>Math.abs(p.y)<.05&&Math.abs(p.x-x)<r&&Math.abs(p.z-z)<r;
+const enCam=p=>Math.abs(p.y-TB)<.05&&p.x>18&&p.x<26&&Math.abs(p.z)<1.25;
+function gPlan(){const id=ex.id,P=ex.pals;
+  if(id==='rack')return {p:P[0],ok:q=>Math.abs(q.y-1.5)<.05,dest:'el nivel 2 de la bahía central de la estantería (zona azul)',alt:1.6,pare:'Deténgase frente a la estantería'};
+  if(id==='camion'||id==='integral')return {p:P.find(q=>!enCam(q)),ok:enCam,dest:'la plataforma del camión (zona azul)',alt:1.35,pare:'Deténgase frente al costado del camión'};
+  if(id==='rampa')return {p:P[0],ok:q=>Math.abs(q.y-RP.h)<.05,dest:'la plataforma del muelle, subiendo de frente por la rampa (zona azul arriba)',alt:0};
+  if(id==='peaton')return {p:P[1],ok:q=>enZ(q,-6,14,1.3),dest:'la zona azul de entrega',alt:0,pre:'Tome la estiba de 1.100 kg (la de 3.200 kg supera la placa de 2.500 kg). '};
+  if(id==='trafico')return {p:P[0],ok:q=>enZ(q,-6,14,1.3),dest:'la zona azul de entrega (toque la bocina antes de cada cruce)',alt:0};
+  if(id==='pasillo')return {p:P[0],ok:q=>enZ(q,18,-19.2,1),dest:'la zona azul (salga del pasillo en reversa, sin girar)',alt:0};
+  if(id==='alto')return {p:ex.alto,ok:q=>Math.abs(q.y)<.05,dest:'la zona azul del piso (baje la carga antes de girar o avanzar)',alt:0,altoPick:3.0};
+  if(id==='reloj')return {p:P.find(q=>!enZ(q,-6,14.2,2.2)),ok:q=>enZ(q,-6,14.2,2.2),dest:'la zona azul de entrega',alt:0};
+  if(id==='cerrado'){const den=P.filter(q=>q.x>18.1&&q.y>1);return {p:P.find(q=>!(q.x>18.1&&q.y>1)),ok:q=>q.x>18.1&&q.y>1,dest:den.length?'encima de la primera estiba, dentro del furgón (2,25 m)':'el piso del furgón, entrando derecho por la puerta trasera',alt:den.length?2.35:1.35,pare:'Deténgase derecho frente a la puerta trasera'};}
+  return null;}
+function guia(){
+  if(!ex||ex.over||ex.id==='insp')return null;
+  if(!belt)return ['Arranque · paso 1 de 5','Póngase el cinturón de seguridad (botón Cinturón o tecla C)'];
+  if(!engine&&!task())return ['Arranque · paso 2 de 5','Encienda el montacargas con la llave (botón Llave o tecla K)'];
+  if(!hornRun&&!task())return ['Arranque · paso 3 de 5','Toque la bocina para avisar que va a moverse (botón Bocina o tecla H)'];
+  if(task()){if(ex.id==='rampa'&&fk.x>=RP.x0-.4)return ['Tarea','Baje de la rampa sin carga: las horquillas van hacia abajo de la rampa'];
+    return ['Último paso','Estacione: horquillas al piso (F), freno de parqueo (P) y apague el equipo (K)','ok'];}
+  if(park)return ['Arranque · paso 4 de 5','Quite el freno de parqueo (botón Parqueo o tecla P)'];
+  const trasl=fk.h>=.1&&fk.h<=.3&&fk.tilt>=2,G=gPlan();
+  if(ex.wp&&ex.wi<ex.wp.length){const w=ex.wp[ex.wi],N=`Recorrido · punto ${ex.wi+1} de ${ex.wp.length}`;
+    if(w.c==='c'&&!carry)return [N,'Este punto (ámbar) se pasa con la carga. '+gTomar(G)];
+    if(!trasl&&!(G&&G.altoPick&&!carry))return ['Arranque · paso 5 de 5','Posición de traslado: horquillas a 10–30 cm del piso (Subir R / Bajar F) y mástil hacia atrás (Q)'];
+    return [N,`Siga la flecha hasta el punto ${ex.wi+1} (${w.c==='c'?'ámbar: con carga':'azul'}). Máximo 8 km/h`];}
+  if(ex.id==='cond')return ['Tarea','Entre al recuadro azul de estacionamiento de la pista de conos y deténgase'];
+  if(!G)return ['Tarea','Practique libremente'];
+  if(!G.p)return ['Tarea','Retire las horquillas en reversa y bájelas al piso'];
+  if(!carry&&G.ok(G.p))return ['Tarea','Estiba entregada: retroceda despacio (S) para sacar las horquillas'];
+  if(!carry)return ['Tarea',gTomar(G)];
+  if(G.ok(carry))return ['Tarea','Bajada la carga: retroceda despacio para sacar las horquillas'];
+  if(G.altoPick&&fk.h>.35)return ['Tarea','Con la estiba levantada, retroceda despacio y luego baje la carga a 10–30 cm (F) antes de girar'];
+  const pz=ex.id==='rack'?[RX0+BW*1.5,RZ]:ex.id==='alto'?[RX0+BW*2.5,-8.5]:(ex.id==='camion'||ex.id==='integral'||ex.id==='cerrado')?[19,ex.id==='cerrado'?CT.z:0]:ex.id==='rampa'?[19,16]:ex.id==='pasillo'?[18,-19.2]:[-6,14];
+  const [fx,fz]=lw(fk.x,fk.z,fk.th,0,1.72),d=Math.hypot(fx-pz[0],fz-pz[1]);
+  if(d>(G.alt?3.2:1.8)){if(!trasl)return ['Tarea','Lleve la carga en posición de traslado: horquillas a 10–30 cm (R/F) y mástil hacia atrás (Q)'];return ['Tarea',`${G.pre||''}Lleve la estiba hasta ${G.dest}`];}
+  if(G.alt&&fk.h<G.alt-.1)return ['Tarea',`${G.pare||'Deténgase'} y suba la carga hasta unos ${num(G.alt.toFixed(2))} m (Subir, R)`];
+  if(G.alt&&d>.6)return ['Tarea','Avance muy despacio (menos de 3 km/h) hasta que la estiba quede sobre la zona azul'];
+  return ['Tarea','Enderece el mástil (E) y baje las horquillas (F) hasta soltar la estiba sobre la zona azul'];}
+function gTomar(G){const p=G&&G.p;if(!p)return 'Recoja la estiba';
+  const [fx,fz]=lw(fk.x,fk.z,fk.th,0,1.72),d=Math.hypot(fx-p.x,fz-p.z),w=`la estiba de ${kg(p.w)}`;
+  if(d>4)return `${G.pre||''}Vaya hasta ${w} con las horquillas a 10–30 cm`;
+  if(G.altoPick&&fk.h<2.85)return 'Deténgase frente a la estantería y suba las horquillas a la altura del hueco de la estiba (unos 3,0 m)';
+  if(!G.altoPick&&fk.h>.12)return 'Frente a la estiba: baje las horquillas casi al piso (F) y enderece el mástil';
+  if(d>.5)return `Entre derecho y despacio con las horquillas por los huecos de ${w} hasta el fondo`;
+  return 'Ya está dentro: suba las horquillas unos centímetros (R) para levantar la estiba';}
+let guiaAnt='';
+function guiaHud(){const el=$('guia');if(!el)return;const g=mode==='play'?guia():null;el.classList.toggle('hid',!g);if(!g)return;
+  $('guiaN').textContent=g[0];if(g[1]!==guiaAnt){guiaAnt=g[1];$('guiaT').textContent=g[1];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');if(ex&&ex.time>1)beep(660,.08,.04,'sine');}
+  el.classList.toggle('ok',g[2]==='ok');}
 /* ---------- Peatón ---------- */
 function pedStep(dt){for(const ped of peds){if(!ped.on)continue;ped.t+=dt;
   let quieto=true;if(ped.wait>0)ped.wait-=dt;else{const nx=ped.x+ped.dir*LV[nivel].ped*dt;const near=circles(fk).some(q=>Math.hypot(q.x-nx,q.z-ped.z)<q.r+.9);
@@ -924,7 +983,7 @@ function loop(t){const dt=Math.min(.1,(t-tPrev)/1000);tPrev=t;clock+=dt;fpsN++;
   else if(mode==='replay')replayStep(dt);
   loopSound();draw(dt);requestAnimationFrame(loop);}
 
-function hud(){
+function hud(){guiaHud();
   {const on=mode==='play'&&ex&&ex.wp&&ex.wi<ex.wp.length&&!ex.over;$('wpA').classList.toggle('hid',!on);
    if(on){const w=ex.wp[ex.wi];tmpV.set(w.x,1,w.z).applyMatrix4(cam.matrixWorldInverse);const ang=Math.atan2(tmpV.x,-tmpV.z);
      $('wpA').querySelector('svg').style.transform=`rotate(${ang*180/Math.PI}deg)`;$('wpA').classList.toggle('c',w.c==='c');
@@ -1004,7 +1063,7 @@ function start(){show('dIntro',false);const e=EJ[cur];setup(e.id);ex.teo=QS?`${Q
 function startLibre(){if(!puedePracticar())return;setup('libre');show('inicio',false);show('bInicio');playUI('Práctica libre','Toda la bodega sin calificación: estantería, camión, rampa, conos y peatón. Las faltas solo se avisan.');}
 function playUI(t,d){mode='play';document.body.classList.add('jug');view=0;$('vN').textContent=VN[0];$('objT').textContent=t;$('objD').textContent=d;$('ttl').classList.toggle('min',innerWidth<700);show('hud');show('tc',true);$('tc').classList.toggle('pc',!coarse);hud();updBtns();setTimeout(()=>{if(mode==='play'&&view===0)toast('Para ver desde la cabina toque el botón amarillo «Ver cabina» (a la derecha)'+(coarse?'':' o la tecla V'),'h');},2500);}
 $('ttl').onclick=()=>$('ttl').classList.toggle('min');
-function toInicio(){mode='inicio';document.body.classList.remove('jug');for(const id of ['hud','tc','res','cert','insp','dIntro','doc','quiz','repBar'])show(id,false);show('inicio');show('bInicio',false);setup('inicio');ex=null;lista();}
+function toInicio(){mode='inicio';if($('guia'))$('guia').classList.add('hid');document.body.classList.remove('jug');for(const id of ['hud','tc','res','cert','insp','dIntro','doc','quiz','repBar'])show(id,false);show('inicio');show('bInicio',false);setup('inicio');ex=null;lista();}
 
 /* ---------- Inspección ---------- */
 const PTS=[
