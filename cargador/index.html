@@ -1403,7 +1403,7 @@ async function arranqueOnline(){
   if(/^https?:/.test(ONLINE)){ // pantallas en GitHub Pages: si el servidor duerme, pantalla de espera de SkyNet Genesis
     const vivo=await Promise.race([fetch(ONLINE+'/ping').then(r=>r.ok).catch(()=>false),new Promise(r=>setTimeout(()=>r(false),3500))]);
     if(!vivo){let ya=0;try{ya=+sessionStorage.getItem('mc-abrir')||0;}catch(e){}
-      if(Date.now()-ya>600000){try{sessionStorage.setItem('mc-abrir',Date.now());}catch(e){}location.href='https://skynetgenesis.com/abrir.html?app=cargador-ia'+location.hash;return;}}}
+      toast('Preparando el simulador en la nube… el ingreso puede tardar unos segundos','h');}}  // (cuando abrir.html tenga la línea cargador-ia, volver a usar la pantalla de espera)
   const rutaHash=()=>{const h=location.hash;if(h.startsWith('#verificar='))verificar(decodeURIComponent(h.slice(11)));if(h.startsWith('#clave='))nuevaClave(h.slice(7));};
   rutaHash();addEventListener('hashchange',rutaHash);
   let t=null;try{t=JSON.parse(localStorage.getItem('mcia-ses')||'null')?.token;}catch(e){}
