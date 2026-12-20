@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>Cargador-IA · Simulador de cargador frontal</title>
+<title>Simulador Profesional de Cargador Frontal</title>
 <meta name="claude:search" content="Simulador 3D de operación de cargador frontal para estudiantes de maquinaria pesada. El estudiante hace la inspección preoperacional, conduce en una pista de conos, llena el cucharón en pilas de arena y grava, carga volquetas y tolvas, forma acopios, sube una rampa, pasa un paso angosto y practica con peatones y tráfico de obra en doce prácticas, con vista desde la cabina. Cada práctica tiene examen teórico corto, niveles de dificultad, puntaje con faltas, repetición y constancia verificable.">
 <meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
 <link rel="icon" href="../montacargas/icono-192.png">
@@ -42,7 +42,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <header id="top">
   <div class="brand">
     <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0B508B"/><stop offset="1" stop-color="#1866B0"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#lg)"/><g fill="none" stroke="#8FCBFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26V18h9l3-6h4v14"/><path d="M21 16l6-4 4 6"/><path d="M27 18l5 1 1 7h-7z"/><circle cx="10" cy="28" r="3.2"/><circle cx="21" cy="28" r="3.2"/></g></svg>
-    <div><b>Cargador-IA</b><small>de SkyNet Genesis</small></div>
+    <div><b>Simulador Profesional</b><small>de Cargador Frontal · SkyNet Genesis</small></div>
   </div>
   <div class="sp"></div>
   <button id="bInst" class="hid">Instalar</button>
@@ -553,7 +553,7 @@ const escMat=new THREE.MeshStandardMaterial({transparent:true,alphaTest:.05,roug
 function setEscudo(src){const t=new THREE.TextureLoader().load(src);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;escMat.map=t;escMat.needsUpdate=true;}setEscudo(ESCUDO);
 const escPl=[];for(const [x,y,z,ry,sz] of [[0,1.62,-4.42,Math.PI,.62],[.96,1.95,-2.7,Math.PI/2,.75],[-.96,1.95,-2.7,-Math.PI/2,.75]]){const m=new THREE.Mesh(new THREE.PlaneGeometry(sz,sz),escMat);m.position.set(x,y,z);m.rotation.y=ry;RF.add(m);escPl.push(m);}
 // nombre del equipo en el capó
-{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#1b1d22';g.font='bold 60px Sora, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('CARGADOR-IA',256,50);
+{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#1b1d22';g.font='bold 60px Sora, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SKYNET GENESIS',256,50);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;for(const s2 of [-1,1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(1.3,.24),new THREE.MeshStandardMaterial({map:t,transparent:true}));m.position.set(s2*.956,2.25,-2.4);m.rotation.y=s2*Math.PI/2;RF.add(m);}}
 
 /* ---------- Volqueta en movimiento (tráfico de obra) ---------- */
@@ -1118,7 +1118,7 @@ $('rRepl').onclick=startReplay;
 $('rRep').onclick=()=>{show('res',false);intro(cur);};
 $('rSig').onclick=()=>{show('res',false);intro(cur+1);};
 $('rIni').onclick=toInicio;$('rRep').classList.remove('hid');
-$('rCert').onclick=()=>{const r=lastRec;if(ONLINE){certOnline(r);return;}$('cP').innerHTML=`<img src="${ESCUDO}" alt="Escudo de la institución"><h2>Constancia de práctica en simulador</h2><p>Cargador-IA certifica que</p><div class="nm">${esc(r.n)}</div>
+$('rCert').onclick=()=>{const r=lastRec;if(ONLINE){certOnline(r);return;}$('cP').innerHTML=`<img src="${ESCUDO}" alt="Escudo de la institución"><h2>Constancia de práctica en simulador</h2><p>El Simulador Profesional de Cargador Frontal certifica que</p><div class="nm">${esc(r.n)}</div>
  <p>${r.g?esc(r.g)+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} <b>«${esc(r.et)}»</b>, nivel <b>${esc(r.lv)}</b>, con <b>${r.p} de ${MAXP} puntos</b>${r.teo?` y examen teórico ${esc(r.teo)}`:''} el ${esc(r.d.replace(/\.$/,''))}.</p>
  <p>Código de verificación: <b>CF-${esc(r.id)}</b></p>
  <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
@@ -1258,7 +1258,7 @@ function qrData(txt){const q=window.qrcode(0,'M');q.addData(txt);q.make();return
 async function certOnline(r){
   const ver=`${URL_APP}#verificar=${r.codigo||('MC-'+r.id)}`;let qr='';try{await libs();qr=qrData(ver);}catch(e){}
   const logo=SES?.inst?.logo||ESCUDO,inst=SES?.inst?.nombre||'';
-  $('cP').innerHTML=`<img src="${logo}" alt="Escudo"><h2>Constancia de práctica en simulador</h2><p>${esc(inst)}${inst?' y ':''}Cargador-IA certifican que</p><div class="nm">${esc(r.n)}</div>
+  $('cP').innerHTML=`<img src="${logo}" alt="Escudo"><h2>Constancia de práctica en simulador</h2><p>${inst?esc(inst)+' y el ':'El '}Simulador Profesional de Cargador Frontal ${inst?'certifican':'certifica'} que</p><div class="nm">${esc(r.n)}</div>
    <p>${r.g?esc(r.g)+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} <b>«${esc(r.et)}»</b>, nivel <b>${esc(r.lv)}</b>, con <b>${r.p} de 100 puntos</b>${r.teo?` y examen teórico ${esc(r.teo)}`:''} el ${esc(r.d.replace(/\.$/,''))}.</p>
    <p>Código: <b>${esc(r.codigo||('MC-'+r.id))}</b>${r.codigo?' · verifíquela con el QR':' · no se guardó en la plataforma (sin cuenta)'}</p>${qr&&r.codigo?`<img src="${qr}" alt="QR de verificación" style="float:none;width:110px;height:110px">`:''}
    <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
@@ -1268,7 +1268,7 @@ async function pdfCert(r,logo,inst,qr){try{await libs();const {jsPDF}=window.jsp
   d.setDrawColor(11,80,139);d.setLineWidth(1.6);d.rect(10,10,W-20,H-20);d.setLineWidth(.4);d.rect(13,13,W-26,H-26);
   try{d.addImage(logo,'PNG',W/2-14,20,28,28);}catch(e){}
   d.setTextColor(11,80,139);d.setFont('helvetica','bold');d.setFontSize(24);d.text('Constancia de práctica en simulador',W/2,62,{align:'center'});
-  d.setTextColor(28,43,57);d.setFont('helvetica','normal');d.setFontSize(13);d.text(`${inst?inst+' y ':''}Cargador-IA certifican que`,W/2,76,{align:'center'});
+  d.setTextColor(28,43,57);d.setFont('helvetica','normal');d.setFontSize(13);d.text(`${inst?inst+' y el ':'El '}Simulador Profesional de Cargador Frontal ${inst?'certifican':'certifica'} que`,W/2,76,{align:'center'});
   d.setFont('helvetica','bold');d.setFontSize(28);d.text(r.n,W/2,92,{align:'center'});
   d.setFont('helvetica','normal');d.setFontSize(13);
   const l=d.splitTextToSize(`${r.g?r.g+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} «${r.et}», nivel ${r.lv}, con ${r.p} de 100 puntos${r.teo?` y examen teórico ${r.teo}`:''}, el ${r.d.replace(/\.$/,'')}.`,200);d.text(l,W/2,106,{align:'center'});
@@ -1279,7 +1279,7 @@ async function pdfCert(r,logo,inst,qr){try{await libs();const {jsPDF}=window.jsp
 /* ---------- Verificación pública ---------- */
 async function verificar(cod){ov('verO','<h2>Verificando constancia…</h2>');
   try{const r=await api('GET','/verificar/'+encodeURIComponent(cod));
-    ov('verO',`<h2>Constancia válida</h2><p style="color:var(--ok);font-weight:700">Esta constancia existe en la plataforma de simuladores de SkyNet Genesis.</p>
+    ov('verO',`<h2>Constancia válida</h2><p style="color:var(--ok);font-weight:700">Esta constancia existe en la plataforma de simuladores profesionales de SkyNet Genesis.</p>
       <table class="k"><tbody><tr><td>Estudiante</td><td>${esc(r.nombre)}</td></tr><tr><td>Institución</td><td>${esc(r.institucion)}</td></tr><tr><td>Práctica</td><td>${esc(r.titulo)}</td></tr><tr><td>Nivel</td><td>${esc(r.nivel)}</td></tr><tr><td>Puntaje</td><td>${r.puntaje} / 100</td></tr><tr><td>Teoría</td><td>${esc(r.teoria||'—')}</td></tr><tr><td>Fecha</td><td>${new Date(r.fecha).toLocaleDateString('es-CO')}</td></tr><tr><td>Código</td><td>${esc(r.codigo)}</td></tr></tbody></table>
       <div class="row"><button class="pri" id="vX">Cerrar</button></div>`);}
   catch(e){ov('verO',`<h2>No encontrada</h2><p>${esc(e.message)}</p><div class="row"><button class="pri" id="vX">Cerrar</button></div>`);}
@@ -1377,7 +1377,7 @@ function eliminarCuenta(){const d=ov('delO',`<h2>Eliminar mi cuenta</h2><p>Se bo
   $('delX').onclick=()=>cerrar('delO');$('delS').onclick=async()=>{try{await api('POST','/cuenta/eliminar',{clave:$('delC').value});cerrar('delO');cerrar('panelO');salir();toast('Su cuenta fue eliminada.','ok');}catch(e){toast(e.message,'g');}};}
 function pagarBold(plan,empresa,meses){const url=`https://skynetgenesis.com/bold-firma.php?plan=${encodeURIComponent(plan)}&empresa=${encodeURIComponent(empresa)}&meses=${meses||1}&volver=${encodeURIComponent(URL_APP)}`;
   fetch(url).then(r=>r.json()).then(d=>{if(!d||!d.ok)throw new Error(d&&d.error||'sin firma');
-    const go=()=>{try{new window.BoldCheckout({orderId:d.orderId,currency:d.currency,amount:String(d.amount),apiKey:d.apiKey,integritySignature:d.signature,description:d.description||'Cargador-IA',redirectionUrl:d.redirectionUrl||URL_APP}).open();}catch(e){toast('No se pudo abrir la pasarela de pagos','g');}};
+    const go=()=>{try{new window.BoldCheckout({orderId:d.orderId,currency:d.currency,amount:String(d.amount),apiKey:d.apiKey,integritySignature:d.signature,description:d.description||'Simulador Profesional de Cargador Frontal',redirectionUrl:d.redirectionUrl||URL_APP}).open();}catch(e){toast('No se pudo abrir la pasarela de pagos','g');}};
     if(window.BoldCheckout)go();else{const s=document.createElement('script');s.src='https://checkout.bold.co/library/boldPaymentButton.js';s.onload=go;s.onerror=()=>toast('No se pudo cargar la pasarela de pagos','g');document.head.appendChild(s);}})
   .catch(e=>toast('No se pudo iniciar el pago ('+e.message+'). Intente de nuevo.','g'));}
 async function panelSuper(){const d=ov('panelO',`<h2>Panel del Superadministrador</h2><p>Administra la plataforma: instituciones, estado de pago y cuentas. No ve prácticas de los estudiantes.</p>
