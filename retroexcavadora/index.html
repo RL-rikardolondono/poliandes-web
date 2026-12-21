@@ -1502,7 +1502,7 @@ async function certOnline(r){
   $('cP').innerHTML=`<img src="${logo}" alt="Escudo"><h2>Constancia de práctica en simulador</h2><p>${inst?esc(inst)+' y el ':'El '}Simulador Profesional de Retroexcavadora ${inst?'certifican':'certifica'} que</p><div class="nm">${esc(r.n)}</div>
    <p>${r.g?esc(r.g)+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} <b>«${esc(r.et)}»</b>, nivel <b>${esc(r.lv)}</b>, con <b>${r.p} de 100 puntos</b>${r.teo?` y examen teórico ${esc(r.teo)}`:''} el ${esc(r.d.replace(/\.$/,''))}.</p>
    <p>Código: <b>${esc(r.codigo||('MC-'+r.id))}</b>${r.codigo?' · verifíquela con el QR':' · no se guardó en la plataforma (sin cuenta)'}</p>${qr&&r.codigo?`<img src="${qr}" alt="QR de verificación" style="float:none;width:110px;height:110px">`:''}
-   <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de retroexcavadora ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
+   <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de retroexcavadora ni la evaluación práctica en equipo real. SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
   let b=$('cPdf');if(!b){b=document.createElement('button');b.id='cPdf';b.className='pri';b.textContent='Descargar PDF';$('cCopy').before(b);}
   b.onclick=()=>pdfCert(r,logo,inst,qr);show('res',false);show('cert');}
 async function pdfCert(r,logo,inst,qr){try{await libs();const {jsPDF}=window.jspdf;const d=new jsPDF({orientation:'landscape',unit:'mm',format:'letter'});const W=279,H=216;
@@ -1514,7 +1514,7 @@ async function pdfCert(r,logo,inst,qr){try{await libs();const {jsPDF}=window.jsp
   d.setFont('helvetica','normal');d.setFontSize(13);
   const l=d.splitTextToSize(`${r.g?r.g+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} «${r.et}», nivel ${r.lv}, con ${r.p} de 100 puntos${r.teo?` y examen teórico ${r.teo}`:''}, el ${r.d.replace(/\.$/,'')}.`,200);d.text(l,W/2,106,{align:'center'});
   if(qr&&r.codigo){d.addImage(qr,'GIF',W/2-18,124,36,36);d.setFontSize(10);d.text(`Código ${r.codigo} · verifíquela escaneando el código QR`,W/2,166,{align:'center'});}
-  d.setFontSize(8.5);d.setTextColor(93,107,120);d.text(d.splitTextToSize('Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de retroexcavadora ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758',230),W/2,190,{align:'center'});
+  d.setFontSize(8.5);d.setTextColor(93,107,120);d.text(d.splitTextToSize('Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de retroexcavadora ni la evaluación práctica en equipo real. SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758',230),W/2,190,{align:'center'});
   d.save(`Constancia ${r.n} ${r.codigo||r.id}.pdf`);}catch(e){toast('No se pudo crear el PDF en este navegador','g');}}
 
 /* ---------- Verificación pública ---------- */

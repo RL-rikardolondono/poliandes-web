@@ -97,7 +97,7 @@ textarea{min-height:200px;resize:vertical;line-height:1.6}
       <label class="chk"><input type="checkbox" id="recordar" checked> Recordar en este equipo (no lo marque en computadores ajenos)</label>
       <div id="aviso-ingreso"></div>
       <div class="pie-acciones"><button class="boton b-principal b-grande" id="btn-entrar" type="button">Entrar</button></div>
-      <p class="ayuda">¿Olvidó la contraseña? Pídale a otra persona con acceso que se la cambie en la pestaña «Usuarios», o escriba a SkyNet Genesis: contacto@skynetgenesis.com · WhatsApp 3044375758.</p>
+      <p class="ayuda">¿Olvidó la contraseña? Pídale a otra persona con acceso que se la cambie en la pestaña «Usuarios», o escriba a SkyNet Genesis: soporte@skynetgenesis.com · WhatsApp 3044375758.</p>
     </div>
     <details class="caja">
       <summary><b>Configuración inicial (solo la primera vez)</b></summary>
@@ -254,7 +254,7 @@ textarea{min-height:200px;resize:vertical;line-height:1.6}
     </div>
   </section>
 </main>
-<p class="firma">Panel desarrollado por SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 3044375758</p>
+<p class="firma">Panel desarrollado por SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 3044375758</p>
 
 <div class="cargando oculto" id="cargando"><div class="rueda"></div><div id="cargando-texto">Cargando…</div></div>
 
@@ -406,7 +406,7 @@ function entrar(llave, recordar) {
     cargando(false); estado.llave = '';
     if (e.status === 401) borrarLS(CONFIG.claveLocal);
     $('vista-ingreso').classList.remove('oculto');
-    aviso('aviso-ingreso', 'error', e.status === 401 ? 'El acceso de esta web cambió. Pida a SkyNet Genesis que lo renueve (contacto@skynetgenesis.com · WhatsApp 3044375758).' : e.message);
+    aviso('aviso-ingreso', 'error', e.status === 401 ? 'El acceso de esta web cambió. Pida a SkyNet Genesis que lo renueve (soporte@skynetgenesis.com · WhatsApp 3044375758).' : e.message);
   });
 }
 // Ingreso normal: correo y contraseña
