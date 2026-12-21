@@ -586,6 +586,12 @@ const MODELO=(document.querySelector('meta[name=mn-modelo]')||{}).content||'moto
   for(const [i,s2] of [[3,1],[4,-1]])if(E[i]){RF.attach(E[i]);E[i].position.set(s2*(cab+.015),2.45,-1.0);E[i].rotation.set(0,s2*Math.PI/2,0);E[i].scale.setScalar(.7);}
   if(E[2]){E[2].visible=false;}if(E[5]){E[5].visible=false;}
   escBg.forEach(w=>w.visible=false);
+  // escudos de POLIANDES en el techo de la cabina y en los costados del bastidor delantero (junto al letrero)
+  {let top=0,z0=9,z1=-9;for(const m of rf){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i),y=p.getY(i);if(z>-2.7&&z<-.3&&Math.abs(p.getX(i))<.4){top=Math.max(top,y);}}}
+   const r=new THREE.Mesh(new THREE.PlaneGeometry(1.25,1.25),escMat);r.position.set(0,top+.015,-1.53);r.rotation.x=-Math.PI/2;r.renderOrder=2;RF.add(r);
+   const base=new THREE.Mesh(new THREE.CircleGeometry(.66,40),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.5}));base.position.set(0,top+.008,-1.53);base.rotation.x=-Math.PI/2;RF.add(base);
+   window.__mgExt.top=top;
+   for(const s2 of [1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.85,.85),escMat);q.position.set(s2*(frm+.016),(LET.frm[2]+LET.frm[3])/2,LET.frm[0]-.5);q.rotation.y=s2*Math.PI/2;q.renderOrder=2;RF.add(q);}}
   {const c=document.createElement('canvas');c.width=640;c.height=96;const g=c.getContext('2d');g.fillStyle='#16171b';g.fillRect(0,0,640,96);g.fillStyle='#f4f4f4';g.font='bold 56px Sora, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SKYNET GENESIS',320,50);
    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;const mt=new THREE.MeshStandardMaterial({map:t,roughness:.6});
    {let zr=0;for(const m of rf){m.geometry.computeBoundingBox();zr=Math.min(zr,m.geometry.boundingBox.min.z);}
