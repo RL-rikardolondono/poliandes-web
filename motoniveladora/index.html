@@ -549,7 +549,8 @@ const peds=[ped,ped2];
 const MGS=.35,MGZ=-6.92;
 const mgL=(x,y,z)=>[-x*MGS,y*MGS,-(z-MGZ)*MGS];
 const BLDm=new THREE.Group();RF.add(BLDm);const BLR=new THREE.Group();BLR.position.z=BL.z;BLDm.add(BLR);
-const FWm=new THREE.Group();FWm.position.set(0,0,3.155);RF.add(FWm);
+const JZ=-.4;const ART=new THREE.Group();ART.position.z=JZ;RF.add(ART);
+const FWm=new THREE.Group();FWm.position.set(0,0,3.155);RF.add(FWm);const FWL=new THREE.Group(),FWR=new THREE.Group();FWm.add(FWL);FWm.add(FWR);
 const RPm=new THREE.Group();RF.add(RPm);
 let modeloOK=false;
 const MODELO=(document.querySelector('meta[name=mn-modelo]')||{}).content||'motoniveladora.glb';
@@ -567,22 +568,24 @@ const MODELO=(document.querySelector('meta[name=mn-modelo]')||{}).content||'moto
     const tire=/tire/.test(mn),axe=/front_axe/.test(mn),rip=/ripper/.test(mn);
     const keys=new Array(n);
     for(let t=0;t<n;t++){const z=mz[t],y=my[t];
-      keys[t]=(tire&&z<-12)||(axe&&z<-13.2)?'fw':(axe&&z>-12.6&&z<-5.2&&y<4.6)?(z>-9.3?'bm':'bl'):(rip&&z>7.5)?'rp':'rf';}
+      const lx=-pos[9*t]-pos[9*t+3]-pos[9*t+6];keys[t]=(tire&&z<-12)?(lx<0?'fwR':'fwL'):(axe&&z<-13.2)?'fw':(axe&&z>-12.6&&z<-5.2&&y<4.6)?(z>-9.3?'bm':'bl'):(rip&&z>7.5)?'rp':(z<-5.78?'af':'rf');}
     for(const key of new Set(keys)){const idx=[];for(let t=0;t<n;t++)if(keys[t]===key)idx.push(t);
       const g=new THREE.BufferGeometry(),p=new Float32Array(idx.length*9),q=new Float32Array(idx.length*9),u=U0?new Float32Array(idx.length*6):null;let w=0,wu=0;
       for(const t of idx){for(let k=0;k<9;k++){p[w]=pos[9*t+k];q[w]=nor[9*t+k];w++;}if(u)for(let k=0;k<3;k++){u[wu++]=U0.getX(3*t+k);u[wu++]=U0.getY(3*t+k);}}
       g.setAttribute('position',new THREE.BufferAttribute(p,3));if(N0)g.setAttribute('normal',new THREE.BufferAttribute(q,3));else g.computeVertexNormals();if(u)g.setAttribute('uv',new THREE.BufferAttribute(u,2));
-      if(key==='fw')g.translate(0,0,-3.155);
+      if(key==='fw'||key==='fwL'||key==='fwR')g.translate(0,0,-3.155);
+      if(key==='af')g.translate(0,0,-JZ);
       if(key==='bm')g.translate(0,0,-BL.z);
       const m=new THREE.Mesh(g,o.material);m.castShadow=true;m.receiveShadow=true;
-      (key==='bl'?BLDm:key==='bm'?BLR:key==='fw'?FWm:key==='rp'?RPm:RF).add(m);if(key==='rf')rf.push(m);}});
+      (key==='bl'?BLDm:key==='bm'?BLR:key==='fw'?FWm:key==='fwL'?FWL:key==='fwR'?FWR:key==='rp'?RPm:key==='af'?ART:RF).add(m);if(key==='rf'||key==='af')rf.push(m);}});
+  for(const W of [FWL,FWR]){const bb=new THREE.Box3();W.children.forEach(c=>{c.geometry.computeBoundingBox();bb.union(c.geometry.boundingBox);});const c=bb.getCenter(new THREE.Vector3());W.children.forEach(m=>m.geometry.translate(-c.x,-c.y,-c.z));W.position.copy(c);}
   const keep=new Set();BKH.traverse(o=>keep.add(o));
-  const modelo=new Set(rf);for(const G of [BLDm,FWm,RPm])G.traverse(o=>modelo.add(o));
+  const modelo=new Set(rf);for(const G of [BLDm,FWm,RPm,ART])G.traverse(o=>modelo.add(o));
   RF.traverse(o=>{if(o.isMesh&&!o.userData.keep&&!keep.has(o)&&!modelo.has(o))o.visible=false;});
   let ymin=9;BLDm.traverse(o=>{if(o.isMesh){o.geometry.computeBoundingBox();ymin=Math.min(ymin,o.geometry.boundingBox.min.y);}});
   BLDm.children.forEach(c=>c.position.y=-ymin);BLDm.add(BKH);BKH.position.set(0,.02,BL.z+.45);BKH.scale.x=1.1;
   // letreros propios encima de las marcas del modelo
-  const ext=(z0,z1,y0,y1)=>{let mx=0;for(const m of rf){const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i);if(z>z0&&z<z1&&y>y0&&y<y1)mx=Math.max(mx,Math.abs(p.getX(i)));}}return mx;};
+  const ext=(z0,z1,y0,y1)=>{let mx=0;for(const m of rf){const p=m.geometry.attributes.position,oz=m.parent===ART?JZ:0;for(let i=0;i<p.count;i++){const y=p.getY(i),z=p.getZ(i)+oz;if(z>z0&&z<z1&&y>y0&&y<y1)mx=Math.max(mx,Math.abs(p.getX(i)));}}return mx;};
   const LET=window.__mnLet||{eng:[-3.25,-2.45,1.95,2.45],frm:[.75,2.8,1.66,2.28],cab:[-1.6,-.4,2.1,2.9]};
   const eng=ext(...LET.eng),frm=ext(...LET.frm),cab=ext(...LET.cab);
   window.__mgExt={eng,frm,cab};
@@ -603,6 +606,7 @@ const MODELO=(document.querySelector('meta[name=mn-modelo]')||{}).content||'moto
     const rr=window.__mnRear||[2.2,-5.04];const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.15,.17),mt);pl.position.set(0,rr[0],rr[1]);pl.rotation.y=Math.PI;RF.add(pl);window.__mgExt.zr=zr;}
    RF.traverse(o=>{if(o.userData.deco){o.material=mt;o.geometry=new THREE.PlaneGeometry(LET.frm[1]-LET.frm[0],LET.frm[3]-LET.frm[2]);o.position.set(o.userData.deco*(frm+.012),(LET.frm[2]+LET.frm[3])/2,(LET.frm[0]+LET.frm[1])/2);}});}
   modeloOK=true;
+  {const rfs=new Set(rf);for(const o of [...RF.children])if(o!==ART&&o!==RPm&&!rfs.has(o)&&o.position.z>JZ+.3)ART.attach(o);}
 }catch(err){console.warn('modelo de la motoniveladora',err);}},undefined,e=>console.warn('modelo de la motoniveladora no cargó',e));}
 // Trabajadores 3D: «Animated Human» de Quaternius (CC0), con camisa de alta visibilidad y casco
 const PERSONA=(document.querySelector('meta[name=mc-persona]')||{}).content||'persona.glb';
@@ -767,7 +771,7 @@ function cellsNear(s,lz0,lz1,hw){const [cx,cz]=lw(s.x,s.z,s.th,0,(lz0+lz1)/2),R2
 function soltar(s,v){if(v<=0)return;const cs=cellsNear(s,BL.z-.2,BL.z+1.2,BL.W/2);if(!cs.length)return;const d=v/(cs.length*TG.A);for(const i of cs)H[i]+=d;terDirty=true;}
 // avance de la hoja: corta lo que está sobre el filo, rellena lo que está debajo y empuja el sobrante hacia adelante
 // marco de la hoja: u a lo largo de la hoja (+ derecha), w hacia adelante; la hoja gira (círculo), se desplaza y se inclina
-function bladeCells(s,w0,w1,u0,u1){const a=s.ang||0,sh=s.sh||0,ca=Math.cos(a),sa=Math.sin(a);const [cx,cz]=lw(s.x,s.z,s.th,sh,BL.z),R2=Math.max(Math.abs(u0),Math.abs(u1))+Math.max(Math.abs(w0),Math.abs(w1))+.3;const out=[];
+function bladeCells(s,w0,w1,u0,u1){const a=(s.ang||0)-(s.art||0)*.38,sh=s.sh||0,ca=Math.cos(a),sa=Math.sin(a);const [cx,cz]=lw(s.x,s.z,s.th,sh,BL.z),R2=Math.max(Math.abs(u0),Math.abs(u1))+Math.max(Math.abs(w0),Math.abs(w1))+.3;const out=[];
   const c=Math.cos(s.th),sn=Math.sin(s.th);
   for(const i of vIn(cx-R2,cx+R2,cz-R2,cz+R2)){const dx=vX(i)-s.x,dz=vZ(i)-s.z,LX=dx*c-dz*sn-sh,LZ=dx*sn+dz*c-BL.z;
     const u=LX*ca+LZ*sa,w=-LX*sa+LZ*ca;if(u>=u0&&u<=u1&&w>=w0&&w<=w1)out.push([i,u]);}
@@ -1054,14 +1058,14 @@ function draw(dt){
   terUpd();
   const P=pose(fk);
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,Math.atan(P.rl));
-  BLDm.position.y=fk.h;BLR.rotation.y=-(fk.ang||0);BLR.position.x=(fk.sh||0);BLR.rotation.z=Math.atan(((fk.hR??fk.h)-(fk.hL??fk.h))/BL.W);FWm.rotation.y=fk.steer*WB.amax*.75+(fk.art||0)*.3;FWm.rotation.z=-(fk.lean||0)*.3;RPm.position.y=ripTip(fk)-.5;
+  BLDm.position.y=fk.h;BLR.rotation.y=-(fk.ang||0);BLR.position.x=(fk.sh||0);BLR.rotation.z=Math.atan(((fk.hR??fk.h)-(fk.hL??fk.h))/BL.W);FWm.rotation.y=fk.steer*WB.amax*.75;ART.rotation.y=(fk.art||0)*.38;FWL.rotation.z=(fk.lean||0)*.32;FWR.rotation.z=(fk.lean||0)*.32;RPm.position.y=ripTip(fk)-.5;
   RIPB.position.y=ripTip(fk)-.5+.06;
   BKH.visible=fk.load>.05;BKH.scale.y=Math.max(.001,.95*Math.sqrt(fk.load/CAPB));BKH.scale.x=1.3*Math.min(1,.5+fk.load/CAPB);
   bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?16:0;
   const sn=Math.sin(fk.th),cs=Math.cos(fk.th),Y0=P.y0;
   const play=mode==='play'||mode==='replay';
   if(!play){const a2=clock*.12;tmpV.set(fk.x+Math.sin(a2)*12,Y0+5.5,fk.z+Math.cos(a2)*12);look.set(fk.x,Y0+1.6,fk.z);cam.position.lerp(tmpV,.08);}
-  else if(view===0||mode==='replay'){const pt=innerWidth<innerHeight,dd=pt?13:11;tmpV.set(fk.x-sn*dd,Y0+(pt?8:6.4),fk.z-cs*dd);look.set(fk.x+sn*3.5,Y0+1.4,fk.z+cs*3.5);cam.position.lerp(tmpV,Math.min(1,dt*5));}
+  else if(view===0||mode==='replay'){const pt=innerWidth<innerHeight,dd=pt?11:8.5;const [cx2,cz2]=lw(fk.x,fk.z,fk.th,pt?-4.5:-5.5,-dd);tmpV.set(cx2,Y0+(pt?7:5.2),cz2);const [lx3,lz3]=lw(fk.x,fk.z,fk.th,0,-.8);look.set(lx3,Y0+1.2,lz3);cam.position.lerp(tmpV,Math.min(1,dt*5));}
   else if(view===1){const back=(fk.v<-.05||inp.thr<0)&&!drag?Math.PI*.92:0;lookBack+=(back-lookBack)*Math.min(1,dt*3);const yw=fk.th+cabYaw+lookBack,pt=cabPitch-Math.atan(P.sl)*.8;const lean=lookBack/Math.PI*.15;const [x,z]=lw(fk.x,fk.z,fk.th,lean,-1.1);const ey=Y0+2.78+P.sl*-1.1;cam.position.set(x,ey,z);look.set(x+Math.sin(yw)*Math.cos(pt),ey+Math.sin(pt),z+Math.cos(yw)*Math.cos(pt));}
   else{tmpV.set(fk.x,30,fk.z-.01);look.set(fk.x,0,fk.z);cam.position.lerp(tmpV,Math.min(1,dt*4));}
   if(view!==1||!play){cam.position.x=clamp(cam.position.x,-40,40);cam.position.z=clamp(cam.position.z,-30,30);cam.position.y=Math.max(cam.position.y,gr(cam.position.x,cam.position.z)+1.2);}
