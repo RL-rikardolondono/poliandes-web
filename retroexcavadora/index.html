@@ -626,7 +626,7 @@ function rxLetreros(rf){
   for(const m of escPl)m.visible=false;escBg.forEach(w=>w.visible=false);RF.traverse(o=>{if(o.userData.deco)o.visible=false;});}
 
 // cucharón de la retro con tierra y volqueta estacionada para cargar
-const RHK=heap(BKR,.7,.55,MS.sand);RHK.position.set(0,.05,-.35);RHK.visible=false;
+const RHK=heap(BKR,.5,.36,MS.sand);RHK.position.copy(new THREE.Vector3(...rxL(0,262,-468)).sub(new THREE.Vector3(...RX.kp)));RHK.visible=false;
 const VQ2={on:false,fill:0,top:1.65,g:new THREE.Group(),r:{x:-4.5,z:-15.5,hw:1.0,hd:1.7,rot:0}};
 {const g=VQ2.g;S.add(g);mkVolqueta(g);g.position.set(-4.5,0,-13);g.rotation.y=Math.PI;g.visible=false;
  VQ2.o={x:-4.5,z:-12.7,hw:1.3,hd:4.6,rot:0,y0:0,y1:-1,kind:'volq2'};obs.push(VQ2.o);
@@ -764,7 +764,7 @@ function rxBotones(){const r=fk.modo==='r';for(const b of document.querySelector
   try{tch.clear();}catch(_){} }
 function toggleModo(){if(mode!=='play')return;if(Math.abs(fk.v)>.05){toast('Deténgase antes de cambiar de puesto','h');return;}
   if(fk.modo==='c'){if(!park){toast('Ponga el freno de parqueo (P) antes de pasar a la retro','h');return;}
-    if(fk.tilt<.9){toast('Primero baje los estabilizadores (E) y apoye el cucharón delantero en el piso (F)','h');}
+    if(fk.tilt<.9){toast('Antes de pasar a la retro baje los estabilizadores (botón Estab. ↓, tecla E) y apoye el cucharón delantero en el piso','h');return;}
     fk.modo='r';toast('Puesto de la retro: use los botones de pluma, brazo y cucharón; gire con A/D o la palanca','ok');}
   else{if(!estiba(fk)){toast('Recoja la retro antes de volver al volante: pluma arriba, brazo recogido, cucharón recogido y centrada','h');}
     fk.modo='c';toast('Puesto de manejo: cargador y conducción','ok');}
@@ -1158,7 +1158,7 @@ function draw(dt){
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,Math.atan(P.rl));
   {const dy=RX.lp[1]-RX.la[1],dz=RX.lp[2]-RX.la[2],L=Math.hypot(dy,dz),a0=Math.asin(dy/L),a=Math.asin(clamp((dy+fk.h)/L,-1,1));LAG.rotation.x=-(a-a0);LBG.rotation.x=a-a0;}
   STBG.position.y=-fk.tilt*.37;SWG.rotation.y=fk.sw;BMG.rotation.x=-(fk.bm-RLIM.b0);STG.rotation.x=-(fk.st-RLIM.s1);BKR.rotation.x=-(fk.bk-RLIM.k1);
-  FWL.rotation.y=FWR.rotation.y=fk.steer*WB.amax;RHK.visible=fk.rl>.02;RHK.scale.setScalar(.4+.6*Math.min(1,fk.rl/CAPR));
+  FWL.rotation.y=FWR.rotation.y=fk.steer*WB.amax;RHK.visible=fk.rl>.02;{const f=.55+.45*Math.min(1,fk.rl/CAPR);RHK.scale.set(.3*f,.2*f,.24*f);}
   BKH.visible=fk.load>.05;BKH.scale.y=Math.max(.001,.95*Math.sqrt(fk.load/CAPB));BKH.scale.x=1.3*Math.min(1,.5+fk.load/CAPB);
   bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?16:0;
   const sn=Math.sin(fk.th),cs=Math.cos(fk.th),Y0=P.y0;
