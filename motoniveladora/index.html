@@ -106,11 +106,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tbar{position:fixed;left:12px;right:12px;top:60px;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
 #tbar>*{pointer-events:auto}
 #horo{position:fixed;right:12px;bottom:22px;padding:6px 12px;border-radius:999px;font-size:14px;display:flex;gap:6px;align-items:center;z-index:5}#horo.hid{display:none}@media(max-width:700px){#horo{top:132px;bottom:auto;right:8px}}
-#guia{position:fixed;left:50%;transform:translateX(-50%);bottom:70px;width:min(560px,calc(100vw - 300px));padding:10px 14px 10px 16px;border-radius:14px;border-left:4px solid var(--am);z-index:6;pointer-events:none;display:flex;gap:10px;align-items:flex-start}
+#guia{position:fixed;left:12px;transform:none;bottom:100px;width:min(540px,calc(100vw - 500px));padding:10px 14px 10px 16px;border-radius:14px;border-left:4px solid var(--am);z-index:6;pointer-events:none;display:flex;gap:10px;align-items:flex-start}
 #guia small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--am);font-weight:700}
 #guia b{display:block;font-size:15px;line-height:1.35;font-weight:600}
 #guia.ok{border-left-color:var(--ok)}#guia.ok small{color:var(--ok)}
-#guia.flash{animation:gfl .6s}@keyframes gfl{0%{transform:translateX(-50%) scale(1.04)}100%{transform:translateX(-50%) scale(1)}}
+#guia.flash{animation:gfl .6s}@keyframes gfl{0%{transform:scale(1.04)}100%{transform:scale(1)}}
 @media(max-width:700px){#guia{top:186px;bottom:auto;left:8px;right:76px;width:auto;transform:none;padding:7px 10px}#guia b{font-size:13px}#guia.flash{animation:none}#wpA{top:262px!important}}
 #wpA{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-weight:600;font-size:14px;z-index:6;pointer-events:none}#wpA svg{transition:transform .15s}@media(max-width:700px){#wpA{bottom:auto;top:192px}}#wpA.c path{fill:#E0A21A}
 #ttl{max-width:min(420px,calc(100vw - 150px));text-align:left;padding:8px 12px;min-height:0;border-radius:14px;background:var(--sf2);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -164,17 +164,18 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #joy{pointer-events:auto;width:132px;height:132px;border-radius:50%;background:rgba(8,22,42,.42);border:1px solid rgba(143,203,255,.28);position:relative;touch-action:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #joy i{position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(74,155,232,.55);border:1px solid rgba(143,203,255,.6)}
 #joy small{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-size:10px;color:var(--sx)}
-#tc .g{pointer-events:auto;display:grid;grid-template-columns:repeat(3,56px);gap:6px}
-#tc .g button{height:48px;min-height:0;padding:2px;font-size:10.5px;font-weight:600;background:rgba(8,22,42,.45);border-radius:14px;user-select:none;-webkit-user-select:none;touch-action:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-#tc kbd{display:none;font:600 9.5px/1 Public Sans,sans-serif;opacity:.7;margin-top:2px}#tc .tk{display:none}
-#tc.pc #joy{display:none}#tc.pc{justify-content:flex-end;right:84px;left:auto;padding:14px}#tc.pc .g{grid-template-columns:repeat(3,78px)}#tc.pc .g button{height:52px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center}#tc.pc kbd{display:block}#tc.pc .tk{display:block;grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--sx);text-align:center;text-shadow:0 1px 3px #000}
+#tc .g{pointer-events:auto;display:grid;grid-template-columns:repeat(3,82px);gap:6px 6px}
+#tc .lv{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;border-radius:12px;background:rgba(8,22,42,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#tc .lv span{grid-column:1/-1;font-size:9.5px;font-weight:600;text-align:center;color:var(--sx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tc .g button{height:34px;min-height:0;padding:0;font-size:13px;font-weight:600;background:rgba(8,22,42,.55);border-radius:9px;user-select:none;-webkit-user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#tc kbd{display:none;font:600 9px/1 Public Sans,sans-serif;opacity:.7;margin-top:1px}#tc .tk{display:none}
+#tc.pc #joy{display:none}#tc.pc{justify-content:flex-end;right:84px;left:auto;padding:14px}#tc.pc .g{grid-template-columns:repeat(3,104px)}#tc.pc .lv span{font-size:11px}#tc.pc .g button{height:38px}#tc.pc kbd{display:block}#tc.pc .tk{display:block;grid-column:1/-1;margin:2px 0 0;font-size:12px;color:var(--sx);text-align:center;text-shadow:0 1px 3px #000}
 #tc .g button.on{background:var(--ac);color:#041021}
 </style>
 <div id="tc" class="hid">
   <div id="joy"><i></i><small>Avanzar · girar</small></div>
   <div class="g">
-    <button data-k="liftUp">Subir hoja<kbd>R</kbd></button><button data-k="tiltBack">Subir escar.<kbd>Q</kbd></button><button data-k="horn">Bocina<kbd>H</kbd></button>
-    <button data-k="liftDn">Bajar hoja<kbd>F</kbd></button><button data-k="tiltFwd">Bajar escar.<kbd>E</kbd></button><button data-k="brake">Freno<kbd>Espacio</kbd></button>
+    <div class="lv"><span>Hoja (ambos)</span><button data-k="liftUp" aria-label="Hoja (ambos): ▲">▲<kbd>R</kbd></button><button data-k="liftDn" aria-label="Hoja (ambos): ▼">▼<kbd>F</kbd></button></div><div class="lv"><span>Hoja izq.</span><button data-k="lLu" aria-label="Hoja izq.: ▲">▲<kbd>T</kbd></button><button data-k="lLd" aria-label="Hoja izq.: ▼">▼<kbd>G</kbd></button></div><div class="lv"><span>Hoja der.</span><button data-k="lRu" aria-label="Hoja der.: ▲">▲<kbd>U</kbd></button><button data-k="lRd" aria-label="Hoja der.: ▼">▼<kbd>J</kbd></button></div><div class="lv"><span>Giro hoja</span><button data-k="angL" aria-label="Giro hoja: ◀">◀<kbd>Z</kbd></button><button data-k="angR" aria-label="Giro hoja: ▶">▶<kbd>X</kbd></button></div><div class="lv"><span>Despl. hoja</span><button data-k="shL" aria-label="Despl. hoja: ◀">◀<kbd>N</kbd></button><button data-k="shR" aria-label="Despl. hoja: ▶">▶<kbd>M</kbd></button></div><div class="lv"><span>Escarificador</span><button data-k="tiltBack" aria-label="Escarificador: ▲">▲<kbd>Q</kbd></button><button data-k="tiltFwd" aria-label="Escarificador: ▼">▼<kbd>E</kbd></button></div><div class="lv"><span>Incl. ruedas</span><button data-k="lnL" aria-label="Incl. ruedas: ◀">◀<kbd>I</kbd></button><button data-k="lnR" aria-label="Incl. ruedas: ▶">▶<kbd>O</kbd></button></div><div class="lv"><span>Articulación</span><button data-k="arL" aria-label="Articulación: ◀">◀<kbd>1</kbd></button><button data-k="arR" aria-label="Articulación: ▶">▶<kbd>2</kbd></button></div><div class="lv"><span>Otros</span><button data-k="horn" aria-label="Bocina" style="font-size:10px">Bocina<kbd>H</kbd></button><button data-k="brake" aria-label="Freno" style="font-size:10px">Freno<kbd>Esp.</kbd></button></div>
     <p class="tk">Avanzar y girar: W A S D o flechas</p>
   </div>
 </div>
@@ -210,7 +211,10 @@ kbd{font:600 12px/1 "Public Sans";padding:3px 6px;border-radius:6px;background:#
     <tr><td>Encender / apagar</td><td><kbd>K</kbd> o botón Llave</td></tr>
     <tr><td>Freno de parqueo</td><td><kbd>P</kbd> o botón Parqueo</td></tr>
     <tr><td>Avanzar / retroceder · girar</td><td><kbd>W</kbd> <kbd>S</kbd> · <kbd>A</kbd> <kbd>D</kbd> o flechas</td></tr>
-    <tr><td>Subir / bajar la hoja</td><td><kbd>R</kbd> <kbd>F</kbd></td></tr>
+    <tr><td>Subir / bajar la hoja (los dos lados)</td><td><kbd>R</kbd> <kbd>F</kbd></td></tr>
+    <tr><td>Hoja lado izquierdo · lado derecho (inclinación lateral)</td><td><kbd>T</kbd> <kbd>G</kbd> · <kbd>U</kbd> <kbd>J</kbd></td></tr>
+    <tr><td>Girar la hoja (círculo) · desplazar la hoja a un lado</td><td><kbd>Z</kbd> <kbd>X</kbd> · <kbd>N</kbd> <kbd>M</kbd></td></tr>
+    <tr><td>Inclinar las ruedas delanteras · articulación del chasis</td><td><kbd>I</kbd> <kbd>O</kbd> · <kbd>1</kbd> <kbd>2</kbd></td></tr>
     <tr><td>Subir / bajar el escarificador</td><td><kbd>Q</kbd> <kbd>E</kbd></td></tr>
     <tr><td>Freno · Bocina · Cinturón · Cambiar vista (afuera / cabina / arriba)</td><td><kbd>Espacio</kbd> <kbd>H</kbd> <kbd>C</kbd> <kbd>V</kbd></td></tr>
     <tr><td>Celular</td><td>Palanca circular para manejar y botones a la derecha</td></tr>
@@ -544,7 +548,7 @@ const peds=[ped,ped2];
 // La hoja (con el círculo) sube y baja, las ruedas delanteras giran y el escarificador trasero baja.
 const MGS=.35,MGZ=-6.92;
 const mgL=(x,y,z)=>[-x*MGS,y*MGS,-(z-MGZ)*MGS];
-const BLDm=new THREE.Group();RF.add(BLDm);
+const BLDm=new THREE.Group();RF.add(BLDm);const BLR=new THREE.Group();BLR.position.z=BL.z;BLDm.add(BLR);
 const FWm=new THREE.Group();FWm.position.set(0,0,3.155);RF.add(FWm);
 const RPm=new THREE.Group();RF.add(RPm);
 let modeloOK=false;
@@ -563,14 +567,15 @@ const MODELO=(document.querySelector('meta[name=mn-modelo]')||{}).content||'moto
     const tire=/tire/.test(mn),axe=/front_axe/.test(mn),rip=/ripper/.test(mn);
     const keys=new Array(n);
     for(let t=0;t<n;t++){const z=mz[t],y=my[t];
-      keys[t]=(tire&&z<-12)||(axe&&z<-13.2)?'fw':(axe&&z>-12.6&&z<-5.2&&y<4.6)?'bl':(rip&&z>7.5)?'rp':'rf';}
+      keys[t]=(tire&&z<-12)||(axe&&z<-13.2)?'fw':(axe&&z>-12.6&&z<-5.2&&y<4.6)?(z>-9.3?'bm':'bl'):(rip&&z>7.5)?'rp':'rf';}
     for(const key of new Set(keys)){const idx=[];for(let t=0;t<n;t++)if(keys[t]===key)idx.push(t);
       const g=new THREE.BufferGeometry(),p=new Float32Array(idx.length*9),q=new Float32Array(idx.length*9),u=U0?new Float32Array(idx.length*6):null;let w=0,wu=0;
       for(const t of idx){for(let k=0;k<9;k++){p[w]=pos[9*t+k];q[w]=nor[9*t+k];w++;}if(u)for(let k=0;k<3;k++){u[wu++]=U0.getX(3*t+k);u[wu++]=U0.getY(3*t+k);}}
       g.setAttribute('position',new THREE.BufferAttribute(p,3));if(N0)g.setAttribute('normal',new THREE.BufferAttribute(q,3));else g.computeVertexNormals();if(u)g.setAttribute('uv',new THREE.BufferAttribute(u,2));
       if(key==='fw')g.translate(0,0,-3.155);
+      if(key==='bm')g.translate(0,0,-BL.z);
       const m=new THREE.Mesh(g,o.material);m.castShadow=true;m.receiveShadow=true;
-      (key==='bl'?BLDm:key==='fw'?FWm:key==='rp'?RPm:RF).add(m);if(key==='rf')rf.push(m);}});
+      (key==='bl'?BLDm:key==='bm'?BLR:key==='fw'?FWm:key==='rp'?RPm:RF).add(m);if(key==='rf')rf.push(m);}});
   const keep=new Set();BKH.traverse(o=>keep.add(o));
   const modelo=new Set(rf);for(const G of [BLDm,FWm,RPm])G.traverse(o=>modelo.add(o));
   RF.traverse(o=>{if(o.isMesh&&!o.userData.keep&&!keep.has(o)&&!modelo.has(o))o.visible=false;});
@@ -681,11 +686,11 @@ function blocked(s){
 /* ---------- Ejercicios y niveles ---------- */
 const EJ=[
  {id:'mn_insp',t:'Inspección preoperacional',d:'Revise la motoniveladora antes de encenderla y decida si es apta para operar.',tips:['Revise los 12 puntos uno por uno.','Una sola falla crítica basta para no operar el equipo.']},
- {id:'mn_cond',t:'Conducción y zigzag',d:'Encienda la motoniveladora de forma segura, recorra la pista en zigzag entre los conos y estaciónese en el recuadro.',lim:220,tips:['Arranque: cinturón, llave, bocina y quite el freno de parqueo.','Para desplazarse: hoja a 20–60 cm del piso y escarificador arriba.','La motoniveladora gira con las ruedas delanteras y la articulación: necesita espacio para girar.','No supere 10 km/h.','Al terminar: hoja en el piso, freno de parqueo y apague.']},
+ {id:'mn_cond',t:'Conducción y zigzag',d:'Encienda la motoniveladora de forma segura, recorra la pista en zigzag entre los conos y estaciónese en el recuadro.',lim:220,tips:['En las curvas cerradas ayúdese con la articulación del chasis (1/2) y la inclinación de las ruedas (I/O).','Arranque: cinturón, llave, bocina y quite el freno de parqueo.','Para desplazarse: hoja a 20–60 cm del piso y escarificador arriba.','La motoniveladora gira con las ruedas delanteras y la articulación: necesita espacio para girar.','No supere 10 km/h.','Al terminar: hoja en el piso, freno de parqueo y apague.']},
  {id:'mn_empuje',t:'Movimiento de material',d:'Lleve el montón de tierra con la hoja hasta la zona azul.',lim:330,tips:['Colóquese detrás del montón, de frente a la zona azul.','Baje la hoja al piso y avance despacio, derecho.','Si la máquina se frena por exceso de carga, suba un poco la hoja.','Al llegar, retroceda para dejar el material en la zona.']},
- {id:'mn_nivel',t:'Nivelación',d:'Deje plana el área marcada con estacas: quite las lomas y rellene los huecos.',lim:420,tips:['Hoja justo a nivel del piso (0 cm).','Haga pasadas rectas y paralelas, montando cada pasada un poco sobre la anterior.','El material de las lomas se usa para rellenar los huecos.']},
- {id:'mn_zanja',t:'Relleno de zanja',d:'Rellene la zanja empujando la tierra del montón que está a su lado.',lim:420,tips:['Trabaje desde el lado del montón, de frente a la zanja.','Empuje la tierra en pasadas cortas y retroceda.','No pase las ruedas por el borde de la zanja sin rellenar.']},
- {id:'mn_corte',t:'Corte a nivel',d:'Corte el terraplén hasta dejarlo al nivel del piso y saque la tierra fuera del área marcada.',lim:450,tips:['Empiece desde el piso, en el borde del terraplén, con la hoja al nivel del piso.','Avance derecho: la hoja corta y empuja la tierra hacia adelante.','Saque la tierra unos 3 m fuera del área y retroceda.']},
+ {id:'mn_nivel',t:'Nivelación',d:'Deje plana el área marcada con estacas: quite las lomas y rellene los huecos.',lim:420,tips:['Gire la hoja (Z/X) unos 20° para que el sobrante salga por un lado en un camellón; use cada lado de la hoja (T/G, U/J) para corregir la pendiente.','Hoja justo a nivel del piso (0 cm).','Haga pasadas rectas y paralelas, montando cada pasada un poco sobre la anterior.','El material de las lomas se usa para rellenar los huecos.']},
+ {id:'mn_zanja',t:'Relleno de zanja',d:'Rellene la zanja empujando la tierra del montón que está a su lado.',lim:420,tips:['Gire la hoja (Z/X) hacia la zanja: la tierra corre por la hoja y cae por el extremo de atrás. Si no alcanza, desplace la hoja (N/M).','Trabaje desde el lado del montón, de frente a la zanja.','Empuje la tierra en pasadas cortas y retroceda.','No pase las ruedas por el borde de la zanja sin rellenar.']},
+ {id:'mn_corte',t:'Corte a nivel',d:'Corte el terraplén hasta dejarlo al nivel del piso y saque la tierra fuera del área marcada.',lim:450,tips:['Con la hoja girada (Z/X) la tierra cortada sale a un lado y la máquina no se frena.','Empiece desde el piso, en el borde del terraplén, con la hoja al nivel del piso.','Avance derecho: la hoja corta y empuja la tierra hacia adelante.','Saque la tierra unos 3 m fuera del área y retroceda.']},
  {id:'mn_desg',t:'Escarificado de terreno duro',d:'El terreno marcado es duro: escarifíquelo y luego córtelo al nivel del piso.',lim:480,tips:['Baje el escarificador antes de entrar al terreno duro.','Escarifique en línea recta, sin girar ni retroceder con el escarificador enterrado.','Suba el escarificador al final de cada pasada.','Después corte con la hoja al nivel del piso.']},
  {id:'mn_rampa',t:'Rampa y plataforma',d:'Empuje el montón rampa arriba, déjelo en la zona azul de la plataforma y vuelva a bajar.',lim:420,tips:['Suba la rampa de frente, despacio y con la hoja baja.','No gire sobre la rampa.','Para bajar, hágalo de frente y con la hoja cerca del piso.']},
  {id:'mn_trafico',t:'Tráfico de obra',d:'Empuje el montón hasta la zona azul cruzando la vía de una volqueta en movimiento. Ceda el paso.',lim:420,tips:['Guarde 5 m de distancia de la volqueta y espere a que pase.','Toque la bocina antes de los cruces y ceda el paso a los peatones.','Un choque con otro equipo es falla grave.']},
@@ -715,7 +720,7 @@ const QZ=[
 
 /* ---------- Estado ---------- */
 let fk={x:0,z:-20,th:0,v:0,steer:0,h:.4,tilt:0,load:0,mat:'tierra'},carry=null,belt=false,engine=false,park=true,hornRun=false,view=0,mode='inicio',ex=null,lastHorn=-99,prevApp=false,doneHold=0,clock=0,prevV=0,taskMsg=false;
-const inp={thr:0,str:0,lift:0,tilt:0,brake:false};
+const inp={thr:0,str:0,lift:0,tilt:0,brake:false,lL:0,lR:0,ang:0,sh:0,lean:0,art:0};
 const keys=new Set(),tch=new Set();let joy={x:0,y:0};
 function pen(code,txt,pts,grave=false,deb=4){
   if(!ex||ex.over)return;const t=ex.time,l=ex.last[code];if(l!==undefined&&(deb===Infinity||t-l<deb))return;ex.last[code]=t;
@@ -761,16 +766,25 @@ function cellsNear(s,lz0,lz1,hw){const [cx,cz]=lw(s.x,s.z,s.th,0,(lz0+lz1)/2),R2
   return out;}
 function soltar(s,v){if(v<=0)return;const cs=cellsNear(s,BL.z-.2,BL.z+1.2,BL.W/2);if(!cs.length)return;const d=v/(cs.length*TG.A);for(const i of cs)H[i]+=d;terDirty=true;}
 // avance de la hoja: corta lo que está sobre el filo, rellena lo que está debajo y empuja el sobrante hacia adelante
-function hoja(s,dist){const P=pose(s),off=.5*(P.y0-P.b0)+s.h;let hard=false,over=false;
-  if(dist>0){const strip=cellsNear(s,BL.z-.3,BL.z+.2,BL.W/2);let cut=0;
-    for(const i of strip){const yb=off+B[i];if(H[i]>yb+.004){if(HARD[i]&&!RIP[i]&&H[i]>B[i]+.03){hard=true;continue;}cut+=(H[i]-yb)*TG.A;H[i]=yb;}}
+// marco de la hoja: u a lo largo de la hoja (+ derecha), w hacia adelante; la hoja gira (círculo), se desplaza y se inclina
+function bladeCells(s,w0,w1,u0,u1){const a=s.ang||0,sh=s.sh||0,ca=Math.cos(a),sa=Math.sin(a);const [cx,cz]=lw(s.x,s.z,s.th,sh,BL.z),R2=Math.max(Math.abs(u0),Math.abs(u1))+Math.max(Math.abs(w0),Math.abs(w1))+.3;const out=[];
+  const c=Math.cos(s.th),sn=Math.sin(s.th);
+  for(const i of vIn(cx-R2,cx+R2,cz-R2,cz+R2)){const dx=vX(i)-s.x,dz=vZ(i)-s.z,LX=dx*c-dz*sn-sh,LZ=dx*sn+dz*c-BL.z;
+    const u=LX*ca+LZ*sa,w=-LX*sa+LZ*ca;if(u>=u0&&u<=u1&&w>=w0&&w<=w1)out.push([i,u]);}
+  return out;}
+function hoja(s,dist){const P=pose(s),off=.5*(P.y0-P.b0)+s.h,W2=BL.W/2,roll=((s.hR??s.h)-(s.hL??s.h))/BL.W;let hard=false,over=false;
+  if(dist>0){const strip=bladeCells(s,-.3,.2,-W2,W2);let cut=0;
+    for(const [i,u] of strip){const yb=off+roll*u+B[i];if(H[i]>yb+.004){if(HARD[i]&&!RIP[i]&&H[i]>B[i]+.03){hard=true;continue;}cut+=(H[i]-yb)*TG.A;H[i]=yb;}}
     s.load+=cut;
-    for(const i of strip){if(s.load<=0)break;const yb=off+B[i];if(H[i]<yb-.004){const d=Math.min(yb-H[i],s.load/TG.A);H[i]+=d;s.load-=d*TG.A;}}
+    for(const [i,u] of strip){if(s.load<=0)break;const yb=off+roll*u+B[i];if(H[i]<yb-.004){const d=Math.min(yb-H[i],s.load/TG.A);H[i]+=d;s.load-=d*TG.A;}}
+    // con la hoja en ángulo, el material corre a lo largo de la hoja y sale por el extremo trasero (camellón)
+    const sa=Math.sin(s.ang||0),ladoF=Math.min(.92,.3+1.6*Math.abs(sa));
+    if(Math.abs(sa)>.12&&s.load>.15){const x=(s.load-.1)*Math.min(1,Math.abs(sa)*2.2)*dist*1.2;if(x>0){const hs=sa>0?-1:1;const sd=bladeCells(s,-.7,.5,hs<0?-W2-.9:W2,hs<0?-W2:W2+.9);
+      if(sd.length){const d=x/(sd.length*TG.A);for(const [i] of sd)H[i]+=d;s.load-=x;over=true;}}}
     if(s.load>CAPB){over=true;const x=s.load-CAPB;s.load=CAPB;
-      const ah=cellsNear(s,BL.z+.2,BL.z+.85,BL.W/2);const sd=cellsNear(s,BL.z-.7,BL.z+.4,BL.W/2+.7).filter(i=>{const c=Math.cos(s.th),sn=Math.sin(s.th);return Math.abs((vX(i)-s.x)*c-(vZ(i)-s.z)*sn)>BL.W/2;});
-      const sdR=sd.filter(i=>{const c=Math.cos(s.th),sn=Math.sin(s.th);return (vX(i)-s.x)*c-(vZ(i)-s.z)*sn>0;});
-      if(ah.length){const d=x*.7/(ah.length*TG.A);for(const i of ah)H[i]+=d;}
-      if(sdR.length){const d=x*.3/(sdR.length*TG.A);for(const i of sdR)H[i]+=d;}}
+      const ah=bladeCells(s,.2,.85,-W2,W2);const hs=sa>.12?-1:sa<-.12?1:1;const sd=bladeCells(s,-.7,.4,hs<0?-W2-.7:W2,hs<0?-W2:W2+.7);
+      if(ah.length){const d=x*(1-ladoF)/(ah.length*TG.A);for(const [i] of ah)H[i]+=d;}
+      if(sd.length){const d=x*ladoF/(sd.length*TG.A);for(const [i] of sd)H[i]+=d;}}
     if(cut||over)terDirty=true;}
   return {hard,over};}
 // el material suelto se desliza hasta su ángulo de reposo (no mueve el terreno original)
@@ -804,10 +818,15 @@ function step(dt){
   if(thr!==0&&Math.abs(nv)>Math.abs(thr)*vmax)nv=Math.sign(nv)*Math.max(Math.abs(thr)*vmax,Math.abs(s.v)-3*dt);
   // dirección: ruedas delanteras y articulación; necesita avanzar para girar
   const str=engine&&!park?inp.str:0;s.steer+=clamp(str-s.steer,-1.6*dt,1.6*dt);
-  const giro=nv*Math.tan(s.steer*WB.amax)/WB.L;
+  if(s.ang===undefined){s.ang=0;s.sh=0;s.lean=0;s.art=0;}
+  if(engine){s.ang=clamp(s.ang+(inp.ang||0)*.45*dt,-.78,.78);s.sh=clamp(s.sh+(inp.sh||0)*.5*dt,-.9,.9);s.lean=clamp(s.lean+(inp.lean||0)*.7*dt,-1,1);s.art=clamp(s.art+(inp.art||0)*.45*dt,-1,1);}
+  const giro=nv*Math.tan(clamp(s.steer*WB.amax+s.art*.38+s.lean*.07,-1.15,1.15))/WB.L;
   // hoja y escarificador
   const h0=s.h,t0=s.tilt;
   s.h=clamp(s.h+lift*(lift>0?.38:.5)*dt,HMIN,HMAX);
+  if(s.hL===undefined){s.hL=s.hR=s.h;}{const d=s.h-(s.hL+s.hR)/2;s.hL+=d;s.hR+=d;}
+  if(engine){const lL=inp.lL||0,lR=inp.lR||0;s.hL=clamp(s.hL+lL*(lL>0?.38:.5)*dt,HMIN,HMAX);s.hR=clamp(s.hR+lR*(lR>0?.38:.5)*dt,HMIN,HMAX);
+    if(s.hR-s.hL>.6)(lR?s.hR=s.hL+.6:s.hL=s.hR-.6);if(s.hL-s.hR>.6)(lL?s.hL=s.hR+.6:s.hR=s.hL-.6);s.h=(s.hL+s.hR)/2;}
   s.tilt=clamp(s.tilt-rip*.55*dt,0,1);
   if(blocked(s)){s.h=h0;s.tilt=t0;}
   // desplazamiento
@@ -1022,7 +1041,7 @@ function setup(id){
   NPC.on=['mn_trafico','libre'].includes(id);NPC.g.visible=NPC.on;NPC.x=NPC.x0;NPC.dir=1;NPC.wait=0;
   const e=EJ.find(q=>q.id===id);for(const g of wpObjs)S.remove(g);wpObjs.length=0;
   ex={id,lim:e?.lim?Math.round((e.lim+rutaLen(id)/1.1)*LV[nivel].lim):0,time:0,score:MAXP,faltas:[],grave:false,over:false,last:{},pals:[],pz:-99,libre:id==='libre',rec:[],rt:0,sobre:0};
-  const st=ST[id]||S0;fk={x:st[0],z:st[1],th:st[2],v:0,steer:0,h:0,tilt:0,load:0,mat:'tierra'};
+  const st=ST[id]||S0;fk={x:st[0],z:st[1],th:st[2],v:0,steer:0,h:0,tilt:0,load:0,mat:'tierra',ang:0,sh:0,lean:0,art:0};
   if(id==='mn_cond'||id==='mn_integral')zone(PARK.x,0,PARK.z,PARK.hw*2,PARK.hd*2);
   const T=TAREA[id];if(T){const r=AR[T.a];if(T.t==='vol')zone((r.x0+r.x1)/2,base((r.x0+r.x1)/2,(r.z0+r.z1)/2),(r.z0+r.z1)/2,r.x1-r.x0,r.z1-r.z0);else areaMark(r,T.t==='desg'?0xE0A21A:0x4A9BE8);}
   ex.wp=(RUTA[id]||[]).map(([x,z,c])=>({x,z,c}));ex.wi=0;ex.wp.forEach((w,i)=>wpMark(i,w));
@@ -1035,7 +1054,7 @@ function draw(dt){
   terUpd();
   const P=pose(fk);
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,Math.atan(P.rl));
-  BLDm.position.y=fk.h;FWm.rotation.y=fk.steer*WB.amax*.75;RPm.position.y=ripTip(fk)-.5;
+  BLDm.position.y=fk.h;BLR.rotation.y=-(fk.ang||0);BLR.position.x=(fk.sh||0);BLR.rotation.z=Math.atan(((fk.hR??fk.h)-(fk.hL??fk.h))/BL.W);FWm.rotation.y=fk.steer*WB.amax*.75+(fk.art||0)*.3;FWm.rotation.z=-(fk.lean||0)*.3;RPm.position.y=ripTip(fk)-.5;
   RIPB.position.y=ripTip(fk)-.5+.06;
   BKH.visible=fk.load>.05;BKH.scale.y=Math.max(.001,.95*Math.sqrt(fk.load/CAPB));BKH.scale.x=1.3*Math.min(1,.5+fk.load/CAPB);
   bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?16:0;
@@ -1052,7 +1071,7 @@ function draw(dt){
   R.render(S,cam);}
 
 /* ---------- Entradas ---------- */
-const KM={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyR:'liftUp',KeyF:'liftDn',KeyQ:'tiltBack',KeyE:'tiltFwd',Space:'brake'};
+const KM={KeyW:'up',ArrowUp:'up',KeyS:'down',ArrowDown:'down',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyR:'liftUp',KeyF:'liftDn',KeyQ:'tiltBack',KeyE:'tiltFwd',Space:'brake',KeyT:'lLu',KeyG:'lLd',KeyU:'lRu',KeyJ:'lRd',KeyZ:'angL',KeyX:'angR',KeyN:'shL',KeyM:'shR',KeyI:'lnL',KeyO:'lnR',Digit1:'arL',Digit2:'arR'};
 addEventListener('keydown',e=>{if(mode!=='play'||e.target.tagName==='INPUT')return;if(KM[e.code]){keys.add(KM[e.code]);e.preventDefault();if(!engine&&/lift|tilt/.test(KM[e.code]))avisoMotor();}
   if(e.repeat)return;if(e.code==='KeyH')horn();if(e.code==='KeyC')toggleBelt();if(e.code==='KeyV')nextView();if(e.code==='KeyK')toggleEngine();if(e.code==='KeyP')togglePark();});
 let avT=-99;function avisoMotor(){if(clock-avT<4)return;avT=clock;toast(!belt?'Primero arranque: cinturón (C), llave (K), bocina (H) y quite el freno de parqueo (P)':'Encienda el equipo con la llave (K) para mover la hoja y el escarificador','h');}
@@ -1071,7 +1090,7 @@ function readInput(){
   const on=k=>keys.has(k)||tch.has(k);
   inp.thr=(on('up')?1:0)-(on('down')?1:0);inp.str=(on('left')?1:0)-(on('right')?1:0);
   if(Math.abs(joy.y)>.15)inp.thr=-joy.y;if(Math.abs(joy.x)>.15)inp.str=-joy.x;
-  inp.lift=(on('liftUp')?1:0)-(on('liftDn')?1:0);inp.tilt=(on('tiltBack')?1:0)-(on('tiltFwd')?1:0);inp.brake=on('brake');
+  inp.lift=(on('liftUp')?1:0)-(on('liftDn')?1:0);inp.tilt=(on('tiltBack')?1:0)-(on('tiltFwd')?1:0);inp.brake=on('brake');inp.lL=(on('lLu')?1:0)-(on('lLd')?1:0);inp.lR=(on('lRu')?1:0)-(on('lRd')?1:0);inp.ang=(on('angR')?1:0)-(on('angL')?1:0);inp.sh=(on('shR')?1:0)-(on('shL')?1:0);inp.lean=(on('lnR')?1:0)-(on('lnL')?1:0);inp.art=(on('arR')?1:0)-(on('arL')?1:0);
   const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
   if(gp){const dz=v=>Math.abs(v)<.18?0:v;const ax=gp.axes;
     if(dz(ax[1]))inp.thr=-ax[1];if(dz(ax[0]))inp.str=-ax[0];if(dz(ax[3]||0))inp.lift=-ax[3];if(dz(ax[2]||0))inp.tilt=-ax[2];
@@ -1106,7 +1125,7 @@ function hud(){guiaHud();
   $('pts').textContent=ex.libre?'Libre':Math.round(ex.score)+' / '+MAXP;
   const tf=v=>`${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,'0')}`;$('tie').textContent=tf(ex.time)+(ex.lim?' de '+tf(ex.lim):'');
   const kmh=Math.abs(fk.v)*3.6;$('gV').textContent=`${kmh.toFixed(1).replace('.',',')} km/h`;$('gV').className=kmh>8?'warn':'';
-  $('gH').textContent=`${fk.h<-.005?'−':''}${Math.abs(fk.h).toFixed(2).replace('.',',')} m`;$('gH').className=(fk.h>.6||fk.h<.2)&&Math.abs(fk.v)>1.2?'warn':'';
+  $('gH').textContent=`${fk.h<-.005?'−':''}${Math.abs(fk.h).toFixed(2).replace('.',',')} m · ${Math.round(Math.abs(fk.ang||0)*57.3)}°`;$('gH').className=(fk.h>.6||fk.h<.2)&&Math.abs(fk.v)>1.2?'warn':'';
   $('gT').textContent=fk.tilt<.12?'Arriba':fk.tilt<.42?'Bajando':'Enterrado';$('gT').className=fk.tilt>=.12&&Math.abs(fk.v)>1.2?'warn':'';
   $('gC').textContent=fk.load>.05?`${fk.load.toFixed(1).replace('.',',')} m³`:'Vacía';}
 function updBtns(){$('bCint').className=belt?'on':'warn';$('bLlave').className=engine?'on':'';$('bPark').className=park?'warn':'';}
