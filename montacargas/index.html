@@ -328,6 +328,9 @@ const sun=new THREE.DirectionalLight(0xfff6ea,1.9);sun.position.set(14,28,10);su
 sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);Object.assign(sun.shadow.camera,{left:-36,right:36,top:30,bottom:-30,near:1,far:80});S.add(sun);
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
+// calidad automática: si el equipo no alcanza unos 40 cuadros por segundo, baja la resolución del 3D poco a poco
+{let n=0,t0=performance.now(),sub=0;const base=R.getPixelRatio();let pr=base;const q=()=>{requestAnimationFrame(q);n++;const t=performance.now(),d=t-t0;if(document.hidden||d>8000){n=0;t0=t;return;}
+  if(d>2000){const f=n/d*1000;n=0;t0=t;let p=pr;if(f<40)p=Math.max(.55,pr*(f<25?.75:.87));else if(f>57&&pr<base&&sub<2){p=Math.min(base,pr*1.1);sub++;}if(Math.abs(p-pr)>.01){pr=p;R.setPixelRatio(pr);resize();}}};requestAnimationFrame(q);}
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.05,...o});
 const MT={
