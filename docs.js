@@ -34,3 +34,14 @@
 
 // Enlace a la Biblioteca Digital de la Real Academia Española (RAE) en el pie.
 (function(){var R="https://rae.es/biblioteca-digital";var c=document.querySelector("footer .cred");if(c&&!c.querySelector('a[href*="rae.es/biblioteca-digital"]')){c.insertAdjacentHTML("beforeend",' · <a class="ingresar" href="'+R+'" target="_blank" rel="noopener">Biblioteca Digital RAE</a>')}})();
+
+// Desde el 1 ene 2027 00:00 (hora Colombia) el campus virtual de POLIANDES es AcademIA: los enlaces al Moodle llevan al portal (SkyNet Genesis, 22 dic 2026).
+(function(){
+  function cambiar(){
+    if(Date.now()<Date.UTC(2027,0,1,5,0,0)) return;
+    document.querySelectorAll('a[href*="campusvirtualpoliandes"]').forEach(function(a){
+      a.href="https://academia-etdh.skynetgenesis.com/?portal=poliandes";
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cambiar); else cambiar();
+})();
