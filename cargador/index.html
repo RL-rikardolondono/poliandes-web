@@ -94,7 +94,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
       <div class="seg" id="niv"></div>
       <p class="note" id="nivTxt"></p>
       <p class="note" id="notaLocal">Los resultados se guardan en este navegador.</p>
-      <p class="note" style="font-size:12px;opacity:.7">Cargador 3D: «Wheel Loader» de doty_aecom (CC BY 4.0). Personas 3D: «Animated Human» de Quaternius (CC0). · <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener" style="color:inherit">Términos</a> · <a href="eliminar-cuenta.html" target="_blank" rel="noopener" style="color:inherit">Eliminar cuenta</a></p>
+      <p class="note" style="font-size:12px;opacity:.7">Cargador 3D: «Wheel Loader» de doty_aecom (CC BY 4.0). Entornos y objetos escaneados: Poly Haven (CC0). Personas 3D: «Animated Human» de Quaternius (CC0). · <a href="privacidad.html" target="_blank" rel="noopener" style="color:inherit">Privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener" style="color:inherit">Términos</a> · <a href="eliminar-cuenta.html" target="_blank" rel="noopener" style="color:inherit">Eliminar cuenta</a></p>
     </div>
     <div><div id="lista"></div></div>
   </div>
@@ -304,6 +304,8 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RGBELoader} from 'three/addons/loaders/RGBELoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 {
 const $=i=>document.getElementById(i);
@@ -375,18 +377,21 @@ const MS={sand:new THREE.MeshStandardMaterial({map:TX2.sand,roughness:.98}),grav
   concrete:new THREE.MeshStandardMaterial({map:TX2.concrete,roughness:.85}),jersey:new THREE.MeshStandardMaterial({color:0xd9dcdf,roughness:.8}),
   yel:new THREE.MeshPhysicalMaterial({color:0xf2b90c,metalness:.3,roughness:.36,clearcoat:.8,clearcoatRoughness:.2}),
   dark:M(0x23272d,{metalness:.5,roughness:.45}),steelY:M(0xd09a14,{metalness:.55,roughness:.4}),red:M(0xc8342a,{metalness:.3,roughness:.4})};
-{const g=new THREE.Mesh(new THREE.PlaneGeometry(240,200),new THREE.MeshStandardMaterial({color:0x7d8f5a,roughness:1}));g.rotation.x=-Math.PI/2;g.position.y=-.02;g.receiveShadow=true;S.add(g);}
-const fl=new THREE.Mesh(new THREE.PlaneGeometry(84,64),new THREE.MeshStandardMaterial({map:TX2.dirt,roughness:.97}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const GEXT=new THREE.Mesh(new THREE.PlaneGeometry(900,900),new THREE.MeshStandardMaterial({color:0x7d8f5a,roughness:1}));{const g=GEXT;g.rotation.x=-Math.PI/2;g.position.y=-.02;g.receiveShadow=true;S.add(g);}
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(84,64),new THREE.MeshStandardMaterial({map:TX2.dirt,roughness:.97}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);const terMesh=fl;const TG={nx:84,nz:64,c:1};
 // vías compactadas
 function via(x,z,w,d,rot=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshStandardMaterial({map:TX2.road.clone(),roughness:.95}));m.material.map.repeat.set(w/8,d/8);m.material.map.needsUpdate=true;m.rotation.set(-Math.PI/2,0,rot);m.position.set(x,.008,z);m.receiveShadow=true;S.add(m);}
 via(0,-6,70,9);via(-30,0,9,52);via(14,8,9,38);
 // Cerramiento perimetral (malla) y postes de luz
+const CERCA0=S.children.length;let CERCA1=0;
 {const pm=MS.dark,net=new THREE.MeshStandardMaterial({color:0x9aa4ad,transparent:true,opacity:.35,roughness:.6,side:THREE.DoubleSide,depthWrite:false});
  for(const [x0,z0,x1,z1] of [[-41,-31,41,-31],[-41,31,41,31],[-41,-31,-41,31],[41,-31,41,31]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/4);
   for(let i=0;i<=n;i++)CY(.05,.05,2.2,pm,x0+(x1-x0)*i/n,1.1,z0+(z1-z0)*i/n,null,8);
   const m=new THREE.Mesh(new THREE.PlaneGeometry(L,2),net);m.position.set((x0+x1)/2,1.15,(z0+z1)/2);m.rotation.y=Math.atan2(x1-x0,z1-z0)+Math.PI/2;S.add(m);
   obs.push({x:(x0+x1)/2,z:(z0+z1)/2,hw:Math.abs(x1-x0)/2+.1,hd:Math.abs(z1-z0)/2+.1,rot:0,y0:0,y1:2.2});}
+ CERCA1=S.children.length;
  for(const [x,z] of [[-40,-30],[40,-30],[-40,30],[40,30],[0,30],[0,-30]]){CY(.12,.16,9,pm,x,4.5,z,null,10);box(1.4,.25,.5,MT.led,x+(x>0?-.6:.6),9,z);}}
+const POSTES1=S.children.length,OBS_CONT0=obs.length;
 // Contenedor oficina y bodega de herramientas
 function contenedor(x,z,rot,col){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rot;S.add(g);
   box(6,2.6,2.44,M(col,{metalness:.4,roughness:.5}),0,1.3,0,g,.04);for(let i=-2.8;i<=2.8;i+=.4)box(.06,2.5,2.5,M(col,{metalness:.4,roughness:.55}),i,1.3,0,g);
@@ -395,6 +400,7 @@ function contenedor(x,z,rot,col){const g=new THREE.Group();g.position.set(x,0,z)
 contenedor(-36.5,-27.5,0,0x2f6db5);contenedor(-36.5,27,0,0xb5462f);contenedor(34,25,Math.PI/2,0x3a8f5a);
 {const c=document.createElement('canvas');c.width=512;c.height=128;const g=c.getContext('2d');g.fillStyle='#0B508B';g.fillRect(0,0,512,128);g.fillStyle='#fff';g.font='bold 46px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('PATIO DE OBRA',256,66);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(4,1),new THREE.MeshStandardMaterial({map:t}));m.position.set(-36.5,2.1,-26.2);S.add(m);}
+const PATIO1=S.children.length,OBS_CONT1=obs.length;
 const Y=0xf2c418;
 
 // Rampa y acopio elevado (x 8..16 rampa, 16..27 plataforma a 1,5 m; z -29..-21)
@@ -471,10 +477,10 @@ for(const s2 of [-1,1]){const x=PA.x+s2*(PA.ancho/2+.3);for(let z=PA.z0+1;z<=PA.
   obs.push({x,z:(PA.z0+PA.z1)/2,hw:.3,hd:(PA.z1-PA.z0)/2,rot:0,y0:0,y1:.8,low:true});}
 
 // Cruces peatonales (sobre la vía principal z -6)
-for(let x=-6.5;x<=-.5;x+=1)paint(x,-6,.55,9,0xf4f6f8,0,.014);
+const CEBRA0=S.children.length;for(let x=-6.5;x<=-.5;x+=1)paint(x,-6,.55,9,0xf4f6f8,0,.014);
 const zebra={x0:-7,x1:0,z0:-10.5,z1:-1.5,dir:'z'};
 for(let z=1.5;z<=7.5;z+=1)paint(14,z,9,.55,0xf4f6f8,0,.014);
-const zebra2={x0:9.5,x1:18.5,z0:1,z1:8,dir:'x'};
+const zebra2={x0:9.5,x1:18.5,z0:1,z1:8,dir:'x'};const CEBRA1=S.children.length;
 
 /* ---------- Conos (pista de zigzag en la vía x -30) ---------- */
 const cones=[];
@@ -664,7 +670,136 @@ function pedAnim(p,dt,quieto){if(!p.mix)return false;
   if(p.cab){p.g.updateMatrixWorld(true);p.cab.getWorldPosition(_hp);p.casco.position.set(_hp.x,_hp.y+.17,_hp.z);p.casco.rotation.y=p.g.rotation.y;p.casco.visible=p.g.visible;
     for(const bt of p.botas||[]){if(!bt.a||!bt.b)continue;bt.a.getWorldPosition(_hp);bt.b.getWorldPosition(_hb);bt.k.position.set((_hp.x+_hb.x)/2,Math.max(.055,(_hp.y+_hb.y)/2-.02),(_hp.z+_hb.z)/2);_hb.y=bt.k.position.y;bt.k.lookAt(_hb);bt.k.visible=p.g.visible;}}
   return true;}
+/* ---------- ESCENA REAL (común) ---------- */
+const EB=(window.ESC_BASE??(/poliandes|localhost|127\.0\.0\.1|onrender/.test(location.hostname)?'../escenarios/':'https://www.poliandes.com/escenarios/'));
+/* ---------- Entorno fotográfico real (Poly Haven, CC0): panorama 360° de obra y texturas de suelo fotografiadas ---------- */
+{const tl=new THREE.TextureLoader();
+ const tx=(f,rx,ry,srgb)=>{const t=tl.load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t;};
+ tl.load(EB+'entorno.jpg',t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;S.background=t;
+   try{const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromEquirectangular(t).texture;pm.dispose();}catch(_){}});
+ S.fog=new THREE.Fog(0xb4a990,90,300);
+ sun.position.set(34,26,4);sun.color.setHex(0xfff0dc);
+ const rx=typeof TG!=='undefined'?TG.nx*TG.c/4:60,rz=typeof TG!=='undefined'?TG.nz*TG.c/4:50;
+ const tm=(typeof terMesh!=='undefined'?terMesh:GEXT).material;tm.map=tx(EB+'suelo.jpg',rx,rz,true);tm.normalMap=tx(EB+'suelo_n.jpg',rx,rz,false);tm.normalScale=new THREE.Vector2(1,1);tm.color.setHex(0xffffff);tm.needsUpdate=true;
+ const gm=GEXT.material;gm.map=tx(EB+'tierra.jpg',140,140,true);gm.normalMap=tx(EB+'tierra_n.jpg',140,140,false);gm.color.setHex(0xd8ccb6);gm.needsUpdate=true;
+ for(const k of ['sand','grava']){const m=MS[k];if(!m)continue;m.map=tx(k==='sand'?EB+'tierra.jpg':EB+'grava.jpg',2,2,true);m.normalMap=tx(k==='sand'?EB+'tierra_n.jpg':EB+'grava_n.jpg',2,2,false);m.needsUpdate=true;}}
 
+/* ---------- Realismo: objetos escaneados de objetos reales (Poly Haven, CC0), luz del cielo real (HDR) y suelo sin repetición ---------- */
+{const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+ const V3=THREE.Vector3,Y1=new V3(0,1,0);
+ const M4=(x,y,z,ry,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(new V3(x,y,z),new THREE.Quaternion().setFromAxisAngle(Y1,ry),new V3(sx,sy,sz));
+ // copia por instancias un objeto (centrado en x/z y apoyado en el piso)
+ const inst=(src,mats,sombra=true)=>{src.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(src),c=bb.getCenter(new V3());
+   const off=new THREE.Matrix4().makeTranslation(-c.x,-bb.min.y,-c.z);const out=[];
+   src.traverse(o=>{if(!o.isMesh)return;const base=off.clone().multiply(o.matrixWorld);const im=new THREE.InstancedMesh(o.geometry,o.material,mats.length);
+     mats.forEach((m,i)=>im.setMatrixAt(i,m.clone().multiply(base)));im.castShadow=sombra;im.receiveShadow=true;S.add(im);out.push(im);});
+   return {out,size:bb.getSize(new V3())};};
+ const nodo=(g,n)=>{let r=null;g.traverse(o=>{if(o.name===n)r=o;});return r;};
+ // barreras tipo New Jersey escaneadas en lugar de las cajas
+ ld.load(EB+'obj/concrete_road_barrier.glb',gl=>{try{const ms=[],viejas=[];S.traverse(o=>{if(o.isMesh&&o.material===MS.jersey)viejas.push(o);});
+   const src=gl.scene;const sz=new THREE.Box3().setFromObject(src).getSize(new V3());
+   for(const o of viejas){o.geometry.computeBoundingBox();const b=o.geometry.boundingBox,w=b.max.x-b.min.x,h=b.max.y-b.min.y,d=b.max.z-b.min.z;const p=o.getWorldPosition(new V3());
+     const largoX=w>=d;ms.push(M4(p.x,p.y-h/2,p.z,largoX?0:Math.PI/2,(largoX?w:d)/sz.x,h/sz.y,Math.max(.55,(largoX?d:w))/sz.z));o.visible=false;}
+   inst(src,ms);}catch(e){console.warn('barreras',e);}});
+ // cerramiento con malla eslabonada real
+ ld.load(EB+'obj/modular_chainlink_fence.glb',gl=>{try{const pan=nodo(gl.scene,'modular_chainlink_fence_double'),post=nodo(gl.scene,'modular_chainlink_fence_post');if(!pan||!post)return;
+   for(let i=CERCA0;i<CERCA1;i++){const o=S.children[i];if(o)o.traverse(q=>{if(q.isMesh)q.visible=false;});}
+   const pw=new THREE.Box3().setFromObject(pan).getSize(new V3()).x;const mp=[],mq=[];
+   for(const [x0,z0,x1,z1] of [[-41,-31,41,-31],[-41,31,41,31],[-41,-31,-41,31],[41,-31,41,31]]){const L=Math.hypot(x1-x0,z1-z0),n=Math.round(L/pw),w=L/n,ry=-Math.atan2(z1-z0,x1-x0);
+     for(let i=0;i<n;i++){const t=(i+.5)/n;mp.push(M4(x0+(x1-x0)*t,0,z0+(z1-z0)*t,ry,w/pw,1,1));}
+     for(let i=0;i<=n;i++){const t=i/n;mq.push(M4(x0+(x1-x0)*t,0,z0+(z1-z0)*t,ry));}}
+   pan.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.name&&m.name.includes('wire')||m.transparent){m.alphaMap=m.map;m.alphaTest=.3;m.transparent=false;m.depthWrite=true;m.needsUpdate=true;}});
+   const pp=m=>{m.userData.patio=1;m.visible=window.__escCerca!==0;};inst(pan,mp,false).out.forEach(pp);inst(post,mq).out.forEach(pp);}catch(e){console.warn('cerca',e);}});
+ // rocas, canecas y guacales repartidos por la obra (no estorban las prácticas)
+ let sd=11;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};
+ ld.load(EB+'obj/namaqualand_boulder_02.glb',gl=>{try{const ms=[];
+   const pts=[[-39,-12],[-39.5,6],[-38.5,16],[-20,30.1],[-8,30.2],[12,30.1],[22,30.1],[39.5,14],[39,2],[39.4,-12],[25,-29.6],[8,-29.5],[-20,-29.6],[30,-29.2],[-39.2,-20],[16,30.1]];
+   for(const [x,z] of pts){const k=.55+rnd()*.6;ms.push(M4(x,base(x,z)-.06*k,z,rnd()*6.28,k,k*(.7+rnd()*.5),k));obs.push({x,z,hw:1.1*k,hd:1.1*k,rot:0,y0:0,y1:.8*k});}
+   inst(gl.scene,ms);}catch(e){console.warn('rocas',e);}});
+ ld.load(EB+'obj/barrel_03.glb',gl=>{try{const ms=[];for(const [x,z] of [[-33.6,-28.6],[-32.9,-29.3],[-33.7,-29.5],[31.2,28.6],[31.9,28.9],[-33.4,25.9],[-32.7,26.3]]){ms.push(M4(x,0,z,rnd()*6.28));}
+   obs.push({x:-33.3,z:-29.1,hw:.9,hd:.9,rot:0,y0:0,y1:1},{x:31.5,z:28.7,hw:.8,hd:.6,rot:0,y0:0,y1:1},{x:-33,z:26.1,hw:.8,hd:.6,rot:0,y0:0,y1:1});inst(gl.scene,ms).out.forEach(m=>{m.userData.patio=1;m.visible=window.__escCerca!==0;});}catch(e){console.warn('canecas',e);}});
+ ld.load(EB+'obj/wooden_crate_01.glb',gl=>{try{const ms=[];for(const [x,z,y] of [[-31.5,-29.2,0],[-31.5,-29.2,.34],[-30.6,-29.3,0],[30,29.3,0],[29.1,29.2,0],[29.5,29.25,.34]]){ms.push(M4(x,y,z,rnd()*.4-.2));}
+   obs.push({x:-31,z:-29.2,hw:1,hd:.4,rot:0,y0:0,y1:.7},{x:29.5,z:29.2,hw:1,hd:.4,rot:0,y0:0,y1:.7});inst(gl.scene,ms).out.forEach(m=>{m.userData.patio=1;m.visible=window.__escCerca!==0;});}catch(e){console.warn('guacales',e);}});
+ // luz real del cielo (HDR de la misma foto): reflejos y sombras de color correctos
+ new RGBELoader().load(EB+'cielo.hdr',t=>{try{t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();}catch(_){}});
+ for(const o of S.children)if(o.isHemisphereLight)o.intensity=.25;
+ R.toneMappingExposure=.95;sun.intensity=2.0;
+ // suelo sin repetición visible + tierra removida donde se excava o se rellena
+ {const nc=document.createElement('canvas');nc.width=nc.height=256;const g=nc.getContext('2d');g.fillStyle='#808080';g.fillRect(0,0,256,256);
+   for(let i=0;i<260;i++){const x=Math.random()*256,y=Math.random()*256,r=10+Math.random()*48,v=Math.random()<.5?0:255;for(const dx of [-256,0,256])for(const dy of [-256,0,256]){const q=g.createRadialGradient(x+dx,y+dy,0,x+dx,y+dy,r);q.addColorStop(0,`rgba(${v},${v},${v},.22)`);q.addColorStop(1,`rgba(${v},${v},${v},0)`);g.fillStyle=q;g.fillRect(x+dx-r,y+dy-r,2*r,2*r);}}
+   const nt=new THREE.CanvasTexture(nc);nt.wrapS=nt.wrapT=THREE.RepeatWrapping;
+   const t2=new THREE.TextureLoader().load(EB+'tierra.jpg');t2.wrapS=t2.wrapT=THREE.RepeatWrapping;t2.colorSpace=THREE.SRGBColorSpace;t2.anisotropy=8;
+   if(typeof terMesh!=='undefined'){const tm=terMesh.material;window.__terU={tNoise:{value:nt},tMap2:{value:t2}};tm.onBeforeCompile=sh=>{Object.assign(sh.uniforms,window.__terU);
+     sh.vertexShader='attribute float aDig;varying float vDig;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDig=aDig;');
+     sh.fragmentShader='uniform sampler2D tNoise;uniform sampler2D tMap2;varying float vDig;\n'+sh.fragmentShader.replace('#include <map_fragment>',`#ifdef USE_MAP
+  vec4 c1=texture2D(map,vMapUv),c2=texture2D(map,vMapUv*.37+vec2(.31,.17)),c3=texture2D(tMap2,vMapUv*.61+vec2(.5,.2));
+  float n1=texture2D(tNoise,vMapUv*.06).r,n2=texture2D(tNoise,vMapUv*.017+vec2(.3,.6)).r;
+  vec4 cc=mix(c1,c2,.45);cc.rgb*=mix(.8,1.15,n2);
+  cc=mix(cc,c3*vec4(.82,.78,.74,1.),clamp(vDig*1.4+smoothstep(.55,.75,n1)*.25,0.,1.));
+  diffuseColor*=cc;
+#endif`);};tm.needsUpdate=true;}}}
+
+
+/* ---------- 12 escenarios fotorrealistas (uno por práctica): foto 360° real, luz HDR, suelo fotográfico y vegetación escaneada (Poly Haven, CC0) ---------- */
+const ESCL=[
+ {f:'hilltop_construction',s:'aerial_grass_rock',fog:0x8a8468,cerca:1,veg:['arbusto','pasto'],sol:[2.0,0xfff1dc]},
+ {f:'drackenstein_quarry',s:'leafy_grass',fog:0xbdb385,cerca:0,veg:['arbusto','pasto','pasto'],sol:[1.7,0xfff4e6]},
+ {f:'dry_meadow',s:'sparse_grass',fog:0xc8c0b6,cerca:0,veg:['arbusto','arbusto','pasto'],sol:[1.5,0xfff6ee]},
+ {f:'farmland_overcast',s:'grass_path_2',fog:0xc4c8b0,cerca:0,veg:['pasto','arbusto'],sol:[1.2,0xf4f6ff]},
+ {f:'near_the_river_01',s:'brown_mud_leaves_01',fog:0xcac2ae,cerca:0,veg:['arbusto','helecho','pasto'],sol:[1.4,0xfff4e8],rio:1},
+ {f:'quarry_01',s:'suelo',fog:0xb4a990,cerca:1,veg:[],sol:[2.0,0xfff0dc],base:''},
+ {f:'rural_crossroads',s:'mud_cracked_dry_03',t:1.6,fog:0x9aab88,cerca:0,veg:['arbusto','arbusto','pasto'],sol:[2.0,0xfff3e2]},
+ {f:'construction_yard',s:'suelo',fog:0x7d6d5b,cerca:1,veg:[],sol:[1.9,0xfff0dc]},
+ {f:'river_rocks',s:'coast_sand_01',fog:0x5b5f48,cerca:0,veg:['arbusto','helecho','arbusto'],sol:[2.1,0xfff2de]},
+ {f:'small_rural_road',s:'grava',fog:0x6b7258,cerca:0,veg:['pasto','arbusto'],sol:[1.6,0xf6f4ee]},
+ {f:'rainforest_trail',s:'forest_ground_04',fog:0x9fa77c,cerca:0,veg:['helecho','arbusto','helecho'],sol:[1.3,0xf2ffe6]},
+ {f:'industrial_sunset_02',s:'red_laterite_soil_stones',fog:0x6d7a58,cerca:1,veg:['arbusto','pasto'],sol:[1.6,0xffc890],tarde:1}];
+const escCfg=id=>{const i=(typeof EJ!=='undefined')?EJ.findIndex(q=>q.id===id):-1;return ESCL[i]||ESCL[5];};
+{const tl=new THREE.TextureLoader(),rg=new RGBELoader(),txc={},bgc={},envc={},vegc={},vegG={};let rio=null,escAct=null;
+ const tex=(f,srgb,r)=>{const k=f+r;if(txc[k])return txc[k];const t=tl.load(f);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(r,r);t.anisotropy=8;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return txc[k]=t;};
+ const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);
+ const grupo=(a,b)=>S.children.slice(a,b);
+ const patio=()=>({cerca:grupo(CERCA1,PATIO1).concat(S.children.filter(o=>o.isInstancedMesh&&o.userData.patio)),cebra:grupo(CEBRA0,CEBRA1)});
+ let P0=null;
+ // vegetación: dentro del borde del patio y afuera, hasta el horizonte (no estorba las prácticas)
+ function sembrar(tipo,n,seed){let sd=seed;const rnd=()=>{sd=(sd*16807)%2147483647;return sd/2147483647;};const ms=[];const V3=THREE.Vector3;
+   const put=(x,z,sc)=>ms.push(new THREE.Matrix4().compose(new V3(x,-.06,z),new THREE.Quaternion().setFromAxisAngle(new V3(0,1,0),rnd()*6.283),new V3(sc,sc*(.85+rnd()*.3),sc)));
+   if(tipo==='pasto'){ // franja de pasto alto en el borde del terreno (disimula la unión con la foto) y matas sueltas afuera
+     for(let i=0;i<n;i++){const side=Math.floor(rnd()*4),t=rnd()*2-1,d=rnd()*7+.6;let x,z;if(side<2){x=t*48;z=(side?1:-1)*(32+d);}else{z=t*38;x=(side===2?1:-1)*(42+d);}put(x,z,2.4+rnd()*2.2);}
+     return ms;}
+   const nc=tipo==='helecho'?22:16;for(let c=0;c<nc;c++){const a=rnd()*6.283,r=1+rnd()*.5;let cx=Math.cos(a)*50*r,cz=Math.sin(a)*40*r;if(Math.abs(cx)<44&&Math.abs(cz)<34){cx*=1.25;cz*=1.25;}
+     const k=Math.round(n/nc*(.6+rnd()*.8));for(let i=0;i<k;i++){const b=rnd()*6.283,q=Math.sqrt(rnd())*4.5;put(cx+Math.cos(b)*q,cz+Math.sin(b)*q,tipo==='helecho'?1.2+rnd()*.9:1.1+rnd()*1.2);}}
+   return ms;}
+ function cargarVeg(tipo,cb){if(vegc[tipo])return cb(vegc[tipo]);ld.load(EB+'obj/'+tipo+'.glb',gl=>{const partes=[];gl.scene.updateMatrixWorld(true);
+     gl.scene.traverse(o=>{if(!o.isMesh)return;if(tipo==='pasto'&&!/large|mid/.test(o.name))return;const bb=new THREE.Box3().setFromObject(o),c=bb.getCenter(new THREE.Vector3());
+       const G=o.geometry.clone();G.applyMatrix4(o.matrixWorld);G.translate(-c.x,-bb.min.y,-c.z);for(const m of [].concat(o.material)){if(m.transparent||m.alphaTest>0){m.transparent=false;m.alphaTest=.45;m.depthWrite=true;}m.side=THREE.DoubleSide;}partes.push([G,o.material]);});
+     vegc[tipo]=partes;cb(partes);});}
+ function vegetacion(id,lista){if(vegG[id]){vegG[id].visible=true;return;}const g=new THREE.Group();vegG[id]=g;S.add(g);
+   lista.forEach((tipo,k)=>cargarVeg(tipo,partes=>{const n=tipo==='pasto'?700:tipo==='helecho'?140:110;const ms=sembrar(tipo,n,1234+k*977+id.length*31);
+     partes.forEach(([G,mat],pi)=>{const sub=ms.filter((_,i)=>i%partes.length===pi);if(!sub.length)return;const im=new THREE.InstancedMesh(G,mat,sub.length);sub.forEach((m,i)=>im.setMatrixAt(i,m));im.castShadow=false;im.receiveShadow=true;g.add(im);});}));}
+ function hacerRio(){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');const im=g.createImageData(256,256);
+   for(let y=0;y<256;y++)for(let x=0;x<256;x++){const a=x/256*6.283,b=y/256*6.283;const nx=.5+.25*Math.sin(a*3+Math.cos(b*2)*1.3)+.12*Math.sin(a*7+b*5),ny=.5+.25*Math.cos(b*4+Math.sin(a*2))+.12*Math.cos(b*9-a*3);const o=(y*256+x)*4;im.data[o]=nx*255;im.data[o+1]=ny*255;im.data[o+2]=230;im.data[o+3]=255;}
+   g.putImageData(im,0,0);const nt=new THREE.CanvasTexture(c);nt.wrapS=nt.wrapT=THREE.RepeatWrapping;nt.repeat.set(40,10);
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(420,70),new THREE.MeshPhysicalMaterial({color:0x3d4a3a,roughness:.06,metalness:0,normalMap:nt,normalScale:new THREE.Vector2(.35,.35),clearcoat:1,clearcoatRoughness:.05}));
+   m.rotation.x=-Math.PI/2;m.position.set(0,-.35,82);S.add(m);m.userData.nt=nt;return m;}
+ window.ponerEscenario=id=>{const e=escCfg(id);if(escAct===e)return;escAct=e;
+   // foto 360° y luz real
+   const fj=e.f==='quarry_01'?EB+'entorno.jpg':EB+'esc/'+e.f+'.jpg',fh=e.f==='quarry_01'?EB+'cielo.hdr':EB+'esc/'+e.f+'.hdr';
+   if(bgc[fj])S.background=bgc[fj];else tl.load(fj,t=>{t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;bgc[fj]=t;if(escAct===e)S.background=t;});
+   if(envc[fh])S.environment=envc[fh];else rg.load(fh,t=>{t.mapping=THREE.EquirectangularReflectionMapping;const pm=new THREE.PMREMGenerator(R);envc[fh]=pm.fromEquirectangular(t).texture;pm.dispose();t.dispose();if(escAct===e)S.environment=envc[fh];});
+   S.fog.color.setHex(e.fog);S.fog.near=e.cerca?90:70;S.fog.far=e.cerca?300:260;
+   sun.intensity=e.sol[0];sun.color.setHex(e.sol[1]);if(e.tarde)sun.position.set(-40,12,-8);else sun.position.set(34,26,4);
+   // suelo fotográfico del lugar
+   const sj=e.s==='suelo'?EB+'suelo.jpg':e.s==='grava'?EB+'grava.jpg':EB+'esc/'+e.s+'.jpg',sn=sj.replace('.jpg','_n.jpg');
+   const tt=e.t||4,rx=typeof TG!=='undefined'?TG.nx*TG.c/tt:240/tt,rz=typeof TG!=='undefined'?TG.nz*TG.c/tt:200/tt;const tm=(typeof terMesh!=='undefined'?terMesh:GEXT).material;tm.map=tex(sj,true,1);tm.map.repeat.set(rx,rz);tm.normalMap=tex(sn,false,1);tm.normalMap.repeat.set(rx,rz);tm.needsUpdate=true;
+   const gm=GEXT.material;gm.map=tex(sj,true,900/(e.t||4)/1.3);gm.normalMap=tex(sn,false,900/(e.t||4)/1.3);gm.color.setHex(e.cerca?0xd8ccb6:0xe8e8e8);gm.needsUpdate=true;GEXT.position.y=e.cerca?-.6:-.04;
+   // patio cerrado (malla, postes, contenedores) solo en los escenarios de obra
+   window.__escCerca=e.cerca;const P=patio();for(const o of P.cerca)o.visible=!!e.cerca;for(const o of P.cebra)o.visible=/trafico|integral|libre|peaton/.test(id)||!!e.cerca;
+   if(!S.children.some(o=>o.isInstancedMesh&&o.userData.patio))for(const o of grupo(CERCA0,CERCA1))o.visible=!!e.cerca;
+   for(let i=OBS_CONT0;i<OBS_CONT1;i++){const q=obs[i];if(!q)continue;if(q.y1v===undefined)q.y1v=q.y1;q.y1=e.cerca?q.y1v:-1;}
+   for(const g of Object.values(vegG))g.visible=false;if(e.veg.length)vegetacion(id,e.veg);
+   if(e.rio){rio=rio||hacerRio();rio.visible=true;}else if(rio)rio.visible=false;};
+ const _cl=new THREE.Clock();(function anim(){requestAnimationFrame(anim);if(rio&&rio.visible){const t=_cl.getElapsedTime();rio.userData.nt.offset.set(t*.012,t*.03);}})();}
 /* ---------- Zonas ---------- */
 const zones=[];
 function zone(x,y,z,w,d,c=0x4A9BE8){const g=new THREE.Group();const p=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.28,depthWrite:false}));p.rotation.x=-Math.PI/2;g.add(p);
@@ -989,7 +1124,7 @@ function pedStep(dt){for(const ped of peds){if(!ped.on)continue;ped.t+=dt;const 
 const S0=[0,-20,0];
 const ST={cf_insp:S0,cf_cond:[-30,-25,0],cf_tolva:S0,cf_volq:S0,cf_v:S0,cf_rampa:S0,cf_peaton:S0,cf_acopio:S0,cf_trafico:S0,cf_angosto:S0,cf_reloj:[-4,-6,0],cf_integral:S0,libre:S0,inicio:[-2,-18,.5]};
 for(const c of recip())if(c.hp){c.hp.userData.sx=c.hp.scale.x;c.hp.userData.sz=c.hp.scale.z;}
-function setup(id){
+function setup(id){try{ponerEscenario(id);}catch(e){console.warn('escenario',e);}
   for(const z of zones)S.remove(z);zones.length=0;
   for(const q of spills)S.remove(q.m);spills.length=0;
   for(const c of recip()){c.o.fill=0;c.o.mat=null;fillVis(c);}
@@ -1029,7 +1164,7 @@ function draw(dt){
   else if(view===1){const back=(fk.v<-.05||inp.thr<0)&&!drag?Math.PI*.92:0;lookBack+=(back-lookBack)*Math.min(1,dt*3);const yw=fk.th+cabYaw+lookBack,pt=cabPitch-Math.atan(P.sl)*.8;const lean=lookBack/Math.PI*.15;const [x,z]=lw(fk.x,fk.z,fk.th,lean,-.8);const ey=Y0+3.0+P.sl*-.8;cam.position.set(x,ey,z);look.set(x+Math.sin(yw)*Math.cos(pt),ey+Math.sin(pt),z+Math.cos(yw)*Math.cos(pt));}
   else{tmpV.set(fk.x,30,fk.z-.01);look.set(fk.x,0,fk.z);cam.position.lerp(tmpV,Math.min(1,dt*4));}
   if(view!==1||!play){cam.position.x=clamp(cam.position.x,-40,40);cam.position.z=clamp(cam.position.z,-30,30);}
-  cam.lookAt(look);
+  if(window.__camAbs){const c=window.__camAbs;cam.position.set(fk.x+c[0],(typeof P!=='undefined'&&P.y0||0)+c[1],fk.z+c[2]);look.set(fk.x+c[3],(typeof P!=='undefined'&&P.y0||0)+c[4],fk.z+c[5]);}cam.lookAt(look);
   const fov=mode==='play'&&view===1?78:60;if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix();}
   for(const z of zones)z.children[0].material.opacity=.2+.15*Math.sin(clock*4);
   R.render(S,cam);}
@@ -1224,7 +1359,7 @@ $('rIni').onclick=toInicio;$('rRep').classList.remove('hid');
 if(false)$('rCert').onclick=()=>{const r=lastRec;if(ONLINE){certOnline(r);return;}$('cP').innerHTML=`<img src="${ESCUDO}" alt="Escudo de la institución"><h2>Constancia de práctica en simulador</h2><p>El Simulador Profesional de Cargador Frontal certifica que</p><div class="nm">${esc(r.n)}</div>
  <p>${r.g?esc(r.g)+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} <b>«${esc(r.et)}»</b>, nivel <b>${esc(r.lv)}</b>, con <b>${r.p} de ${MAXP} puntos</b>${r.teo?` y examen teórico ${esc(r.teo)}`:''} el ${esc(r.d.replace(/\.$/,''))}.</p>
  <p>Código de verificación: <b>CF-${esc(r.id)}</b></p>
- <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
+ <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
  show('res',false);show('cert');};
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('cP').innerText);toast('Texto copiado');}catch(e){toast('No se pudo copiar en este navegador');}};
 $('cBack').onclick=()=>{show('cert',false);show('res');};
@@ -1364,7 +1499,7 @@ async function certOnline(r){
   $('cP').innerHTML=`<img src="${logo}" alt="Escudo"><h2>Constancia de práctica en simulador</h2><p>${inst?esc(inst)+' y el ':'El '}Simulador Profesional de Cargador Frontal ${inst?'certifican':'certifica'} que</p><div class="nm">${esc(r.n)}</div>
    <p>${r.g?esc(r.g)+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} <b>«${esc(r.et)}»</b>, nivel <b>${esc(r.lv)}</b>, con <b>${r.p} de 100 puntos</b>${r.teo?` y examen teórico ${esc(r.teo)}`:''} el ${esc(r.d.replace(/\.$/,''))}.</p>
    <p>Código: <b>${esc(r.codigo||('MC-'+r.id))}</b>${r.codigo?' · verifíquela con el QR':' · no se guardó en la plataforma (sin cuenta)'}</p>${qr&&r.codigo?`<img src="${qr}" alt="QR de verificación" style="float:none;width:110px;height:110px">`:''}
-   <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
+   <small>Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758</small>`;
   let b=$('cPdf');if(!b){b=document.createElement('button');b.id='cPdf';b.className='pri';b.textContent='Descargar PDF';$('cCopy').before(b);}
   b.onclick=()=>pdfCert(r,logo,inst,qr);show('res',false);show('cert');}
 async function pdfCert(r,logo,inst,qr){try{await libs();const {jsPDF}=window.jspdf;const d=new jsPDF({orientation:'landscape',unit:'mm',format:'letter'});const W=279,H=216;
@@ -1376,7 +1511,7 @@ async function pdfCert(r,logo,inst,qr){try{await libs();const {jsPDF}=window.jsp
   d.setFont('helvetica','normal');d.setFontSize(13);
   const l=d.splitTextToSize(`${r.g?r.g+' · ':''}aprobó ${r.final?'el programa de prácticas':'la práctica'} «${r.et}», nivel ${r.lv}, con ${r.p} de 100 puntos${r.teo?` y examen teórico ${r.teo}`:''}, el ${r.d.replace(/\.$/,'')}.`,200);d.text(l,W/2,106,{align:'center'});
   if(qr&&r.codigo){d.addImage(qr,'GIF',W/2-18,124,36,36);d.setFontSize(10);d.text(`Código ${r.codigo} · verifíquela escaneando el código QR`,W/2,166,{align:'center'});}
-  d.setFontSize(8.5);d.setTextColor(93,107,120);d.text(d.splitTextToSize('Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · soporte@skynetgenesis.com · WhatsApp 304 437 5758',230),W/2,190,{align:'center'});
+  d.setFontSize(8.5);d.setTextColor(93,107,120);d.text(d.splitTextToSize('Constancia de práctica en simulador. No reemplaza la certificación oficial de operador de cargador frontal ni la evaluación práctica en equipo real. SkyNet Genesis · contacto@skynetgenesis.com · WhatsApp 304 437 5758',230),W/2,190,{align:'center'});
   d.save(`Constancia ${r.n} ${r.codigo||r.id}.pdf`);}catch(e){toast('No se pudo crear el PDF en este navegador','g');}}
 
 /* ---------- Verificación pública ---------- */
