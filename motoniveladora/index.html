@@ -532,14 +532,14 @@ const escBg=[];for(const s2 of [-1,1]){const w=RB(.02,.62,.62,.04,MT.white,s2*.8
 /* ---------- Volqueta en movimiento (tráfico de obra) ---------- */
 function mkVolqueta(par){const g=new THREE.Group();par.add(g);
   box(2.2,.35,9.2,MS.dark,0,1.0,-.4,g,.05);
-  for(const z of [-3.9,1.2,2.6])for(const x of [-1.05,1.05])wheel(g,x,z,.55,.18,.42);
+  const ru=[];for(const z of [-3.9,1.2,2.6])for(const x of [-1.05,1.05])ru.push(wheel(g,x,z,.55,.18,.42).sp);
   RB(2.45,1.1,2.2,.12,MT.white,0,1.65,-3.7,g);RB(2.4,1.25,1.9,.2,MT.white,0,2.75,-3.75,g);
   box(2.2,.8,.06,MT.glass,0,2.95,-4.72,g,.03);for(const x of [-1.21,1.21])box(.05,.7,1.3,MT.glass,x,2.95,-3.7,g,.02);
   box(2.0,.3,.08,MT.chrome,0,1.5,-4.82,g,.03);for(const x of [-.85,.85])box(.35,.16,.05,MT.led,x,1.9,-4.83,g);
   const pl=new THREE.Group();pl.position.set(0,1.55,1.0);g.add(pl);
   box(2.5,.12,5.6,MS.steelY,0,0,0,pl,.03);for(const x of [-1.22,1.22])box(.08,1.2,5.6,MS.steelY,x,.6,0,pl,.02);
   box(2.5,1.2,.08,MS.steelY,0,.6,2.78,pl,.02);box(2.5,1.5,.1,MS.steelY,0,.75,-2.8,pl,.02);box(2.5,.12,.9,MS.steelY,0,1.45,-3.2,pl,.02);
-  return {g,pl};}
+  return {g,pl,ru};}
 const NPCg=new THREE.Group();const npcV=mkVolqueta(NPCg);S.add(NPCg);NPCg.visible=false;
 const NPC={g:NPCg,x:-26,z:12.5,dir:1,wait:0,on:false,x0:-26,x1:8};
 
@@ -553,6 +553,44 @@ function mkPed(zb,vc){const p={g:new THREE.Group(),x:0,z:0,dir:1,wait:0,on:false
 const ped=mkPed(zebra,0xd4ff2a),ped2=mkPed(zebra2,0xff8a2a);
 const peds=[ped,ped2];
 
+/* ---------- Ruedas y orugas que ruedan de verdad (piezas sueltas del modelo real) ---------- */
+const ROD={ruedas:[],orugas:[]};   // ruedas: {g,R,s} · orugas: {u,paso,s,d}  (s: +1 lado x>0, −1 lado x<0)
+function rodPiezas(g){const P=g.attributes.position,n=P.count,I=g.index?g.index.array:null,m=I?I.length:n,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;const f=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x;};
+  const key=new Map();for(let i=0;i<n;i++){const k=Math.round(P.getX(i)*2e3)+','+Math.round(P.getY(i)*2e3)+','+Math.round(P.getZ(i)*2e3);const q=key.get(k);if(q===undefined)key.set(k,i);else par[f(i)]=f(q);}
+  const id=t=>I?I[t]:t;for(let t=0;t<m;t+=3){par[f(id(t))]=f(id(t+1));par[f(id(t+1))]=f(id(t+2));}
+  const C=new Map();for(let t=0;t<m;t+=3){const r=f(id(t));let c=C.get(r);if(!c)C.set(r,c={a:[1e9,1e9,1e9],b:[-1e9,-1e9,-1e9],t:[]});c.t.push(t);for(let k=0;k<3;k++){const v=id(t+k),q=[P.getX(v),P.getY(v),P.getZ(v)];for(let j=0;j<3;j++){if(q[j]<c.a[j])c.a[j]=q[j];if(q[j]>c.b[j])c.b[j]=q[j];}}}
+  return [...C.values()].map(c=>{c.c=c.a.map((v,j)=>(v+c.b[j])/2);c.s=c.a.map((v,j)=>c.b[j]-v);return c;});}
+function rodExtrae(g,tris){const I=g.index?g.index.array:null,id=t=>I?I[t]:t,o=new THREE.BufferGeometry(),L=[];for(const t of tris)L.push(id(t),id(t+1),id(t+2));
+  for(const nm of ['position','normal','uv']){const A=g.attributes[nm];if(!A)continue;const s=A.itemSize,f=new Float32Array(L.length*s);for(let i=0;i<L.length;i++){f[s*i]=A.getX(L[i]);f[s*i+1]=A.getY(L[i]);if(s>2)f[s*i+2]=A.getZ(L[i]);}o.setAttribute(nm,new THREE.BufferAttribute(f,s));}return o;}
+const rodMalla=(g,o,par)=>{const m=new THREE.Mesh(g,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;par.add(m);return m;};
+// mallas: lista de mallas en el mismo sistema (sin traslación). Separa ruedas (piezas redondas alrededor de un eje x) y, si hay oruga, sus zapatas
+function rodar(mallas,{rMin=.2,oruga=0,destino=null,xMin=0}={}){
+  const T=mallas.map(o=>({o,C:rodPiezas(o.geometry)})),usadas=new Set(),nuevas=[];
+  if(oruga)for(const s of [-1,1]){   // zapatas: piezas anchas y delgadas en serie
+    const cand=[];for(const {C} of T)for(const c of C)if(c.c[0]*s>0&&c.s[0]>oruga&&c.s[1]<.36&&c.s[2]<.36&&Math.min(c.s[1],c.s[2])<.21)cand.push(c.c);
+    const A=[];for(const c of cand)if(!A.some(q=>Math.hypot(q[1]-c[1],q[2]-c[2])<.07))A.push(c);if(A.length<12)continue;
+    const cad=[A.shift()];while(A.length){const u=cad[cad.length-1];let bi=0,bd=1e9;A.forEach((q,i)=>{const d=Math.hypot(q[1]-u[1],q[2]-u[2]);if(d<bd){bd=d;bi=i;}});if(bd>.6)break;cad.push(A.splice(bi,1)[0]);}
+    let lo=0;cad.forEach((q,i)=>{if(q[1]<cad[lo][1])lo=i;});const N=cad.length;if(cad[(lo+1)%N][2]>cad[(lo+N-1)%N][2])cad.reverse();   // abajo van hacia atrás
+    const an=cad.map((q,i)=>{const a=cad[(i+N-1)%N],b=cad[(i+1)%N];return Math.atan2(b[1]-a[1],b[2]-a[2]);});let L=0;cad.forEach((q,i)=>{const b=cad[(i+1)%N];L+=Math.hypot(b[1]-q[1],b[2]-q[2]);});
+    const u={value:0};ROD.orugas.push({u,paso:L/N,s,d:0,N});
+    for(const t of T){const tr=[],inf=[];for(const c of t.C){if(usadas.has(c)||c.c[0]*s<=0||c.s[1]>.36||c.s[2]>.36)continue;let k=0,bd=1e9;cad.forEach((q,i)=>{const d=Math.hypot(q[1]-c.c[1],q[2]-c.c[2]);if(d<bd){bd=d;k=i;}});if(bd>.135)continue;usadas.add(c);for(const q of c.t){tr.push(q);inf.push(k);}}
+      if(!tr.length)continue;const g=rodExtrae(t.o.geometry,tr),n=tr.length*3,a0=new Float32Array(n*4),a1=new Float32Array(n);
+      for(let i=0;i<n;i++){const k=inf[(i/3)|0],p=cad[k],q=cad[(k+1)%N];a0.set([p[1],p[2],q[1],q[2]],i*4);let d=an[(k+1)%N]-an[k];d=Math.atan2(Math.sin(d),Math.cos(d));a1[i]=d;}
+      g.setAttribute('aEs',new THREE.BufferAttribute(a0,4));g.setAttribute('aGi',new THREE.BufferAttribute(a1,1));
+      const mt=[].concat(t.o.material)[0].clone();mt.onBeforeCompile=sh=>{sh.uniforms.uPaso=u;sh.vertexShader='attribute vec4 aEs;attribute float aGi;uniform float uPaso;\nvec2 rg(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(v.x*c+v.y*s,v.y*c-v.x*s);}\n'+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal.yz=rg(objectNormal.yz,aGi*uPaso);').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.yz=mix(aEs.xy,aEs.zw,uPaso)+rg(position.yz-aEs.xy,aGi*uPaso);');};
+      const m=new THREE.Mesh(g,mt);m.castShadow=t.o.castShadow;m.receiveShadow=true;(destino||t.o.parent).add(m);nuevas.push(m);}}
+  // ruedas
+  const R=[];for(const t of T)for(const c of t.C){if(usadas.has(c))continue;const r=(c.s[1]+c.s[2])/4;if(r>rMin/2&&Math.abs(c.s[1]-c.s[2])<.05*r*2&&Math.abs(c.c[0])>xMin&&c.t.length>=(r>.25?20:140))R.push({c,r});}
+  R.sort((a,b)=>b.r-a.r);const W=[];for(const q of R){const w=W.find(w=>Math.sign(w.c[0])===Math.sign(q.c.c[0])&&Math.hypot(w.c[1]-q.c.c[1],w.c[2]-q.c.c[2])<.06*w.r+.01);if(w){w.p.push(q.c);w.x0=Math.min(w.x0,q.c.a[0]);w.x1=Math.max(w.x1,q.c.b[0]);}else W.push({c:q.c.c,r:q.r,p:[q.c],x0:q.c.a[0],x1:q.c.b[0]});}
+  for(const w of W){for(const p of w.p)usadas.add(p);
+    for(const t of T)for(const c of t.C){if(usadas.has(c)||c.c[0]<w.x0-.03||c.c[0]>w.x1+.03||Math.max(...c.s)>.35*w.r||Math.hypot(c.c[1]-w.c[1],c.c[2]-w.c[2])>.8*w.r)continue;usadas.add(c);w.p.push(c);}
+    const g=new THREE.Group();g.position.set(0,w.c[1],w.c[2]);(destino||T[0].o.parent).add(g);w.g=g;const S1=new Set(w.p);
+    for(const t of T){const tr=[];for(const c of t.C)if(S1.has(c))for(const q of c.t)tr.push(q);if(!tr.length)continue;const q=rodExtrae(t.o.geometry,tr);q.translate(0,-w.c[1],-w.c[2]);nuevas.push(rodMalla(q,t.o,g));}
+    ROD.ruedas.push({g,R:w.r,s:Math.sign(w.c[0]),x:w.c[0],z:w.c[2]});}
+  for(const t of T){const tr=[];for(const c of t.C)if(!usadas.has(c))for(const q of c.t)tr.push(q);t.o.geometry=rodExtrae(t.o.geometry,tr);}
+  window.__rod=ROD;return {nuevas,W};}
+// avance de cada lado (m/s) → giro de ruedas y zapatas
+function rodStep(vDer,vIzq,dt){for(const r of ROD.ruedas)r.g.rotation.x+=(r.s>0?vIzq:vDer)*dt/r.R;for(const o of ROD.orugas){o.d+=(o.s>0?vIzq:vDer)*dt/o.paso;o.u.value=((o.d%1)+1)%1;}}
 /* ---------- Modelo 3D real de la motoniveladora («Caterpillar 140H Motor Grader» de Stanz, CC BY 4.0) ---------- */
 // La hoja (con el círculo) sube y baja, las ruedas delanteras giran y el escarificador trasero baja.
 const MGS=.35,MGZ=-6.92;
@@ -588,6 +626,12 @@ const MODELO=(document.querySelector('meta[name=mn-modelo]')||{}).content||'moto
       const m=new THREE.Mesh(g,o.material);m.castShadow=true;m.receiveShadow=true;
       (key==='bl'?BLDm:key==='bm'?BLR:key==='fw'?FWm:key==='fwL'?FWL:key==='fwR'?FWR:key==='rp'?RPm:key==='af'?ART:RF).add(m);if(key==='rf'||key==='af')rf.push(m);}});
   for(const W of [FWL,FWR]){const bb=new THREE.Box3();W.children.forEach(c=>{c.geometry.computeBoundingBox();bb.union(c.geometry.boundingBox);});const c=bb.getCenter(new THREE.Vector3());W.children.forEach(m=>m.geometry.translate(-c.x,-c.y,-c.z));W.position.copy(c);}
+  // traseras: llantas y rines del tándem; delanteras: la llanta y el rin giran dentro del grupo que las inclina
+  {const L=rf.filter(m=>m.parent===RF&&/tire|power_train/.test([].concat(m.material)[0].name||''));const r=rodar(L,{rMin:.9,xMin:.7});rf.push(...r.nuevas);
+   const rin=FWm.children.filter(m=>m.isMesh);const q=rodar(rin,{rMin:.4,xMin:.9,destino:FWm});
+   for(const W of [FWL,FWR]){const SP=new THREE.Group();const ll=W.children.slice();W.add(SP);for(const m of ll)SP.add(m);
+     for(const w of q.W)if(Math.sign(w.c[0])===Math.sign(W.position.x)){SP.attach(w.g);w.g.position.set(-W.position.x,w.c[1]-W.position.y,w.c[2]-W.position.z);ROD.ruedas=ROD.ruedas.filter(r=>r.g!==w.g);}
+     ROD.ruedas.push({g:SP,R:.63,s:Math.sign(W.position.x)});}}
   const keep=new Set();BKH.traverse(o=>keep.add(o));
   const modelo=new Set(rf);for(const G of [BLDm,FWm,RPm,ART])G.traverse(o=>modelo.add(o));
   RF.traverse(o=>{if(o.isMesh&&!o.userData.keep&&!keep.has(o)&&!modelo.has(o))o.visible=false;});
@@ -1154,7 +1198,7 @@ function pedStep(dt){for(const ped of peds){if(!ped.on)continue;ped.t+=dt;const 
   if(NPC.on){if(NPC.wait>0)NPC.wait-=dt;else{const nx=NPC.x+NPC.dir*2.2*dt;const r={...npcR(),x:nx+NPC.dir*2};
     const near=circles(fk).some(q=>cOver(q.x,q.z,q.r+1.5,r))||rOver(bucketR(fk),r);
     if(!near)NPC.x=nx;if(NPC.x>NPC.x1){NPC.dir=-1;NPC.wait=3;}if(NPC.x<NPC.x0){NPC.dir=1;NPC.wait=3;}}
-    NPC.g.position.set(NPC.x,0,NPC.z);NPC.g.rotation.set(0,NPC.dir>0?-Math.PI/2:Math.PI/2,0);}}
+    {const dx=Math.abs(NPC.x-(NPC.xa??NPC.x));NPC.xa=NPC.x;if(dx<1)for(const w of npcV.ru)w.rotation.x-=dx/.55;}NPC.g.position.set(NPC.x,0,NPC.z);NPC.g.rotation.set(0,NPC.dir>0?-Math.PI/2:Math.PI/2,0);}}
 
 /* ---------- Preparar ejercicio ---------- */
 const S0=[0,-20,0];
@@ -1198,7 +1242,7 @@ function draw(dt){
   const P=pose(fk);
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,Math.atan(P.rl));
   BLDm.position.y=fk.h;BLR.rotation.y=-(fk.ang||0);BLR.position.x=(fk.sh||0);BLR.rotation.z=Math.atan(((fk.hR??fk.h)-(fk.hL??fk.h))/BL.W);FWm.rotation.y=fk.steer*WB.amax*.75;ART.rotation.y=(fk.art||0)*.38;FWL.rotation.z=(fk.lean||0)*.32;FWR.rotation.z=(fk.lean||0)*.32;RPm.position.y=ripTip(fk)-.5;
-  RIPB.position.y=ripTip(fk)-.5+.06;
+  rodStep(fk.v,fk.v,dt);RIPB.position.y=ripTip(fk)-.5+.06;
   BKH.visible=fk.load>.05;BKH.scale.y=Math.max(.001,.95*Math.sqrt(fk.load/CAPB));BKH.scale.x=1.3*Math.min(1,.5+fk.load/CAPB);
   bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?16:0;
   const sn=Math.sin(fk.th),cs=Math.cos(fk.th),Y0=P.y0;

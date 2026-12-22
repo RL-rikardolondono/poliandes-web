@@ -546,7 +546,7 @@ const matLuz=new THREE.MeshStandardMaterial({color:0xfff8e6,emissive:0xfff0cc,em
 {const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);ld.load('camion.glb',gl=>{try{const root=gl.scene;root.updateMatrixWorld(true);const B={};
   root.traverse(o=>{if(!o.isMesh)return;const G0=aFlo(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone());G0.applyMatrix4(o.matrixWorld);G0.scale(ES,ES,ES);G0.deleteAttribute('tangent');G0.computeBoundingBox();const c=G0.boundingBox.getCenter(new THREE.Vector3()),s=G0.boundingBox.getSize(new THREE.Vector3()),mn=o.material.name;
     let k='rf';if(mn==='LadleMat')k='caja';else if(mn==='WheelsMat'||(mn==='DetailsMat'&&s.length()<.3&&Math.abs(c.x)>.54*ES&&c.y<.52*ES)){const f=c.z>0;k='w'+(f?'F':'R')+(c.x>0?'L':'R');}
-    else if(mn==='DetailsMat'&&s.x>1.2*ES*.9)k='wRx';
+    else if(mn==='DetailsMat'&&s.x>1.2*ES*.9&&c.y<.5*ES&&c.z<0)k='wRx';   // solo los anillos de tuercas del eje trasero
     let mt=o.material;if(/^HLF/.test(mn))mt=mn==='HLFRMat'?mt:matLuz;if(mn==='HLBMat')mt=Math.abs(c.x)<.05*ES?matRev:matFre;
     (B[k]=B[k]||new Map());if(!B[k].has(mt))B[k].set(mt,[]);B[k].get(mt).push(G0);});
   const une=L=>{const out=new THREE.BufferGeometry();for(const nm of ['position','normal','uv']){const s=nm==='uv'?2:3;let n=0;for(const g of L)n+=g.attributes.position.count;const f=new Float32Array(n*s);let w=0;for(const g of L){const a=g.attributes[nm];if(a)f.set(a.array,w);w+=g.attributes.position.count*s;}out.setAttribute(nm,new THREE.BufferAttribute(f,s));}return out;};
@@ -568,11 +568,51 @@ function letrerosCamion(){const pl=(par,w,h,x,y,z,ry,mat,rx=0,rz=0)=>{const m=ne
   pega(CAJ,0,12,.75*ES,0,-1,0,2.6,2.6,escMat);pega(FK,0,.5*ES,9,0,0,-1,1.0,1.0,escMat);pega(FK,0,.78*ES,9,0,0,-1,2.0,.3,letMat);}
 const letSol=(()=>{const c=document.createElement('canvas');c.width=640;c.height=96;const g=c.getContext('2d');g.fillStyle='#1b1d22';g.font='bold 62px Sora, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('SKYNET GENESIS',320,50);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:.6});})();
 
+/* ---------- Ruedas y orugas que ruedan de verdad (piezas sueltas del modelo real) ---------- */
+const ROD={ruedas:[],orugas:[]};   // ruedas: {g,R,s} · orugas: {u,paso,s,d}  (s: +1 lado x>0, −1 lado x<0)
+function rodPiezas(g){const P=g.attributes.position,n=P.count,I=g.index?g.index.array:null,m=I?I.length:n,par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;const f=x=>{while(par[x]!==x)x=par[x]=par[par[x]];return x;};
+  const key=new Map();for(let i=0;i<n;i++){const k=Math.round(P.getX(i)*2e3)+','+Math.round(P.getY(i)*2e3)+','+Math.round(P.getZ(i)*2e3);const q=key.get(k);if(q===undefined)key.set(k,i);else par[f(i)]=f(q);}
+  const id=t=>I?I[t]:t;for(let t=0;t<m;t+=3){par[f(id(t))]=f(id(t+1));par[f(id(t+1))]=f(id(t+2));}
+  const C=new Map();for(let t=0;t<m;t+=3){const r=f(id(t));let c=C.get(r);if(!c)C.set(r,c={a:[1e9,1e9,1e9],b:[-1e9,-1e9,-1e9],t:[]});c.t.push(t);for(let k=0;k<3;k++){const v=id(t+k),q=[P.getX(v),P.getY(v),P.getZ(v)];for(let j=0;j<3;j++){if(q[j]<c.a[j])c.a[j]=q[j];if(q[j]>c.b[j])c.b[j]=q[j];}}}
+  return [...C.values()].map(c=>{c.c=c.a.map((v,j)=>(v+c.b[j])/2);c.s=c.a.map((v,j)=>c.b[j]-v);return c;});}
+function rodExtrae(g,tris){const I=g.index?g.index.array:null,id=t=>I?I[t]:t,o=new THREE.BufferGeometry(),L=[];for(const t of tris)L.push(id(t),id(t+1),id(t+2));
+  for(const nm of ['position','normal','uv']){const A=g.attributes[nm];if(!A)continue;const s=A.itemSize,f=new Float32Array(L.length*s);for(let i=0;i<L.length;i++){f[s*i]=A.getX(L[i]);f[s*i+1]=A.getY(L[i]);if(s>2)f[s*i+2]=A.getZ(L[i]);}o.setAttribute(nm,new THREE.BufferAttribute(f,s));}return o;}
+const rodMalla=(g,o,par)=>{const m=new THREE.Mesh(g,o.material);m.castShadow=o.castShadow;m.receiveShadow=o.receiveShadow;par.add(m);return m;};
+// mallas: lista de mallas en el mismo sistema (sin traslación). Separa ruedas (piezas redondas alrededor de un eje x) y, si hay oruga, sus zapatas
+function rodar(mallas,{rMin=.2,oruga=0,destino=null,xMin=0}={}){
+  const T=mallas.map(o=>({o,C:rodPiezas(o.geometry)})),usadas=new Set(),nuevas=[];
+  if(oruga)for(const s of [-1,1]){   // zapatas: piezas anchas y delgadas en serie
+    const cand=[];for(const {C} of T)for(const c of C)if(c.c[0]*s>0&&c.s[0]>oruga&&c.s[1]<.36&&c.s[2]<.36&&Math.min(c.s[1],c.s[2])<.21)cand.push(c.c);
+    const A=[];for(const c of cand)if(!A.some(q=>Math.hypot(q[1]-c[1],q[2]-c[2])<.07))A.push(c);if(A.length<12)continue;
+    const cad=[A.shift()];while(A.length){const u=cad[cad.length-1];let bi=0,bd=1e9;A.forEach((q,i)=>{const d=Math.hypot(q[1]-u[1],q[2]-u[2]);if(d<bd){bd=d;bi=i;}});if(bd>.6)break;cad.push(A.splice(bi,1)[0]);}
+    let lo=0;cad.forEach((q,i)=>{if(q[1]<cad[lo][1])lo=i;});const N=cad.length;if(cad[(lo+1)%N][2]>cad[(lo+N-1)%N][2])cad.reverse();   // abajo van hacia atrás
+    const an=cad.map((q,i)=>{const a=cad[(i+N-1)%N],b=cad[(i+1)%N];return Math.atan2(b[1]-a[1],b[2]-a[2]);});let L=0;cad.forEach((q,i)=>{const b=cad[(i+1)%N];L+=Math.hypot(b[1]-q[1],b[2]-q[2]);});
+    const u={value:0};ROD.orugas.push({u,paso:L/N,s,d:0,N});
+    for(const t of T){const tr=[],inf=[];for(const c of t.C){if(usadas.has(c)||c.c[0]*s<=0||c.s[1]>.36||c.s[2]>.36)continue;let k=0,bd=1e9;cad.forEach((q,i)=>{const d=Math.hypot(q[1]-c.c[1],q[2]-c.c[2]);if(d<bd){bd=d;k=i;}});if(bd>.135)continue;usadas.add(c);for(const q of c.t){tr.push(q);inf.push(k);}}
+      if(!tr.length)continue;const g=rodExtrae(t.o.geometry,tr),n=tr.length*3,a0=new Float32Array(n*4),a1=new Float32Array(n);
+      for(let i=0;i<n;i++){const k=inf[(i/3)|0],p=cad[k],q=cad[(k+1)%N];a0.set([p[1],p[2],q[1],q[2]],i*4);let d=an[(k+1)%N]-an[k];d=Math.atan2(Math.sin(d),Math.cos(d));a1[i]=d;}
+      g.setAttribute('aEs',new THREE.BufferAttribute(a0,4));g.setAttribute('aGi',new THREE.BufferAttribute(a1,1));
+      const mt=[].concat(t.o.material)[0].clone();mt.onBeforeCompile=sh=>{sh.uniforms.uPaso=u;sh.vertexShader='attribute vec4 aEs;attribute float aGi;uniform float uPaso;\nvec2 rg(vec2 v,float a){float c=cos(a),s=sin(a);return vec2(v.x*c+v.y*s,v.y*c-v.x*s);}\n'+sh.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal.yz=rg(objectNormal.yz,aGi*uPaso);').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.yz=mix(aEs.xy,aEs.zw,uPaso)+rg(position.yz-aEs.xy,aGi*uPaso);');};
+      const m=new THREE.Mesh(g,mt);m.castShadow=t.o.castShadow;m.receiveShadow=true;(destino||t.o.parent).add(m);nuevas.push(m);}}
+  // ruedas
+  const R=[];for(const t of T)for(const c of t.C){if(usadas.has(c))continue;const r=(c.s[1]+c.s[2])/4;if(r>rMin/2&&Math.abs(c.s[1]-c.s[2])<.05*r*2&&Math.abs(c.c[0])>xMin&&c.t.length>=(r>.25?20:140))R.push({c,r});}
+  R.sort((a,b)=>b.r-a.r);const W=[];for(const q of R){const w=W.find(w=>Math.sign(w.c[0])===Math.sign(q.c.c[0])&&Math.hypot(w.c[1]-q.c.c[1],w.c[2]-q.c.c[2])<.06*w.r+.01);if(w){w.p.push(q.c);w.x0=Math.min(w.x0,q.c.a[0]);w.x1=Math.max(w.x1,q.c.b[0]);}else W.push({c:q.c.c,r:q.r,p:[q.c],x0:q.c.a[0],x1:q.c.b[0]});}
+  for(const w of W){for(const p of w.p)usadas.add(p);
+    for(const t of T)for(const c of t.C){if(usadas.has(c)||c.c[0]<w.x0-.03||c.c[0]>w.x1+.03||Math.max(...c.s)>.35*w.r||Math.hypot(c.c[1]-w.c[1],c.c[2]-w.c[2])>.8*w.r)continue;usadas.add(c);w.p.push(c);}
+    const g=new THREE.Group();g.position.set(0,w.c[1],w.c[2]);(destino||T[0].o.parent).add(g);w.g=g;const S1=new Set(w.p);
+    for(const t of T){const tr=[];for(const c of t.C)if(S1.has(c))for(const q of c.t)tr.push(q);if(!tr.length)continue;const q=rodExtrae(t.o.geometry,tr);q.translate(0,-w.c[1],-w.c[2]);nuevas.push(rodMalla(q,t.o,g));}
+    ROD.ruedas.push({g,R:w.r,s:Math.sign(w.c[0]),x:w.c[0],z:w.c[2]});}
+  for(const t of T){const tr=[];for(const c of t.C)if(!usadas.has(c))for(const q of c.t)tr.push(q);t.o.geometry=rodExtrae(t.o.geometry,tr);}
+  window.__rod=ROD;return {nuevas,W};}
+// avance de cada lado (m/s) → giro de ruedas y zapatas
+function rodStep(vDer,vIzq,dt){for(const r of ROD.ruedas)r.g.rotation.x+=(r.s>0?vIzq:vDer)*dt/r.R;for(const o of ROD.orugas){o.d+=(o.s>0?vIzq:vDer)*dt/o.paso;o.u.value=((o.d%1)+1)%1;}}
 /* ---------- Otros camiones de la mina («KOMATSU HD-465-7EO» de drcrazzie, CC BY 4.0) ---------- */
 const NPCS=[];const CAMB=[];   // camiones en ruta y parqueados
 function mkCam(x,z,th){const g=new THREE.Group();g.position.set(x,base(x,z),z);g.rotation.order='YXZ';g.rotation.y=th;S.add(g);CAMB.push(g);return g;}
 for(const x of [-74,-46]){mkCam(x,86,Math.PI);obs.push({x,z:86.4,hw:2.7,hd:5,rot:0,y0:0,y1:5});}
-{const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);ld.load('camion2.glb',gl=>{gl.scene.traverse(o=>{if(o.isMesh)o.castShadow=true;});for(const g of CAMB){const m=gl.scene.clone();m.position.z=.55;g.add(m);
+{const ld=new GLTFLoader();ld.setMeshoptDecoder(MeshoptDecoder);ld.load('camion2.glb',gl=>{const K=new THREE.Group();gl.scene.updateMatrixWorld(true);gl.scene.traverse(o=>{if(!o.isMesh)return;const G=aFlo(o.geometry.clone());G.applyMatrix4(o.matrixWorld);const m=new THREE.Mesh(G,o.material);m.castShadow=true;K.add(m);});
+  rodar(K.children.filter(m=>/UnderCarriage/.test(m.material.name)),{rMin:1.4,xMin:.8,destino:K});for(const r of ROD.ruedas)r.g.name='rueda';
+  for(const g of CAMB){const m=K.clone();g.userData.ru=[];m.traverse(o=>{if(o.name==='rueda')g.userData.ru.push(o);});m.position.z=.55;g.add(m);
   for(const s of [1,-1]){const e=new THREE.Mesh(new THREE.PlaneGeometry(.9,.9),escMat);e.position.set(s*2.1+.08*(s>0?1:0),1.6,2.2);e.visible=false;m.add(e);}}});}
 const RUA=[[-60,27],[-88,27],[-95,20],[-95,-60],[-86,-67],[86,-67],[95,-60],[95,20],[88,27]],RUB=[[105,30],[105,-66],[95,-77],[-95,-77],[-105,-66],[-105,30],[-97,37],[97,37]];
 for(const [r,o] of [[RUA,.3],[RUB,.1],[RUA,.8],[RUB,.6]]){const g=mkCam(0,-140,0);let L=0;const D=[0];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];L+=Math.hypot(b[0]-a[0],b[1]-a[1]);D.push(L);}NPCS.push({g,r,D,L,s0:o*L,s:o*L,v:0,on:false,x:0,z:-140,th:0,cargado:r===RUB});g.visible=false;}
@@ -1048,7 +1088,7 @@ function npcStep(dt){for(const n of NPCS){if(!n.on)continue;const p=npcEn(n,n.s)
     const y1=base(n.x+Math.sin(th)*2.6,n.z+Math.cos(th)*2.6),y0=base(n.x-Math.sin(th)*2.6,n.z-Math.cos(th)*2.6);n.g.position.set(n.x,(y0+y1)/2,n.z);n.g.rotation.set(-Math.atan((y1-y0)/5.2),th,0);
     let vm=y1>y0+.2?4.2:7.2;const mira=[6.5,10,14,20,27],Rf=rFull(fk);for(const q of mira){const m=npcEn(n,n.s+q);const R0={x:m[0],z:m[1]};if(cOver(R0.x,R0.z,3.6,Rf))vm=Math.min(vm,q<21?0:2.5);for(const o of NPCS)if(o!==n&&o.on&&Math.hypot(R0.x-o.x,R0.z-o.z)<4.6)vm=Math.min(vm,q<21?0:2.5);for(const pd of peds)if(pd.on&&Math.hypot(R0.x-pd.x,R0.z-pd.z)<8)vm=0;}
     for(const [bx,X0,X1,Z0,Z1,q] of CRUCES)if(fk.x>X0&&fk.x<X1&&fk.z>Z0&&fk.z<Z1&&bx(n))vm=0;   // cede el paso al camión del estudiante en los cruces
-    n.v+=clamp(vm-n.v,-3*dt,1*dt);n.s+=n.v*dt;}}
+    n.v+=clamp(vm-n.v,-3*dt,1*dt);n.s+=n.v*dt;for(const r of n.g.userData.ru||[])r.rotation.x+=n.v*dt/1.15;}}
 
 /* ---------- Preparar práctica ---------- */
 const S0=[-60,86,Math.PI];

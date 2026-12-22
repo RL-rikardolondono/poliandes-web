@@ -481,7 +481,7 @@ new GLTFLoader().load(MODELO,gl=>{try{
   const put=(n,par)=>{const o=by(n);if(o){prepM(o);o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);par.add(o);}};
   put('body',FK);put('mast',mast);put('inner',inner);put('car',car);
   wheels.length=0;rear.length=0;
-  for(const [k,p] of Object.entries(WINFO)){const o=by(k);if(!o)continue;const g=new THREE.Group();g.position.set(...p);FK.add(g);const sp=new THREE.Group();g.add(sp);prepM(o);o.position.set(0,0,0);sp.add(o);wheels.push(sp);if(k[1]==='R')rear.push(g);}
+  for(const [k,p] of Object.entries(WINFO)){const o=by(k);if(!o)continue;const g=new THREE.Group();g.position.set(...p);FK.add(g);const sp=new THREE.Group();sp.name='rueda';g.add(sp);prepM(o);o.position.set(0,0,0);sp.add(o);wheels.push(sp);if(k[1]==='R')rear.push(g);}
   bec.position.set(0,2.24,-.95);
   for(const m of escPl){m.visible=true;}
   escPl[0].position.set(0,.62,-1.565);escPl[1].position.set(.625,.62,-.95);escPl[2].position.set(-.625,.62,-.95);
@@ -956,6 +956,7 @@ function draw(dt){
   const P=pose(fk);
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,0);
   mast.rotation.x=-fk.tilt*D2R;car.position.y=fk.h;inner.position.y=Math.max(0,fk.h-.9)*.55;for(const c of chains)c.scale.y=Math.max(.2,2.2-fk.h*.4);swi.rotation.z=fk.steer*3;
+  {const dx=(NPC.x-(NPC.xa??NPC.x));NPC.xa=NPC.x;if(dx&&Math.abs(dx)<1)NPC.g.traverse(o=>{if(o.name==='rueda')o.rotation.x+=Math.abs(dx)/.3;});}
   for(const g of rear)g.rotation.y=-fk.steer;for(const w of wheels)w.rotation.x+=fk.v*dt/.3;
   const mv=Math.abs(fk.v)>.05;bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?14:0;
   if(carry){const L=loadR(fk);carry.x=L.x;carry.z=L.z;carry.y=L.y0;carry.rot=L.rot;carry.g.position.set(L.x,L.y0,L.z);carry.g.rotation.order='YXZ';carry.g.rotation.set(-fk.tilt*D2R-Math.atan(P.sl),L.rot,0);}
