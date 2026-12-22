@@ -156,6 +156,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <div class="lt"><b>LMI</b><span>Uso de la capacidad</span><strong id="lPct">0 %</strong></div><div class="lb"><i id="lBar"></i></div>
     <dl class="ld"><div><dt>Carga</dt><dd id="lW"></dd></div><div><dt>Capacidad</dt><dd id="lC"></dd></div><div><dt>Radio</dt><dd id="lR"></dd></div><div><dt>Pluma</dt><dd id="lL"></dd></div><div><dt>Ángulo</dt><dd id="lA"></dd></div><div><dt>Viento</dt><dd id="lV"></dd></div><div class="hid"><dt>A la línea</dt><dd id="lD"></dd></div></dl>
     <div class="le"><canvas id="burb" width="84" height="84"></canvas><div><span>Nivel <b id="lN"></b></span><span>Vigas <b id="lE"></b></span><span id="lLl"></span></div></div><div id="lF"></div></div>
+  <div id="mov" class="glass hid"><canvas id="movC" width="230" height="150"></canvas><div><b id="movT"></b><span id="movB"></span></div></div>
   <div id="sen" class="glass hid"><div id="senI"></div><div><small>Señalero</small><b id="senT"></b></div></div>
   <div id="gau" class="glass">
     <div><span>Velocidad</span><b id="gV">0</b></div>
@@ -189,6 +190,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #medW .le{display:flex;gap:10px;align-items:center;margin-top:7px;border-top:1px solid var(--bd);padding-top:7px}#burb{width:52px;height:52px}#medW .le span{display:block;color:var(--sx)}#medW .le b{color:var(--tx)}
 #medW.estb .lt,#medW.estb .lb,#medW.estb .ld{display:none}#medW.estb .le{border:0;margin:0;padding:0}#medW.estb #burb{width:84px;height:84px}
 #lF{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}#lF:empty{display:none}#lF i{font-style:normal;text-align:center;font-size:10.5px;color:var(--sx);border:1px solid var(--bd);border-radius:7px;padding:2px 0}#lF i b{display:block;color:var(--tx)}#lF i.s{border-color:var(--ac);background:rgba(74,155,232,.25)}
+#mov{position:fixed;right:96px;top:62px;padding:8px 10px;width:226px;text-align:center}#mov.hid{display:none}#mov canvas{width:204px;height:133px;display:block;margin:0 auto}#mov b{display:block;font-size:14.5px;line-height:1.2}#mov span{color:var(--ac2);font-size:13px;font-variant-numeric:tabular-nums}#mov.act{border-color:var(--am)}#mov.act b{color:var(--am)}
+#tc.pc .lv button i,#tc:not(.pc) .lv button i{font-size:11px;letter-spacing:-.02em}#tc.pc .lv button{padding-left:2px!important;padding-right:2px!important}#tc.pc .lv button i{font-size:11.5px!important}
 #sen{position:fixed;left:240px;bottom:166px;padding:6px 14px 6px 8px;display:flex;align-items:center;gap:8px}#sen.hid{display:none}#sen small{display:block;color:var(--am);font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700}#sen b{font-size:15px;line-height:1.2;display:block;max-width:120px}#senI svg{display:block}
 #tc .tab{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#tc .tab button{min-height:36px!important}#tc .tab button.act{background:var(--ac);border-color:var(--ac)}#tc .tab button.act span{color:#041021}#tc .tab button span{font-size:12px!important}
 #tc[data-p="0"] .g .q1,#tc[data-p="0"] .g .q2,#tc[data-p="1"] .g .q0,#tc[data-p="1"] .g .q2,#tc[data-p="2"] .g .q0,#tc[data-p="2"] .g .q1{display:none!important}
@@ -197,12 +200,12 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tabla.ov,#plan.ov{z-index:32}
 @media(max-width:700px){#tc:not(.pc){padding:8px 6px;gap:6px}#tc:not(.pc) #joy{width:112px;height:112px}#tc:not(.pc) .g{grid-template-columns:repeat(3,72px);gap:4px}#tc:not(.pc) .g button span{font-size:10px}#tc:not(.pc) .g button i{font-size:11px}#tc:not(.pc) .lv button i{font-size:10.5px!important}
  #medW{left:8px;top:256px;bottom:auto;width:132px;padding:6px 8px;font-size:10.5px}#medW .lt span{display:none}#medW .lt strong{margin-left:auto;font-size:16px}#medW .ld{grid-template-columns:1fr;gap:1px}#medW .le{display:none}#medW.estb .le{display:flex;gap:6px}#wpA{left:150px!important;transform:none!important}#top .brand small{max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tc:not(.pc) .tab button{padding:2px!important}#tc:not(.pc) .tab button span{font-size:10.5px!important;white-space:nowrap}#joy small{display:none}#medW.estb #burb{width:64px;height:64px}
- #sen{left:8px;top:434px;bottom:auto;padding:3px 8px 3px 4px}#senI svg{width:48px;height:48px}#sen b{font-size:12px;max-width:80px}#sen small{font-size:9px}}
+ #sen{left:8px;top:434px;bottom:auto;padding:3px 8px 3px 4px}#senI svg{width:48px;height:48px}#sen b{font-size:12px;max-width:80px}#sen small{font-size:9px}#mov{right:78px;top:308px;width:136px;padding:5px 6px}#mov canvas{width:120px;height:78px}#mov b{font-size:11.5px}#mov span{font-size:11px}#tc:not(.pc) .lv button i{font-size:9.5px!important;letter-spacing:-.02em}}
 @media(max-height:560px) and (min-width:701px){#ttl{max-width:230px!important}#ttl span{display:none!important}#guia{left:252px;right:150px;width:auto;top:54px;bottom:auto;padding:6px 12px}#guia b{font-size:13px}
  #ttl{padding:5px 10px!important}#ttl b{font-size:12px!important}#marc{padding:3px 9px}#marc b{font-size:15px}#medW .ld div:nth-child(5){display:none!important}#joy small{display:none}
  #medW{top:106px;bottom:auto;width:136px;padding:5px 8px;font-size:10.5px}#medW .lt span{display:none}#medW .lt strong{margin-left:auto;font-size:15px}#medW .ld{grid-template-columns:1fr;gap:0}#medW .le{display:none}#medW.estb .le{display:flex}
  #sen{left:156px;top:106px;bottom:auto;padding:3px 10px 3px 4px}#senI svg{width:44px;height:44px}#sen b{font-size:12px}
- #gau{display:none}#acc{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;top:108px!important;right:8px}#acc button{width:52px!important;height:38px!important;min-height:0!important;padding:2px!important;font-size:9px!important}
+ #gau{display:none}#mov{right:126px;top:104px;width:150px;padding:4px 6px}#mov canvas{width:104px;height:66px}#mov b{font-size:11.5px}#mov span{font-size:10.5px}#tc:not(.pc) .lv button i{font-size:9.5px!important}#wpA{left:300px!important;transform:none!important}#acc{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;top:108px!important;right:8px}#acc button{width:52px!important;height:38px!important;min-height:0!important;padding:2px!important;font-size:9px!important}
  #tc:not(.pc){padding:6px 8px}#tc:not(.pc) #joy{width:108px;height:108px}#tc:not(.pc) .g{grid-template-columns:repeat(4,74px);gap:4px;margin-right:112px}#tc:not(.pc) .g button{min-height:34px!important}#wpA{top:100px!important;bottom:auto!important}}
 </style>
 <div id="tc" class="hid" data-p="0">
@@ -212,11 +215,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
     <button class="q0" data-k="horn"><span>Bocina</span><kbd>H</kbd></button><button class="q0" data-k="brake"><span>Freno</span><kbd>Espacio</kbd></button>
     <button class="q1" data-k="pad"><span>Placas</span><i>Sin poner</i><kbd>B</kbd></button><button class="q1" data-k="gato"><span>Elegir gato</span><i>Todos</i><kbd>F</kbd></button><button class="q1" data-k="horn"><span>Bocina</span><kbd>H</kbd></button>
     <div class="lv q1"><span>Vigas</span><button data-k="left"><i>Entra</i><kbd>A</kbd></button><button data-k="right"><i>Sale</i><kbd>D</kbd></button></div>
-    <div class="lv q1"><span>Gatos</span><button data-k="down"><i>Baja</i><kbd>S</kbd></button><button data-k="up"><i>Sube</i><kbd>W</kbd></button></div>
+    <div class="lv q1"><span>Gatos</span><button data-k="up"><i>Alza</i><kbd>W</kbd></button><button data-k="down"><i>Baja</i><kbd>S</kbd></button></div>
     <div class="lv jo q2"><span>Giro</span><button data-k="left"><i>Izq.</i><kbd>A</kbd></button><button data-k="right"><i>Der.</i><kbd>D</kbd></button></div>
     <div class="lv jo q2"><span>Pluma</span><button data-k="up"><i>Sube</i><kbd>W</kbd></button><button data-k="down"><i>Baja</i><kbd>S</kbd></button></div>
     <div class="lv q2"><span>Gancho</span><button data-k="ganS"><i>Sube</i><kbd>Q</kbd></button><button data-k="ganB"><i>Baja</i><kbd>E</kbd></button></div>
-    <div class="lv q2"><span>Telescopio</span><button data-k="teleE"><i>Sale</i><kbd>R</kbd></button><button data-k="teleR"><i>Entra</i><kbd>F</kbd></button></div>
+    <div class="lv q2"><span>Telescopio</span><button data-k="teleE"><i>Alarga</i><kbd>R</kbd></button><button data-k="teleR"><i>Acorta</i><kbd>F</kbd></button></div>
     <div class="lv q2"><span>Cuerda guía</span><button data-k="cueI"><i>Izq.</i><kbd>J</kbd></button><button data-k="cueD"><i>Der.</i><kbd>L</kbd></button></div>
     <button class="q2" data-k="eng"><span>Aparejador</span><i>Enganchar</i><kbd>G</kbd></button>
     <button class="q2" data-k="fina"><span>Velocidad</span><i>Normal</i><kbd>X</kbd></button><button class="q2" data-k="horn"><span>Bocina</span><kbd>H</kbd></button><button data-k="tabla"><span>Tabla de cargas</span><kbd>I</kbd></button>
@@ -259,9 +262,9 @@ kbd{font:600 12px/1 "Public Sans";padding:3px 6px;border-radius:6px;background:#
     <tr><td>Freno de parqueo</td><td><kbd>P</kbd> o botón Parqueo</td></tr>
     <tr><td>Cambiar de puesto: conducir · estabilizar · grúa</td><td><kbd>1</kbd> · <kbd>2</kbd> · <kbd>3</kbd></td></tr>
     <tr><td>Conducir: avanzar, retroceder, girar, frenar</td><td><kbd>W</kbd> <kbd>S</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>Espacio</kbd></td></tr>
-    <tr><td>Estabilizar: placas · vigas · gatos · escoger gato</td><td><kbd>B</kbd> · <kbd>A</kbd> <kbd>D</kbd> · <kbd>S</kbd> <kbd>W</kbd> · <kbd>F</kbd></td></tr>
+    <tr><td>Estabilizar: placas · vigas entran y salen · gatos alzan y bajan la grúa · escoger gato</td><td><kbd>B</kbd> · <kbd>A</kbd> <kbd>D</kbd> · <kbd>W</kbd> <kbd>S</kbd> · <kbd>F</kbd></td></tr>
     <tr><td>Grúa: giro · subir y bajar pluma</td><td><kbd>A</kbd> <kbd>D</kbd> · <kbd>W</kbd> <kbd>S</kbd></td></tr>
-    <tr><td>Gancho sube y baja · telescopio sale y entra</td><td><kbd>Q</kbd> <kbd>E</kbd> · <kbd>R</kbd> <kbd>F</kbd></td></tr>
+    <tr><td>Gancho sube y baja · telescopio alarga y acorta</td><td><kbd>Q</kbd> <kbd>E</kbd> · <kbd>R</kbd> <kbd>F</kbd></td></tr>
     <tr><td>Enganchar o soltar · velocidad fina · cuerda guía</td><td><kbd>G</kbd> · <kbd>X</kbd> · <kbd>J</kbd> <kbd>L</kbd></td></tr>
     <tr><td>Tabla de cargas · plan de izaje</td><td><kbd>I</kbd> · <kbd>O</kbd></td></tr>
     <tr><td>Bocina · Cinturón · Cambiar vista (afuera, cabina, arriba, gancho)</td><td><kbd>H</kbd> <kbd>C</kbd> <kbd>V</kbd></td></tr>
@@ -569,6 +572,8 @@ ldG.load('grua.glb',gl=>{try{const N={};gl.scene.updateMatrixWorld(true);
   const pon=(n,par,ox=0,oy=0,oz=0,sombra=true)=>{const out=[];for(const [G,m] of N[n]||[]){G.translate(-ox,-oy,-oz);G.computeBoundingSphere();const k=new THREE.Mesh(G,m);k.castShadow=sombra&&m.name!=='glass';k.receiveShadow=true;par.add(k);out.push(k);}return out;};
   const nar=a=>a.find(m=>m.material.name==='black_metal.003_1');
   const [py,pz]=GEO.pv;const cha=pon('chasis',CHA);pon('interior',CHA,0,0,0,false);const sup=pon('sup',SUP);
+  // secciones interiores del telescopio en gris claro: así se ve cómo salen
+  const cl=new Map();for(const n of ['boom2','boom3','boom4'])for(const q of N[n]||[])if(q[1].name==='black_metal.003_1'){const kk=n;if(!cl.has(kk)){const c=q[1].clone();c.name='seccion';c.map=null;c.color.set({boom2:0xe6e0d0,boom3:0xcfd6db,boom4:0xf2efe6}[n]);c.metalness=.1;c.roughness=.55;cl.set(kk,c);}q[1]=cl.get(kk);}
   const b1=pon('boom1',PLU,0,py,pz);pon('boom2',B2,0,py,pz);pon('boom3',B3,0,py,pz);pon('boom4',B4,0,py,pz);
   pon('cil1',CI1,0,...GEO.ci);pon('cil2',CI2,0,...GEO.cs);
   {const g=new THREE.Group();g.rotation.x=-Math.PI/2;GAN.add(g);pon('gancho',g,0,1.776,3.326);}
@@ -913,8 +918,9 @@ function stepCamion(s,dt){
 function stepEstab(s,dt){if(!engine||puesto!==1)return;
   if((inp.vg||inp.gt)&&!park){pen('estP','Operó los estabilizadores sin el freno de parqueo',5,false,8);return;}
   if((inp.vg||inp.gt)&&!recogida(s)){hint(fk.L>=GEO.L0+.3?'Primero recoja el telescopio, gire al frente y baje la pluma: con la pluma afuera los gatos se bloquean':Math.abs(fk.fi)>=.03?'Primero gire la pluma al frente y bájela: con la pluma levantada los gatos se bloquean':'Primero baje la pluma a su apoyo: con la pluma levantada los gatos se bloquean');if(inp.gt<0||inp.vg)pen('estC','Movió los estabilizadores con la pluma fuera de su apoyo',15,false,10);return;}
-  if(inp.vg){if(s.jk.some(j=>j>.02))hint('Suba los gatos antes de mover las vigas');else for(const [k,sg] of [['exI',1],['exD',-1]]){const n=clamp(s[k]+inp.vg*.24*dt,0,1);if(inp.vg>0){let libre=true;for(const lz of [GEO.pie.f,GEO.pie.r]){const p=lw(s.x,s.z,s.th,sg*(EX(n)+.18),lz);if(obs.some(o=>!o.off&&o.y0<1&&o.y1>.05&&cOver(p[0],p[1],.2,o)))libre=false;}if(!libre){hint('Esa viga ya no puede salir más: hay un obstáculo');continue;}}s[k]=n;}}
+  if(inp.vg){if(s.jk.some(j=>j>.02))hint('Recoja los gatos antes de mover las vigas');else for(const [k,sg] of [['exI',1],['exD',-1]]){const n=clamp(s[k]+inp.vg*.24*dt,0,1);if(inp.vg>0){let libre=true;for(const lz of [GEO.pie.f,GEO.pie.r]){const p=lw(s.x,s.z,s.th,sg*(EX(n)+.18),lz);if(obs.some(o=>!o.off&&o.y0<1&&o.y1>.05&&cOver(p[0],p[1],.2,o)))libre=false;}if(!libre){hint('Esa viga ya no puede salir más: hay un obstáculo');continue;}}s[k]=n;}}
   if(inp.gt){if(inp.gt>0&&s.exI<.02&&s.exD<.02&&!ex?.avEx){if(ex)ex.avEx=1;toast('Primero extienda las vigas','h');}
+    if(inp.gt<0&&s.jk.every((j,i)=>j<.005||(gato>=0&&gato!==i)))hint('Los gatos ya están recogidos. Para levantar la grúa use «Alza» (W)');
     const P=pose(s);for(let i=0;i<4;i++){if(gato>=0&&gato!==i)continue;const nj=clamp(s.jk[i]+inp.gt*(gato>=0?.08:.17)*dt,0,.95);if(inp.gt>0&&P.lib>.34){hint('Gatos al tope: las llantas ya están en el aire');continue;}s.jk[i]=nj;}
     if(inp.gt>0&&!s.pad&&s.jk.some(j=>j>.42))pen('placa','Apoyó los gatos sin placas: se hunden en el terreno',10,false,Infinity);}}
 function vientoEn(t){if(!ex||!ex.vt)return 0;const f=nivel==='c'?1.12:1;if(car&&car.on&&ex.tw===undefined)ex.tw=t;const b=ex.tw===undefined||t-ex.tw<18?10.6:5.9;ex.vs=ex.vs===undefined?b:ex.vs+(b-ex.vs)*.0022;return Math.max(0,(ex.vs+1.0*Math.sin(t*.9)+.6*Math.sin(t*2.3+1))*f);}
@@ -933,6 +939,7 @@ function stepGrua(s,dt){const P=pose(s),on=engine&&puesto===2,k=fina?.3:1;
   // la carga aún está apoyada: el limitador pesa al tensar el cable y no deja despegarla si pasa del 100 %
   if(ten&&hk.rep&&m>0&&hk.flojo<.09&&LM.pot>=100){LM.corte=true;m=0;VV.m=0;pen('sobre',exMin(s)<0?'Intentó izar sin estabilizadores':'Sobrecarga: el limitador cortó el movimiento. Reduzca el radio',12,false,12);}
   if(m>0&&s.H<=1.25){{LM.corte=true;pen('a2b','El gancho llegó a la punta de la pluma: riesgo de reventar el cable. Baje el gancho',6,false,10);}m=0;}
+  if(t>0&&s.L>=GEO.L1-.01){hint('La pluma ya está en su largo máximo: 30,2 m');t=0;}if(t<0&&s.L<=GEO.L0+.005){hint('La pluma ya está recogida del todo');t=0;}
   VV.g=suav(VV.g,g*.088*k,g?.05:.075,dt);VV.p=suav(VV.p,p*.032*k,.03,dt);VV.t=suav(VV.t,t*.6*k,.4,dt);VV.m=suav(VV.m,-m*.62*k,.8,dt);
   if(!on&&!mv&&Math.abs(VV.g)+Math.abs(VV.p)+Math.abs(VV.t)+Math.abs(VV.m)<1e-5&&!car&&hk.rep)return;
   if(VV.g&&!hornRun&&L)pen('bocG','No tocó la bocina antes de mover la grúa',3,false,Infinity);
@@ -1045,7 +1052,7 @@ function task(){if(!ex||ex.libre)return false;if(ex.wi<ex.wp.length)return false
   if(!ex.iz||!puesta()||!despejado())return false;return ex.rcg?recogida(fk)&&gatosArriba(fk)&&!fk.pad:true;}
 
 /* ---------- Siguiente acción: la usan la guía, el señalero y las pruebas ---------- */
-const AC_={giroI:'Gire a la izquierda (A)',giroD:'Gire a la derecha (D)',plumaS:'Suba la pluma (W)',plumaB:'Baje la pluma (S)',teleE:'Extienda la pluma (R)',teleR:'Recoja la pluma (F)',ganS:'Suba el gancho (Q)',ganB:'Baje el gancho (E)',cueI:'Gire la carga a la izquierda con la cuerda guía (J)',cueD:'Gire la carga a la derecha con la cuerda guía (L)',eng:'Enganche la carga (G)',sol:'Suelte la carga (G)',alto:'Alto: espere a que la carga se quede quieta'};
+const AC_={giroI:'Gire a la izquierda (A)',giroD:'Gire a la derecha (D)',plumaS:'Suba la pluma (W)',plumaB:'Baje la pluma (S)',teleE:'Alargue la pluma con el telescopio (R)',teleR:'Acorte la pluma con el telescopio (F)',ganS:'Suba el gancho (Q)',ganB:'Baje el gancho (E)',cueI:'Gire la carga a la izquierda con la cuerda guía (J)',cueD:'Gire la carga a la derecha con la cuerda guía (L)',eng:'Enganche la carga (G)',sol:'Suelte la carga (G)',alto:'Alto: espere a que la carga se quede quieta'};
 const ac_=(k,e=1,t)=>({k,e:Math.abs(e),t:t||AC_[k]});
 // lleva el gancho (o la carga) hacia x,z
 function hacia(x,z,tol){const T=punta(fk,pose(fk)),R=Math.hypot(T.x-fk.x,T.z-fk.z),Rt=Math.hypot(x-fk.x,z-fk.z);let da=wrap(Math.atan2(x-fk.x,z-fk.z)-Math.atan2(T.x-fk.x,T.z-fk.z));
@@ -1083,8 +1090,8 @@ function guiaEstab(){const P=pose(fk),m=exMeta(),n=nivelG(P);
   if(!fk.pad)return ['Estabilización · placas','Ponga las placas de apoyo (B)'];
   if(Math.min(fk.exI,fk.exD)<(m<1?m-.05:.985))return [`Estabilización · vigas ${Math.round(Math.min(fk.exI,fk.exD)*100)} %`,m<1?'Extienda las vigas solo hasta la mitad: 50 % (D)':'Extienda las vigas hasta el 100 % (D)'];
   if(m<1&&Math.max(fk.exI,fk.exD)>m+.08)return ['Estabilización · vigas','Recoja las vigas hasta dejarlas al 50 % (A)'];
-  if(P.lib<.07)return ['Estabilización · gatos',gato>=0?'Escoja todos los gatos (F) y siga bajándolos':'Baje los gatos (S) hasta que las llantas queden en el aire'];
-  if(n>=.4){const e=[fk.exI,fk.exD,fk.exI,fk.exD];let b=0,mn=9;for(let i=0;i<4;i++){const [x,z]=pieXZ(i,e[i]),h=P.sl*z+P.rl*x;if(h<mn){mn=h;b=i;}}ex.gb=b;return [`Estabilización · desnivel ${num1(n)}°`,gato===b?`Baje el gato ${GN[b]} (S) hasta centrar la burbuja`:`Escoja el gato ${GN[b]} con la tecla F: es el lado más bajo`];}
+  if(P.lib<.07)return ['Estabilización · gatos',gato>=0?'Escoja todos los gatos (F) y siga levantando':'Levante la grúa con los gatos (W) hasta que las llantas queden en el aire'];
+  if(n>=.4){const e=[fk.exI,fk.exD,fk.exI,fk.exD];let b=0,mn=9;for(let i=0;i<4;i++){const [x,z]=pieXZ(i,e[i]),h=P.sl*z+P.rl*x;if(h<mn){mn=h;b=i;}}ex.gb=b;return [`Estabilización · desnivel ${num1(n)}°`,gato===b?`Levante con el gato ${GN[b]} (W) hasta centrar la burbuja`:`Escoja el gato ${GN[b]} con la tecla F: es el lado más bajo`];}
   return null;}
 let guiaObj=null,accAct=null;
 function guia(){guiaObj=null;accAct=null;if(!ex||ex.over)return null;const T=task();
@@ -1095,7 +1102,7 @@ function guia(){guiaObj=null;accAct=null;if(!ex||ex.over)return null;const T=tas
   if(ex.wi<ex.wp.length){if(puesto!==0)return ['Recorrido','Pase al puesto «Conducir» (tecla 1)'];if(park)return ['Arranque · paso 4 de 4','Quite el freno de parqueo (botón Parqueo o tecla P)'];
     return [`Recorrido · punto ${ex.wi+1} de ${total()}`,`Siga la flecha hasta el punto ${ex.wi+1}. Máximo 20 km/h`];}
   if(ex.id==='gr_cond'){guiaObj=PARK;return ['Tarea','Entre derecho al recuadro azul de estacionamiento y deténgase'];}
-  if(ex.libre)return puesto===2?['Práctica libre','Practique el izaje: mire el LMI y la tabla de cargas (I)']:['Práctica libre',puesto===1?'Placas (B), vigas (D) y gatos (S); luego pase a la grúa (3)':'Conduzca, o estabilice con la tecla 2'];
+  if(ex.libre)return puesto===2?['Práctica libre','Practique el izaje: mire el LMI y la tabla de cargas (I)']:['Práctica libre',puesto===1?'Placas (B), vigas (D) y gatos (W); luego la grúa (3)':'Conduzca, o estabilice con la tecla 2'];
   if(!estable(fk)&&!(ex.iz&&car.sol)&&!enEst()){guiaObj=E0;return ['Ubicación','Deje la grúa derecha dentro del recuadro azul'];}
   if(!park){if(Math.abs(fk.v)>.1)return ['Ubicación','Deténgase (Espacio)'];return ['Ubicación','Ponga el freno de parqueo (P)'];}
   if(ex.plan&&!ex.planOK)return ['Plan de izaje','Abra el plan de izaje (botón Plan o tecla O) y resuélvalo antes de operar'];
@@ -1105,7 +1112,7 @@ function guia(){guiaObj=null;accAct=null;if(!ex||ex.over)return null;const T=tas
   const a=accion();
   if(a){accAct=a;if(puesto!==2)return ['Izaje','Pase al puesto «Grúa» (tecla 3)'];guiaObj=!car.on?(car.sol?null:car):ex.ci<ex.wc.length?ex.wc[ex.ci]:{x:ex.iz.a[0],z:ex.iz.a[1]};
     const t=ex.ciego&&nivel==='c'&&car.on?'Obedezca la señal del señalero':a.t;return [car.on?`Izaje · punto ${Math.min(total(),hechos()+1)} de ${total()}`:car.sol?'Cierre':'Izaje · enganche',t];}
-  if(ex.rcg){if(puesto!==1)return ['Recoger','Pase al puesto «Estabilizar» (tecla 2)'];if(fk.jk.some(j=>j>.02))return ['Recoger · gatos',gato>=0?'Escoja todos los gatos (F)':'Suba los gatos (W)'];if(!gatosArriba(fk))return ['Recoger · vigas','Recoja las vigas (A)'];if(fk.pad)return ['Recoger · placas','Guarde las placas (B)'];}
+  if(ex.rcg){if(puesto!==1)return ['Recoger','Pase al puesto «Estabilizar» (tecla 2)'];if(fk.jk.some(j=>j>.02))return ['Recoger · gatos',gato>=0?'Escoja todos los gatos (F)':'Recoja los gatos (S)'];if(!gatosArriba(fk))return ['Recoger · vigas','Recoja las vigas (A)'];if(fk.pad)return ['Recoger · placas','Guarde las placas (B)'];}
   return null;}
 let guiaAnt='';
 // en pantalla táctil la guía nombra la palanca y los botones, no las teclas
@@ -1217,6 +1224,28 @@ function medidor(){const w=$('medW');if(!w)return;const on=mode==='play'&&ex&&pu
   const rr=Math.atan(P.rl)/D2R*15,ss=Math.atan(P.sl)/D2R*15,m=Math.hypot(rr,ss),k=m>32?32/m:1;q.fillStyle=n<.5?'#8df06a':'#ffd23d';q.beginPath();q.arc(c-rr*k,c-ss*k,7,0,7);q.fill();$('lN').textContent=num1(n)+'°';
   $('lF').innerHTML=puesto===1?[0,1,2,3].map(i=>`<i class="${gato<0||gato===i?'s':''}">${['DI','DD','TI','TD'][i]}<b>${Math.round(fk.jk[i]*100)}</b></i>`).join(''):'';$('lLl').textContent=P.lib>.04?'Llantas en el aire':'Llantas en el piso';
   if(engine&&puesto===2&&(LM.corte||LM.pct>=90)&&Math.floor(clock*(LM.pct>=100||LM.corte?5:2))!==Math.floor((clock-.1)*(LM.pct>=100||LM.corte?5:2)))beep(LM.pct>=100||LM.corte?1500:1150,.07,.05);}
+// esquema de la grúa: resalta en amarillo la parte que se mueve y dice cuál es
+let mvT=-9,mvK='';
+function mueve(){const el=$('mov');if(!el)return;const on=mode==='play'&&ex&&!ex.over&&puesto>0;el.classList.toggle('hid',!on);if(!on)return;
+  let k='',t='',b='';const f=v=>num1(v)+' m',q=puesto===2;
+  if(q){if(Math.abs(VV.t)>.03){k='tele';t=VV.t>0?'Telescopio: alargando':'Telescopio: acortando';b=`Largo ${f(fk.L)} de 30,2 m`;}
+    else if(Math.abs(VV.m)>.03){k='gan';t=VV.m<0?'Gancho: subiendo':'Gancho: bajando';b=`Altura ${f(Math.max(0,hk.y-1.1-gr(hk.x,hk.z)))}`;}
+    else if(Math.abs(VV.p)>.002){k='plu';t=VV.p>0?'Pluma: subiendo':'Pluma: bajando';b=`Ángulo ${Math.round(fk.el/D2R)}°`;}
+    else if(Math.abs(VV.g)>.004){k='giro';t=VV.g>0?'Giro a la izquierda':'Giro a la derecha';b=`${Math.round(Math.abs(wrap(fk.fi))/D2R)}° del frente`;}}
+  else{if((inp.gt>0&&fk.jk.some(j=>j<.699))||(inp.gt<0&&fk.jk.some(j=>j>.005))){k='gat';t=inp.gt>0?'Gatos: alzando la grúa':'Gatos: bajando la grúa';}else if(inp.vg){k='vig';t=inp.vg>0?'Vigas: saliendo':'Vigas: entrando';b=`${Math.round(Math.min(fk.exI,fk.exD)*100)} %`;}}
+  const P=pose(fk);if(k){mvK=k;mvT=clock;}else if(clock-mvT>.7)mvK='';
+  if(k){$('movT').textContent=t;if(k==='gat'){const c=Math.max(0,P.lib)*100;b=P.lib>0?`Llantas a ${Math.round(c)} cm del piso`:`Gato a ${Math.max(0,Math.round(-Math.max(-9,P.lib)*100))} cm de apoyar`;}$('movB').textContent=b;}
+  else if(!mvK){$('movT').textContent=q?'Grúa quieta':P.lib>.04?'Grúa levantada':'Grúa sobre las llantas';$('movB').textContent=q?`Pluma ${f(fk.L)} · gancho a ${f(Math.max(0,hk.y-1.1-gr(hk.x,hk.z)))}`:`Vigas ${Math.round(Math.min(fk.exI,fk.exD)*100)} %`;}
+  el.classList.toggle('act',!!mvK);
+  const c=$('movC'),g=c.getContext('2d'),W=c.width,H=c.height,A='#ffc83d',N='#9fb6cf',C=x=>mvK===x?A:N;g.clearRect(0,0,W,H);g.lineCap='round';g.lineJoin='round';
+  const L=(p,w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();p.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.stroke();};
+  L([[6,H-8],[W-6,H-8]],2,'#4a5f78');
+  if(q){const e=5.1,x0=58,y0=H-30,co=Math.cos(fk.el),si=Math.sin(fk.el);g.fillStyle='#5b7088';g.fillRect(16,H-26,70,10);g.fillRect(74,H-36,13,12);g.fillStyle='#c9d6e4';for(const x of [26,40,66,80]){g.beginPath();g.arc(x,H-13,5,0,7);g.fill();}g.fillStyle=C('giro');g.fillRect(x0-13,y0-3,26,7);
+    const k2=(fk.L-GEO.L0)/3,s0=GEO.L0;let a=0;const pt=d=>[x0-4+d*e*co,y0-d*e*si];L([pt(0),pt(s0)],9,C('plu')==A?A:'#e0701f');
+    for(let i=0;i<3;i++){const u=s0+k2*i,v=s0+k2*(i+1);if(k2>.02)L([pt(u),pt(v)],7-i*1.8,mvK==='tele'?A:mvK==='plu'?A:['#f0e6d2','#d9e2ea','#ffffff'][i]);}
+    const [tx,ty]=pt(fk.L),h=Math.min(fk.H*e,H-14-ty);L([[tx,ty],[tx,ty+h]],1.6,C('gan'));g.strokeStyle=C('gan');g.lineWidth=3;g.beginPath();g.arc(tx,ty+h+4,4,-1.2,3.4);g.stroke();}
+  else{const x0=W/2,li=clamp(P.lib,0,.4)*46,by=H-38-li;g.fillStyle='#e0701f';g.fillRect(x0-26,by-26,52,20);g.fillStyle='#5b7088';g.fillRect(x0-30,by-6,60,12);g.fillStyle='#c9d6e4';g.fillRect(x0-29,by+6,13,24);g.fillRect(x0+16,by+6,13,24);
+    for(const [sg,ee,js] of [[1,fk.exI,[0,2]],[-1,fk.exD,[1,3]]]){const xb=x0+sg*(30+ee*46),j=Math.max(fk.jk[js[0]],fk.jk[js[1]]),yf=Math.min(H-10-(fk.pad?4:0),by+8+j*52);L([[x0+sg*28,by],[xb,by]],6,C('vig'));L([[xb,by],[xb,yf]],5,C('gat'));L([[xb-7,yf],[xb+7,yf]],4,C('gat'));if(fk.pad)L([[xb-13,H-10],[xb+13,H-10]],4,'#a98352');}}}
 let tabEx=1;
 function verTabla(on){const el=$('tabla');if(on===undefined)on=el.classList.contains('hid');if(!on){el.classList.add('hid');return;}
   if(ex)tabEx=ex.md?.5:1;pintaTabla();el.classList.remove('hid');}
@@ -1244,7 +1273,7 @@ $('plX').onclick=()=>show('plan',false);
 
 /* ---------- Render ---------- */
 const tmpV=new THREE.Vector3(),look=new THREE.Vector3(),vA=new THREE.Vector3(),vB=new THREE.Vector3();
-let cabYaw=0,cabPitch=-.1,lookBack=0,drag=null;
+let camT=6,camR=8,cabYaw=0,cabPitch=-.1,lookBack=0,drag=null;
 function draw(dt){
   terUpd();compUpd();const P=pose(fk);
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,Math.atan(P.rl));
@@ -1268,8 +1297,8 @@ function draw(dt){
   if(!play){const a2=clock*.07;tmpV.set(fk.x+Math.sin(a2)*24,Y0+8,fk.z+Math.cos(a2)*24);look.set(fk.x+2,Y0+7,fk.z+2);cam.position.lerp(tmpV,.06);}
   else if(view===0||mode==='replay'){
     if(puesto===0&&recogida(fk)){const a=fk.th+orb.a,d=pt?17:14.5;tmpV.set(fk.x+Math.sin(a+Math.PI+.12)*d,Y0+7.2+orb.b*9,fk.z+Math.cos(a+Math.PI+.12)*d);const l=lw(fk.x,fk.z,fk.th,0,6);look.set(l[0],Y0+1.6,l[1]);}
-    else if(puesto===1){const a=fk.th+Math.PI+.75+orb.a,d=pt?17:13;tmpV.set(fk.x+Math.sin(a)*d,Y0+6+orb.b*9,fk.z+Math.cos(a)*d);const l=lw(fk.x,fk.z,fk.th,0,1.4);look.set(l[0],Y0+.9,l[1]);}
-    else{const R=Math.max(6,LM.R),a=fk.th+fk.fi+Math.PI+.5+orb.a,hy=Math.max(T.y*.75,4),d=(8+Math.max(R*.75,T.y*.72))*(pt?1.5:1);tmpV.set(fk.x+Math.sin(a)*d,Y0+4.4+T.y*.32+orb.b*16,fk.z+Math.cos(a)*d);look.set((fk.x+hk.x*1.4)/2.4,(T.y*.8+hk.y*.9+1)/2.6,(fk.z+hk.z*1.4)/2.4);}
+    else if(puesto===1){const gi=gato<0?0:gato,sg=gi%2?-1:1,lz=gi<2?GEO.pie.f:GEO.pie.r,d=pt?8.5:6.8,a=fk.th+sg*(gi<2?.95:2.15)+orb.a,p=lw(fk.x,fk.z,fk.th,sg*2.3,lz);tmpV.set(p[0]+Math.sin(a)*d,Y0+1.9+orb.b*7,p[1]+Math.cos(a)*d);look.set(p[0],Y0+(pt?1.15:.55),p[1]);}
+    else{camT+=(T.y-camT)*Math.min(1,dt*(Math.abs(VV.t)>.05?.12:1.2));camR+=(LM.R-camR)*Math.min(1,dt*(Math.abs(VV.t)>.05?.12:1.2));const Ty=Math.max(camT,T.y*.8),R=Math.max(6,camR),a=fk.th+fk.fi+Math.PI+.5+orb.a,d=(9+Math.max(R*.8,Ty*.85))*(pt?1.5:1);tmpV.set(fk.x+Math.sin(a)*d,Y0+4.4+Ty*.3+orb.b*16,fk.z+Math.cos(a)*d);look.set((fk.x+hk.x*1.4)/2.4,(T.y*.8+hk.y*.9+1)/2.6,(fk.z+hk.z*1.4)/2.4);}
     cam.position.lerp(tmpV,Math.min(1,dt*3.5));}
   else if(view===1){const cr=puesto===2,a=fk.th+(cr?fk.fi:0),g=cr?FK.localToWorld(tmpV.set(Math.sin(fk.fi)*.42+Math.cos(fk.fi)*-.90,3.06,Math.cos(fk.fi)*.42-Math.sin(fk.fi)*-.90)):FK.localToWorld(tmpV.set(.82,2.24,7.2));
     let au=0;if(cr){const dx=hk.x-g.x,dz=hk.z-g.z,dy=hk.y-1-g.y;au=clamp(Math.atan2(dy,Math.hypot(dx,dz))*.62,-.35,.5);}const back=!cr&&(fk.v<-.05||inp.thr<0)&&!drag?Math.PI*.9:0;lookBack+=(back-lookBack)*Math.min(1,dt*3);const yw=a+cabYaw+lookBack,pi=cabPitch+au;
@@ -1287,7 +1316,7 @@ function ponerPuesto(n){if(n===puesto)return;if(!engine){avisoMotor();return;}
   if(Math.abs(fk.v)>.05){toast('Detenga el camión antes de cambiar de puesto');return;}if(n>0&&!park){toast('Ponga el freno de parqueo (P) antes de cambiar de puesto');return;}
   if(n===0&&(!recogida(fk)||!gatosArriba(fk))){toast('Recoja la pluma, los gatos y las vigas antes de conducir');return;}
   if(n===1&&car&&car.on&&!hk.rep){pen('aband','Dejó el puesto de la grúa con la carga suspendida',20,false,6);return;}
-  puesto=n;cabYaw=0;cabPitch=-.1;orb={a:0,b:0};keys.clear();tch.clear();toast(['Puesto de conducción','Mandos de los estabilizadores','Puesto de la grúa'][n],'h');updBtns();}
+  puesto=n;if(n===1&&view!==0){view=0;$('vN').textContent=VN[0];}cabYaw=0;cabPitch=-.1;orb={a:0,b:0};keys.clear();tch.clear();toast(['Puesto de conducción','Mandos de los estabilizadores','Puesto de la grúa'][n],'h');updBtns();}
 function togPlacas(){if(puesto!==1){hint('Las placas se ponen desde «Estabilizar» (tecla 2)');return;}if(fk.jk.some(j=>j>.05)){toast('Suba los gatos antes de mover las placas');return;}fk.pad=fk.pad?0:1;fk.hu=[0,0,0,0];toast(fk.pad?'Placas de apoyo puestas':'Placas guardadas');updBtns();}
 function togGato(){gato=gato>=3?-1:gato+1;toast(gato<0?'Mueve los cuatro gatos':'Mueve el gato '+GN[gato],'h');updBtns();}
 function togFina(){fina=!fina;toast(fina?'Velocidad fina: movimientos lentos':'Velocidad normal','h');updBtns();}
@@ -1315,7 +1344,7 @@ function readInput(){const on=k=>keys.has(k)||tch.has(k);
   const gp=navigator.getGamepads?[...navigator.getGamepads()].find(g=>g):null;
   if(gp){const dz=v=>Math.abs(v)<.18?0:v,ax=gp.axes;if(dz(ax[1]))v=-ax[1];if(dz(ax[0]))h=-ax[0];if(dz(ax[3]||0))m=-ax[3];if(dz(ax[2]||0))t=ax[2];
     const b=gp.buttons.map(x=>x.pressed);if(b[1])inp.brake=true;if(b[0]&&!gpPrev[0])horn();if(b[2]&&!gpPrev[2])toggleBelt();if(b[3]&&!gpPrev[3])nextView();if(b[4])w=1;if(b[5])w=-1;if(b[7]&&!gpPrev[7])togGancho();if(b[6]&&!gpPrev[6])togFina();gpPrev=b;}
-  inp.thr=puesto===0?v:0;inp.str=puesto===0?h:0;inp.gt=puesto===1?-v:0;inp.vg=puesto===1?-h:0;inp.g=puesto===2?h:0;inp.p=puesto===2?v:0;inp.m=puesto===2?m:0;inp.t=puesto===2?t:0;inp.w=puesto===2?w:0;}
+  inp.thr=puesto===0?v:0;inp.str=puesto===0?h:0;inp.gt=puesto===1?v:0;inp.vg=puesto===1?-h:0;inp.g=puesto===2?h:0;inp.p=puesto===2?v:0;inp.m=puesto===2?m:0;inp.t=puesto===2?t:0;inp.w=puesto===2?w:0;}
 cv.addEventListener('pointerdown',e=>{if(mode==='play'&&(view===1||view===0)){drag={x:e.clientX,y:e.clientY,yw:cabYaw,pt:cabPitch,oa:orb.a,ob:orb.b};try{cv.setPointerCapture(e.pointerId);}catch(_){}}});
 cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(view===1){cabYaw=drag.yw-dx*.006;cabPitch=clamp(drag.pt-dy*.005,-1.1,1);}else{orb.a=drag.oa-dx*.007;orb.b=clamp(drag.ob+dy*.004,-.4,1.1);}});
 for(const ev of ['pointerup','pointercancel'])cv.addEventListener(ev,()=>{drag=null;});
@@ -1344,7 +1373,7 @@ function hud(){guiaHud();
   if(ex&&ex.wp&&total()&&ex.tt){$('objT').textContent=hechos()<total()?`${ex.tt} · Punto ${hechos()+1} de ${total()}`:`${ex.tt} · Recorrido completo`;}
   $('pts').textContent=ex.libre?'Libre':Math.round(ex.score)+' / '+MAXP;
   const tf=v=>`${Math.floor(v/60)}:${String(Math.floor(v%60)).padStart(2,'0')}`;$('tie').textContent=tf(ex.time)+(ex.lim?' de '+tf(ex.lim):'');
-  const kmh=Math.abs(fk.v)*3.6;$('gV').textContent=`${Math.round(kmh)} km/h`;$('gV').className=kmh>19?'warn':'';medidor();
+  const kmh=Math.abs(fk.v)*3.6;$('gV').textContent=`${Math.round(kmh)} km/h`;$('gV').className=kmh>19?'warn':'';medidor();mueve();
   $('gH').textContent=['Conducir','Estabilizar','Grúa'][puesto];$('gT').textContent=puesto===2?num1(Math.max(0,hk.y-1.1-gr(hk.x,hk.z)))+' m':'—';$('gC').textContent=car&&car.on?num1(Math.hypot(hk.vx,hk.vz))+' m/s':'—';$('gC').className=car&&car.on&&Math.hypot(hk.vx,hk.vz)>1?'warn':'';}
 function updBtns(){$('bCint').className=belt?'on':'warn';$('bLlave').className=engine?'on':'';$('bPark').className=park?'warn':'';$('tc').dataset.p=puesto;
   const st={p0:[puesto===0],p1:[puesto===1],p2:[puesto===2],pad:[fk.pad,fk.pad?'Puestas':'Sin poner'],gato:[gato>=0,gato<0?'Todos':['Del. izq.','Del. der.','Tras. izq.','Tras. der.'][gato]],fina:[fina,fina?'Fina':'Normal'],eng:[car&&car.on,car&&car.on?'Soltar':'Enganchar'],plan:[ex&&ex.planOK,ex&&ex.planOK?'Aprobado':'Pendiente']};
