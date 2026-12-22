@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Simulador Profesional de Anatomía 3D</title>
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%231866B0'/%3E%3Ccircle cx='32' cy='17' r='7' fill='%23fff'/%3E%3Cpath d='M20 52V33a12 7 0 0124 0v19M26 36h12M26 42h12M26 48h12' stroke='%23fff' stroke-width='3.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Sora:wght@600;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:light;--az:#1866B0;--azo:#0B508B;--azc:#4A9BE8;--tx:#1C2B39;--ts:#526273;--bd:#d6e1ec;--su:#EAF2FA;--ok:#1b7f4b;--no:#b3321f}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden}
+body{font:16px/1.45 "Public Sans",system-ui,sans-serif;color:var(--tx);background:radial-gradient(circle at 50% 38%,#fff 0,#eef4fa 48%,#cfdeec 100%)}
+h1,h2,h3{font-family:Sora,"Public Sans",sans-serif;margin:0;line-height:1.15}button{font:600 15px "Public Sans",sans-serif;color:var(--tx);background:#fff;border:1px solid var(--bd);border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--azc)}button:focus-visible,input:focus-visible,.cap:focus-visible{outline:3px solid var(--azc);outline-offset:2px}button.p{background:var(--az);border-color:var(--az);color:#fff}button.p:hover{background:var(--azo)}button.on{background:var(--su);border-color:var(--az);color:var(--azo)}button:disabled{opacity:.4;cursor:default}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}#cv:active{cursor:grabbing}.hid{display:none!important}
+.pa{position:fixed;background:rgba(255,255,255,.94);border:1px solid var(--bd);border-radius:18px;box-shadow:0 8px 28px rgba(11,60,110,.10)}
+#top{left:0;right:0;top:0;border-radius:0;border-width:0 0 1px;height:64px;display:flex;align-items:center;gap:14px;padding:0 18px;z-index:5}
+#top .m{display:flex;align-items:center;gap:10px}#top svg.lo{width:36px;height:36px;flex:none}#top h1{font-size:17px}#top small{display:block;color:var(--ts);font-size:13px}
+#mod{display:flex;gap:4px;background:var(--su);padding:4px;border-radius:14px;margin-left:auto}#mod button{border:0;background:none;min-height:40px}#mod button.on{background:#fff;color:var(--azo);box-shadow:0 1px 4px rgba(11,60,110,.18)}
+#bus{position:relative;width:min(280px,24vw)}#bus input{width:100%;height:44px;border:1px solid var(--bd);border-radius:12px;padding:0 14px;font:16px "Public Sans",sans-serif;color:var(--tx);background:#fff}
+#res{position:absolute;top:50px;left:0;right:0;max-height:340px;overflow:auto;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 30px rgba(11,60,110,.2)}#res button{display:block;width:100%;text-align:left;border:0;border-radius:0;border-bottom:1px solid var(--su);padding:9px 14px;font-weight:600}#res small{display:block;font-weight:400;color:var(--ts)}
+</style></head><body>
+<canvas id="cv" aria-label="Cuerpo humano en 3D. Arrastre para girarlo y toque una parte para saber qué es"></canvas>
+<header id="top" class="pa"><div class="m"><svg class="lo" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#1866B0"/><circle cx="32" cy="17" r="7" fill="#fff"/><path d="M20 52V33a12 7 0 0124 0v19M26 36h12M26 42h12M26 48h12" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/></svg><div><h1>Simulador Profesional</h1><small>de Anatomía 3D · SkyNet Genesis</small></div></div>
+<nav id="mod"><button data-m="ver" class="on">Explorar</button><button data-m="pra">Practicar</button><button data-m="exa">Examen</button></nav>
+<div id="bus"><input id="q" type="search" placeholder="Buscar: fémur, hígado…" autocomplete="off" aria-label="Buscar una estructura"><div id="res" class="hid"></div></div></header>
+
+<style>
+#prof{left:18px;top:82px;width:250px;padding:16px;z-index:3}#prof h2{font-size:17px}#prof p{margin:4px 0 12px;color:var(--ts);font-size:14px;min-height:40px}
+#capas{display:grid;gap:0;position:relative}.cap{display:flex;align-items:center;gap:12px;min-height:44px;border:0;background:none;text-align:left;padding:0 8px 0 4px;border-radius:10px;font-weight:600;position:relative;color:var(--ts)}.cap i{width:20px;height:20px;border-radius:50%;border:3px solid #b9cadb;background:#fff;flex:none;z-index:1}.cap::before{content:"";position:absolute;left:12.5px;top:-50%;height:100%;width:3px;background:#cfdcea}.cap:first-child::before{display:none}
+.cap.ya i{background:#cfdcea;border-color:#cfdcea}.cap.on{color:var(--azo);background:var(--su)}.cap.on i{border-color:var(--az);background:var(--az);box-shadow:0 0 0 4px #cfe3f6}
+.fl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.fl button{padding:0 6px}
+#mig{left:290px;top:82px;z-index:3;border-radius:14px;padding:6px 8px;display:flex;gap:4px;align-items:center;font-weight:600}#mig button{min-height:36px;border:0;background:none;color:var(--az);padding:0 8px}#mig span{padding:0 8px}
+#sexo{left:290px;top:82px;z-index:3;border-radius:14px;padding:4px;display:flex;gap:4px}#sexo button{min-height:40px;border:0;background:none}#sexo button.on{background:var(--az);color:#fff}
+#ayu{left:50%;transform:translateX(-50%);bottom:84px;padding:9px 16px;border-radius:14px;font-size:15px;z-index:2;color:var(--ts);max-width:min(560px,90vw);text-align:center}
+#bar{left:50%;transform:translateX(-50%);bottom:18px;display:flex;gap:6px;padding:6px;z-index:3;border-radius:16px;max-width:calc(100vw - 20px);overflow-x:auto}#bar button{border-color:transparent;flex:none;background:none}#bar button.on{border-color:var(--az);background:var(--su)}
+#sub{left:50%;transform:translateX(-50%);bottom:86px;padding:12px;z-index:4;max-width:min(620px,96vw)}#sub .g{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#sub label{display:flex;align-items:center;gap:12px;font-weight:600}#sub input[type=range]{width:min(300px,52vw);height:44px;accent-color:var(--az)}#sub .s i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:7px;border:1px solid rgba(0,0,0,.2)}
+</style>
+<aside id="prof" class="pa"><h2 id="pT">Profundidad</h2><p id="pD"></p><div id="capas"></div><div class="fl"><button id="men">Subir</button><button id="mas" class="p">Profundizar</button></div></aside>
+<div id="mig" class="pa hid"></div>
+<div id="sexo" class="pa" role="group" aria-label="Cuerpo que se muestra"><button data-x="m" class="on" aria-pressed="true">Hombre</button><button data-x="f" aria-pressed="false">Mujer</button></div>
+<div id="ayu" class="pa">Arrastre para girar. Toque una parte para saber qué es.</div>
+<div id="sub" class="pa hid"></div>
+<div id="bar" class="pa"><button data-b="vis">Vista</button><button data-b="zon">Zonas</button><button data-b="sis">Sistemas</button><button data-b="org">Órganos</button><button data-b="cor">Cortar</button><button data-b="sep">Separar</button><button data-b="cre">Fuentes</button></div>
+
+<style>
+#fic{right:18px;top:82px;width:330px;padding:18px;z-index:3;max-height:calc(100vh - 180px);overflow:auto}#fic h2{font-size:22px;padding-right:44px}#fic .x{position:absolute;right:10px;top:10px;width:44px;border:0;background:none;font-size:22px;color:var(--ts)}#fic .t{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#fic .t span{background:var(--su);border-radius:8px;padding:3px 9px;font-size:14px;font-weight:600;color:var(--azo)}#fic p{margin:0 0 14px}
+#fic .mt{display:block;width:100%;height:120px;object-fit:cover;border-radius:12px;margin-bottom:6px;cursor:pointer}#fic .a{display:grid;grid-template-columns:1fr 1fr;gap:8px}#fic .a .w{grid-column:1/-1}
+#pru{right:18px;top:82px;width:330px;padding:18px;z-index:3;max-height:calc(100vh - 170px);overflow:auto}#pru h2{font-size:21px}#pru .pt{display:flex;gap:4px;margin:12px 0}#pru .pt i{flex:1;height:7px;border-radius:4px;background:#d5e0eb}#pru .pt i.ok{background:var(--ok)}#pru .pt i.no{background:var(--no)}#pru .pt i.ac{background:var(--azc)}
+#pru .o{display:grid;gap:8px;margin-top:12px}#pru .o button{text-align:left;padding:10px 14px;line-height:1.25}#pru .bu{background:var(--su);border-radius:12px;padding:12px 14px;margin:12px 0;font-weight:700;font-size:19px;color:var(--azo)}#pru .msg{border-radius:12px;padding:10px 14px;margin:10px 0;background:#eef7f1;color:#145c37}#pru .msg.no{background:#fdf0ed;color:#8c2513}#pru .im{width:100%;height:190px;object-fit:cover;border-radius:12px}#pru .no{font:700 54px Sora;color:var(--azo);line-height:1}#pru ul{padding-left:20px;margin:10px 0}
+#tej{position:fixed;inset:0;z-index:9;background:#0c1a28;color:#fff}#tI{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}#tI img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none}#tX{position:absolute;right:16px;top:16px}#tC{position:absolute;left:18px;bottom:18px;width:min(440px,calc(100vw - 36px));background:#fff;color:var(--tx);border-radius:18px;padding:16px 18px;max-height:46vh;overflow:auto}#tC h2{font-size:21px}#tC b{color:var(--azo)}#tC p{margin:6px 0}#tC small{color:var(--ts);font-size:13px}#tC a{color:var(--az)}#tZ{position:absolute;right:16px;bottom:18px;display:grid;gap:8px}#tZ button{width:52px;height:52px;font-size:24px;padding:0}
+#dlg{position:fixed;inset:0;background:rgba(10,35,60,.45);z-index:10;display:grid;place-items:center;padding:16px}#dlg>div{background:#fff;border-radius:18px;padding:22px;max-width:720px;max-height:86vh;overflow:auto;width:100%}#dlg h2{font-size:22px;margin-bottom:10px}#dlg h3{font-size:16px;margin:16px 0 4px}#dlg li{font-size:14px;margin:3px 0}#dlg a{color:var(--az)}
+#car{position:fixed;inset:64px 0 0;display:grid;place-items:center;z-index:2;pointer-events:none}#car div{background:#fff;border-radius:16px;padding:18px 24px;text-align:center;font-weight:600;border:1px solid var(--bd)}#car progress{display:block;width:240px;margin-top:10px;accent-color:var(--az)}
+@media(max-width:900px){#bus{width:180px}#fic,#pru{width:290px}#prof{width:215px}#mig,#sexo{left:245px}}
+@media(max-width:700px){#top{height:auto;flex-wrap:wrap;gap:8px;padding:8px 10px}#top .m small{display:none}#top h1{font-size:0}#top h1::after{content:"Anatomía 3D";font-size:16px}#top svg.lo{width:30px;height:30px}#bus{order:2;flex:1;width:auto}#mod{order:3;width:100%;margin:0}#mod button{flex:1;min-height:38px}#bus input{height:40px}
+#prof{left:8px;right:8px;top:auto;bottom:70px;width:auto;padding:8px 10px;display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;text-align:center}#prof h2{font-size:16px}#prof p,#capas{display:none}#prof .fl{display:contents}#prof h2{order:1}#men{order:0;font-size:0!important}#mas{order:2;font-size:0!important}#men::before{content:"−";font-size:26px}#mas::before{content:"+";font-size:26px}
+#bar{bottom:8px;left:8px;right:8px;transform:none;max-width:none;padding:4px}#bar button{padding:0 11px}#ayu{display:none}#sub{bottom:142px;width:calc(100vw - 16px);max-height:42vh;overflow:auto}#mig,#sexo{left:8px;top:114px}
+#fic{left:8px;right:8px;top:auto;bottom:142px;width:auto;padding:12px 14px;max-height:36vh}#fic h2{font-size:18px}#fic p{font-size:15px;margin-bottom:10px}#fic .mt{height:64px}#pru{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:44vh;padding:12px 14px;z-index:6}#pru .im{height:120px}#pru .o{grid-template-columns:1fr 1fr}#pru .bu{margin:8px 0;padding:8px 12px}#pru .pt{margin:8px 0}#car{inset:114px 0 0}}
+@media(max-height:560px) and (min-width:701px){#top{height:52px}#prof{top:60px;padding:8px 10px;width:190px}#prof p{display:none}.cap{min-height:29px;font-size:13px}.cap i{width:14px;height:14px}.cap::before{left:9.5px}.fl{margin-top:4px}#mig,#sexo{left:208px;top:60px}#fic,#pru{top:60px;width:270px;padding:12px}#pru{max-height:calc(100vh - 70px)}#ayu{display:none}#bar{bottom:6px;left:206px;right:6px;transform:none;max-width:none;padding:3px}#bar button{min-height:38px;padding:0 10px}#sub{bottom:58px;left:206px;right:6px;transform:none;padding:8px}#fic{max-height:calc(100vh - 118px)}.fl button{font-size:13px;min-height:36px;padding:0 2px}#fic .mt{height:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<section id="fic" class="pa hid" aria-live="polite"></section>
+<section id="pru" class="pa hid" aria-live="polite"></section>
+<div id="car"><div><span id="cT">Preparando el cuerpo…</span><progress id="cP" max="1" value="0"></progress></div></div>
+<div id="tej" class="hid" role="dialog" aria-label="Tejido al microscopio"><div id="tI"><img id="tG" alt=""></div><button id="tX">Cerrar</button><div id="tZ"><button id="z1" aria-label="Acercar">+</button><button id="z0" aria-label="Alejar">−</button></div><div id="tC"></div></div>
+<div id="dlg" class="hid" role="dialog"><div id="dC"></div></div>
+<script src="cuenta.js?v=14"></script>
+<script type="module" src="app.js?v=14"></script>
+<script src="https://skynetgenesis.com/pago-exterior.js" defer></script>
+</body></html>
