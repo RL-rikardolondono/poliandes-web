@@ -195,7 +195,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #tc:not(.pc) .g .lv.jo{display:none!important}#tc .lv button{min-height:40px!important}
 #tabla .box{width:min(760px,100%)}.tc{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}.tc th,.tc td{padding:4px 6px;border:1px solid var(--bd);text-align:center}.tc th{color:var(--ac2);font-weight:600;background:rgba(74,155,232,.08)}.tc td.hl{background:var(--am);color:#1a1200;font-weight:700}.sc{overflow:auto;max-height:44vh}
 #tabla.ov,#plan.ov{z-index:32}
-@media(max-width:700px){#tc:not(.pc){padding:8px 6px;gap:6px}#tc:not(.pc) #joy{width:112px;height:112px}#tc:not(.pc) .g{grid-template-columns:repeat(3,72px);gap:4px}#tc:not(.pc) .g button span{font-size:10px}#tc:not(.pc) .g button i{font-size:11px}
+@media(max-width:700px){#tc:not(.pc){padding:8px 6px;gap:6px}#tc:not(.pc) #joy{width:112px;height:112px}#tc:not(.pc) .g{grid-template-columns:repeat(3,72px);gap:4px}#tc:not(.pc) .g button span{font-size:10px}#tc:not(.pc) .g button i{font-size:11px}#tc:not(.pc) .lv button i{font-size:10.5px!important}
  #medW{left:8px;top:256px;bottom:auto;width:132px;padding:6px 8px;font-size:10.5px}#medW .lt span{display:none}#medW .lt strong{margin-left:auto;font-size:16px}#medW .ld{grid-template-columns:1fr;gap:1px}#medW .le{display:none}#medW.estb .le{display:flex;gap:6px}#wpA{left:150px!important;transform:none!important}#top .brand small{max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tc:not(.pc) .tab button{padding:2px!important}#tc:not(.pc) .tab button span{font-size:10.5px!important;white-space:nowrap}#joy small{display:none}#medW.estb #burb{width:64px;height:64px}
  #sen{left:8px;top:434px;bottom:auto;padding:3px 8px 3px 4px}#senI svg{width:48px;height:48px}#sen b{font-size:12px;max-width:80px}#sen small{font-size:9px}}
 @media(max-height:560px) and (min-width:701px){#ttl{max-width:230px!important}#ttl span{display:none!important}#guia{left:252px;right:150px;width:auto;top:54px;bottom:auto;padding:6px 12px}#guia b{font-size:13px}
@@ -210,9 +210,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
   <div class="g">
     <div class="tab"><button data-k="p0"><span>1 · Conducir</span></button><button data-k="p1"><span>2 · Estabilizar</span></button><button data-k="p2"><span>3 · Grúa</span></button></div>
     <button class="q0" data-k="horn"><span>Bocina</span><kbd>H</kbd></button><button class="q0" data-k="brake"><span>Freno</span><kbd>Espacio</kbd></button>
-    <button class="q1" data-k="pad"><span>Placas</span><i>Sin poner</i><kbd>B</kbd></button><button class="q1" data-k="gato"><span>Gato</span><i>Todos</i><kbd>F</kbd></button><button class="q1" data-k="horn"><span>Bocina</span><kbd>H</kbd></button>
-    <div class="lv jo q1"><span>Vigas</span><button data-k="left"><i>Entran</i><kbd>A</kbd></button><button data-k="right"><i>Salen</i><kbd>D</kbd></button></div>
-    <div class="lv jo q1"><span>Gatos</span><button data-k="down"><i>Bajan</i><kbd>S</kbd></button><button data-k="up"><i>Suben</i><kbd>W</kbd></button></div>
+    <button class="q1" data-k="pad"><span>Placas</span><i>Sin poner</i><kbd>B</kbd></button><button class="q1" data-k="gato"><span>Elegir gato</span><i>Todos</i><kbd>F</kbd></button><button class="q1" data-k="horn"><span>Bocina</span><kbd>H</kbd></button>
+    <div class="lv q1"><span>Vigas</span><button data-k="left"><i>Entra</i><kbd>A</kbd></button><button data-k="right"><i>Sale</i><kbd>D</kbd></button></div>
+    <div class="lv q1"><span>Gatos</span><button data-k="down"><i>Baja</i><kbd>S</kbd></button><button data-k="up"><i>Sube</i><kbd>W</kbd></button></div>
     <div class="lv jo q2"><span>Giro</span><button data-k="left"><i>Izq.</i><kbd>A</kbd></button><button data-k="right"><i>Der.</i><kbd>D</kbd></button></div>
     <div class="lv jo q2"><span>Pluma</span><button data-k="up"><i>Sube</i><kbd>W</kbd></button><button data-k="down"><i>Baja</i><kbd>S</kbd></button></div>
     <div class="lv q2"><span>Gancho</span><button data-k="ganS"><i>Sube</i><kbd>Q</kbd></button><button data-k="ganB"><i>Baja</i><kbd>E</kbd></button></div>
@@ -821,7 +821,7 @@ const EJ=[
  {id:'gr_estab',t:'Estabilización y nivelación',d:'Lleve la grúa al recuadro, que está en un terreno inclinado, y déjela estabilizada: placas, vigas extendidas, llantas en el aire y nivel dentro de 0,5°.',lim:380,tips:['Orden: placas de apoyo, vigas al 100 % y gatos.','Baje primero todos los gatos hasta levantar las llantas.','Luego escoja un gato (F) y corrija el lado más bajo mirando la burbuja.','Con la grúa desnivelada la tabla de cargas no vale.']},
  {id:'gr_prim',t:'Primer izaje',d:'Estabilice la grúa, ice un tubo de concreto de 3,2 t y déjelo en el área marcada.',iz:{c:'tubo',de:[10,-3],a:[6.5,-8.5],r0:.3,rot:0,L:14,alt:2.6,tol:.7},lim:560,tips:['Ponga el gancho justo sobre la carga antes de engancharla: si queda de lado, la carga se columpia.','Levante unos centímetros, espere a que se quede quieta y siga.','Gire despacio: entre más rápido, más se columpia la carga.']},
  {id:'gr_tabla',t:'Plan de izaje y tabla de cargas',d:'Calcule el peso total, busque la capacidad en la tabla y haga el izaje de un contenedor cargado de 8,5 t sin pasar el 90 %.',plan:1,iz:{c:'contenedor',w:8.5,de:[8.2,-3.4],a:[-1.5,-8.7],r0:0,rot:Math.PI/2,L:14,alt:2.4,tol:.7,tolR:12},lim:640,tips:['Peso total = carga + gancho + aparejos.','Use siempre el radio más grande de todo el recorrido.','Con el radio y el largo de la pluma encuentre la capacidad en la tabla (tecla I).']},
- {id:'gr_tele',t:'Montaje en altura',d:'Extienda la pluma y suba una unidad de ventilación a la plataforma de la cubierta del edificio.',iz:{c:'rooftop',de:[5.5,-13],a:[16,1],r0:0,rot:0,L:24,alt:12.6,tol:.6,y:10.9},lim:760,tips:['Extienda la pluma antes de levantar la carga, no con la carga colgada.','Al extender la pluma el gancho sube solo: suelte cable al mismo tiempo.','Suba la carga por encima de la cubierta antes de acercarse al edificio.']},
+ {id:'gr_tele',t:'Montaje en altura',d:'Extienda la pluma y suba una unidad de ventilación a la plataforma de la cubierta del edificio.',iz:{c:'rooftop',de:[5.5,-13],a:[16,1],r0:0,rot:0,L:24,alt:12.6,tol:.6,y:10.9},lim:760,tips:['Extienda la pluma antes de levantar la carga, no con la carga colgada.','El malacate compensa el cable: el gancho conserva su distancia a la punta mientras extiende.','Suba la carga por encima de la cubierta antes de acercarse al edificio.']},
  {id:'gr_ciego',t:'Izaje a ciegas con señalero',d:'La zona de descargue queda detrás de los contenedores. Opere siguiendo las señales de mano del señalero.',ciego:1,iz:{c:'tubo',de:[4.5,-11.5],a:[15.8,2],r0:0,rot:0,L:20,alt:7.6,tol:.7},lim:680,tips:['Obedezca solo a un señalero.','La señal de ALTO la puede dar cualquier persona y se obedece siempre.','Si pierde de vista al señalero, detenga la maniobra.']},
  {id:'gr_viento',t:'Izaje con viento',d:'Ice un contenedor vacío con ráfagas de viento. Espere cuando el viento pase de 9 m/s.',iz:{c:'contenedor',de:[9.4,-5],a:[-9,-5],r0:0,rot:0,L:17,alt:3.4,tol:.8},viento:1,lim:760,tips:['Mire el anemómetro en la pantalla del LMI.','Con más de 9 m/s no levante; si la carga ya está arriba, bájela y espere.','Un contenedor vacío pesa poco y tiene mucha área: el viento lo empuja como una vela.']},
  {id:'gr_linea',t:'Trabajo cerca de línea eléctrica',d:'Mueva el tubo sin que la pluma, el cable o la carga queden a menos de 3 m de la línea eléctrica.',iz:{c:'tubo',de:[6.6,-9],a:[7.2,7.2],r0:0,rot:0,L:14,alt:2.6,tol:.7},linea:1,lim:640,tips:['Distancia mínima: 3 m para líneas de hasta 50 kV. Con más voltaje, más distancia.','Suponga siempre que la línea está energizada.','Trabaje con la pluma corta y mantenga el radio.']},
@@ -871,7 +871,7 @@ function alertaGrave(txt,libre){let a=document.getElementById('alertaG');if(a)a.
   a.innerHTML=`<div class="ag-c"><div class="ag-t">FALLA GRAVE</div><div class="ag-m">${esc(txt)}</div><div class="ag-s">${libre?'En una evaluación esto reprueba la práctica de inmediato.':'Práctica reprobada. En la vida real esto puede causar lesiones graves o la muerte.'}</div></div>`;
   document.body.appendChild(a);try{beep(220,.6,.2,'sawtooth');setTimeout(()=>beep(180,.7,.2,'sawtooth'),350);}catch(e){}
   if(libre)setTimeout(()=>a.remove(),3500);}
-let hintT=-9;function hint(t){if(clock-hintT>4){hintT=clock;toast(t,'h');}}
+let hintT=-9,hintU="";function hint(t){if(clock-hintT>(t===hintU?4:.6)){hintT=clock;hintU=t;toast(t,'h');}}
 
 /* ---------- Audio ---------- */
 let AC=null,SND={on:true,eng:null};
@@ -892,7 +892,7 @@ function loopSound(){const want=engine&&mode==='play';
   const m=Math.min(1,Math.abs(VV.g)*12+Math.abs(VV.p)*30+Math.abs(VV.t)*2+Math.abs(VV.m)*2+(inp.vg||inp.gt?1:0)),t=AC.currentTime;SND.eng.o.frequency.setTargetAtTime(30+Math.abs(fk.v)*4+m*9,t,.2);SND.hid.g.gain.setTargetAtTime(m*.03,t,.15);SND.hid.o.frequency.setTargetAtTime(190+m*70,t,.2);}
 
 /* ---------- Física ---------- */
-const recogida=s=>s.el<.02&&Math.abs(s.fi)<.03&&s.L<GEO.L0+.08;
+const recogida=s=>s.el<.02&&Math.abs(s.fi)<.03&&s.L<GEO.L0+.3;
 const gatosArriba=s=>s.jk.every(j=>j<.02)&&s.exI<.02&&s.exD<.02;
 const apoyo=(x,z,yb)=>{let h=gr(x,z);for(const o of obs){if(o.off||o===(car&&car.o)||!o.sup||o.y1>yb+.3)continue;const [lx,lz]=toL(o,x,z);if(Math.abs(lx)<o.hw+.1&&Math.abs(lz)<o.hd+.1)h=Math.max(h,o.y1);}return h;};
 function stepCamion(s,dt){
@@ -912,10 +912,10 @@ function stepCamion(s,dt){
   for(const k of cones){if(k.down||!k.g.visible)continue;if(circles(s).some(q=>Math.hypot(q.x-k.x,q.z-k.z)<q.r+.05)){k.down=true;k.g.rotation.z=Math.PI/2.2;k.g.position.x+=Math.sin(s.th)*.6;k.g.position.z+=Math.cos(s.th)*.6;k.g.position.y=.22;pen('cono'+cones.indexOf(k),'Derribó un cono',5,false,Infinity);}}}
 function stepEstab(s,dt){if(!engine||puesto!==1)return;
   if((inp.vg||inp.gt)&&!park){pen('estP','Operó los estabilizadores sin el freno de parqueo',5,false,8);return;}
-  if((inp.vg||inp.gt)&&!recogida(s)){hint('Con la pluma levantada no se mueven los estabilizadores');if(inp.gt<0||inp.vg)pen('estC','Movió los estabilizadores con la pluma fuera de su apoyo',15,false,10);return;}
+  if((inp.vg||inp.gt)&&!recogida(s)){hint(fk.L>=GEO.L0+.3?'Primero recoja el telescopio, gire al frente y baje la pluma: con la pluma afuera los gatos se bloquean':Math.abs(fk.fi)>=.03?'Primero gire la pluma al frente y bájela: con la pluma levantada los gatos se bloquean':'Primero baje la pluma a su apoyo: con la pluma levantada los gatos se bloquean');if(inp.gt<0||inp.vg)pen('estC','Movió los estabilizadores con la pluma fuera de su apoyo',15,false,10);return;}
   if(inp.vg){if(s.jk.some(j=>j>.02))hint('Suba los gatos antes de mover las vigas');else for(const [k,sg] of [['exI',1],['exD',-1]]){const n=clamp(s[k]+inp.vg*.24*dt,0,1);if(inp.vg>0){let libre=true;for(const lz of [GEO.pie.f,GEO.pie.r]){const p=lw(s.x,s.z,s.th,sg*(EX(n)+.18),lz);if(obs.some(o=>!o.off&&o.y0<1&&o.y1>.05&&cOver(p[0],p[1],.2,o)))libre=false;}if(!libre){hint('Esa viga ya no puede salir más: hay un obstáculo');continue;}}s[k]=n;}}
   if(inp.gt){if(inp.gt>0&&s.exI<.02&&s.exD<.02&&!ex?.avEx){if(ex)ex.avEx=1;toast('Primero extienda las vigas','h');}
-    const P=pose(s);for(let i=0;i<4;i++){if(gato>=0&&gato!==i)continue;const nj=clamp(s.jk[i]+inp.gt*(gato>=0?.035:.11)*dt,0,.95);if(inp.gt>0&&P.lib>.34)continue;s.jk[i]=nj;}
+    const P=pose(s);for(let i=0;i<4;i++){if(gato>=0&&gato!==i)continue;const nj=clamp(s.jk[i]+inp.gt*(gato>=0?.08:.17)*dt,0,.95);if(inp.gt>0&&P.lib>.34){hint('Gatos al tope: las llantas ya están en el aire');continue;}s.jk[i]=nj;}
     if(inp.gt>0&&!s.pad&&s.jk.some(j=>j>.42))pen('placa','Apoyó los gatos sin placas: se hunden en el terreno',10,false,Infinity);}}
 function vientoEn(t){if(!ex||!ex.vt)return 0;const f=nivel==='c'?1.12:1;if(car&&car.on&&ex.tw===undefined)ex.tw=t;const b=ex.tw===undefined||t-ex.tw<18?10.6:5.9;ex.vs=ex.vs===undefined?b:ex.vs+(b-ex.vs)*.0022;return Math.max(0,(ex.vs+1.0*Math.sin(t*.9)+.6*Math.sin(t*2.3+1))*f);}
 const suav=(v,m,a,dt)=>v+clamp(m-v,-a*dt,a*dt);
@@ -927,19 +927,18 @@ function stepGrua(s,dt){const P=pose(s),on=engine&&puesto===2,k=fina?.3:1;
   if(g&&s.el<.2){hint('Suba la pluma antes de girar: golpearía la cabina del camión');g=0;}
   if(p<0&&s.el<.2&&Math.abs(s.fi)>.05){hint('Gire la pluma al frente antes de bajarla sobre el camión');p=0;}
   if(p<0&&s.el<.2&&s.L>GEO.L0+.1){hint('Recoja la pluma antes de apoyarla');p=0;}
-  if(t>0&&s.el<.25){hint('Suba la pluma antes de extenderla');t=0;}
   // limitador de momento y fin de carrera del gancho
   LM.corte=false;const ten=car&&car.on;
   if(ten&&LM.pct>=100){if(p<0||t>0||(m>0)){LM.corte=true;p=Math.max(0,p);t=Math.min(0,t);m=Math.min(0,m);pen('sobre',exMin(s)<0?'Intentó izar sin estabilizadores':'Sobrecarga: el limitador cortó el movimiento. Reduzca el radio',12,false,12);}}
   // la carga aún está apoyada: el limitador pesa al tensar el cable y no deja despegarla si pasa del 100 %
   if(ten&&hk.rep&&m>0&&hk.flojo<.09&&LM.pot>=100){LM.corte=true;m=0;VV.m=0;pen('sobre',exMin(s)<0?'Intentó izar sin estabilizadores':'Sobrecarga: el limitador cortó el movimiento. Reduzca el radio',12,false,12);}
-  if((m>0||t>0)&&s.H<=1.25){if(m>0||t>0){LM.corte=true;pen('a2b','El gancho llegó a la punta de la pluma: riesgo de reventar el cable. Baje el gancho',6,false,10);}m=Math.min(0,m);t=Math.min(0,t);}
-  VV.g=suav(VV.g,g*.088*k,g?.05:.075,dt);VV.p=suav(VV.p,p*.032*k,.03,dt);VV.t=suav(VV.t,t*.42*k,.4,dt);VV.m=suav(VV.m,-m*.62*k,.8,dt);
+  if(m>0&&s.H<=1.25){{LM.corte=true;pen('a2b','El gancho llegó a la punta de la pluma: riesgo de reventar el cable. Baje el gancho',6,false,10);}m=0;}
+  VV.g=suav(VV.g,g*.088*k,g?.05:.075,dt);VV.p=suav(VV.p,p*.032*k,.03,dt);VV.t=suav(VV.t,t*.6*k,.4,dt);VV.m=suav(VV.m,-m*.62*k,.8,dt);
   if(!on&&!mv&&Math.abs(VV.g)+Math.abs(VV.p)+Math.abs(VV.t)+Math.abs(VV.m)<1e-5&&!car&&hk.rep)return;
   if(VV.g&&!hornRun&&L)pen('bocG','No tocó la bocina antes de mover la grúa',3,false,Infinity);
   const a0=s.fi,e0=s.el,L0=s.L,H0=s.H;s.fi+=VV.g*dt;s.el=clamp(s.el+VV.p*dt,0,GEO.elM);if(s.el<.02&&VV.p<0&&Math.abs(s.fi)<.06)s.fi*=.9;const nL=clamp(s.L+VV.t*dt,GEO.L0,GEO.L1);
-  // el cable pasa por la punta: al extender la pluma el gancho sube
-  let nH=s.H+VV.m*dt-(nL-s.L);if(s.el>=GEO.elM&&VV.p>0)VV.p=0;
+  // malacate compensado: suelta o recoge cable para que el gancho conserve su distancia a la punta
+  let nH=s.H+VV.m*dt;if(s.el>=GEO.elM&&VV.p>0)VV.p=0;
   s.L=nL;s.H=clamp(nH,1.2,60);
   const T=punta(s,P);
   // choque de la pluma
@@ -1056,7 +1055,7 @@ function hacia(x,z,tol){const T=punta(fk,pose(fk)),R=Math.hypot(T.x-fk.x,T.z-fk.
 function accion(){const z=ex.iz;if(!z||!car)return null;const Lm=z.L;
   if(!car.on&&!car.sol){
     if(fk.el<.5)return ac_('plumaS',9);
-    if(Math.abs(fk.L-Lm)>.35){if(fk.L<Lm&&fk.H<2.6)return ac_('ganB',3,'Baje el gancho (E): al extender la pluma, el gancho sube');return ac_(fk.L<Lm?'teleE':'teleR',Lm-fk.L);}
+    if(Math.abs(fk.L-Lm)>.35){return ac_(fk.L<Lm?'teleE':'teleR',Lm-fk.L);}
     const cy=car.y+car.h+car.hs,d=Math.hypot(hk.x-car.x,hk.z-car.z);if(hk.y<cy+.6&&d>1.2)return ac_('ganS',2);
     const q=hacia(car.x,car.z,.3);if(q)return q;if(Math.hypot(hk.vx,hk.vz)>.5||d>.5)return ac_('alto',0,'Espere a que el gancho deje de moverse');
     if(hk.y>cy+.45)return ac_('ganB',hk.y-cy);if(hk.y<cy-.5)return ac_('ganS',cy-hk.y);return ac_('eng');}
@@ -1075,7 +1074,7 @@ function accion(){const z=ex.iz;if(!z||!car)return null;const Lm=z.L;
   if(!despejado())return ac_('ganS',2,'Suba el gancho (Q) para despejarlo');
   if(!ex.rcg)return null;
   if(!recogida(fk)){if(Math.abs(fk.fi)>.03){if(hk.y<5.2&&fk.H>1.9)return ac_('ganS',2);if(fk.el<.5)return ac_('plumaS',1);return ac_(fk.fi>0?'giroD':'giroI',fk.fi*9);}
-    if(fk.L>GEO.L0+.06)return ac_('teleR',fk.L-GEO.L0+.3);if(fk.H>1.75)return ac_('ganS',fk.H-1.5);return ac_('plumaB',fk.el*9,'Baje la pluma hasta apoyarla sobre el camión (S)');}
+    if(fk.L>GEO.L0+.12)return ac_('teleR',fk.L-GEO.L0+.3);if(fk.H>1.75)return ac_('ganS',fk.H-1.5);return ac_('plumaB',fk.el*9,'Baje la pluma hasta apoyarla sobre el camión (S)');}
   return null;}
 const GN=['delantero izquierdo','delantero derecho','trasero izquierdo','trasero derecho'];
 function guiaEstab(){const P=pose(fk),m=exMeta(),n=nivelG(P);
@@ -1110,7 +1109,7 @@ function guia(){guiaObj=null;accAct=null;if(!ex||ex.over)return null;const T=tas
   return null;}
 let guiaAnt='';
 // en pantalla táctil la guía nombra la palanca y los botones, no las teclas
-const tactil=t=>t.replace('con la tecla F','con el botón Gato').replace(/ o tecla \w+/g,'').replace(/ \(tecla \d\)/g,'').replace(/ \((J|L)\)/g,'').replace(/ \(([ADWS])\)/g,(m,k)=>puesto?': palanca '+{A:'a la izquierda',D:'a la derecha',W:'arriba',S:'abajo'}[k]:'').replace(/ \((?:[A-Z]|Espacio)\)/g,'');
+const tactil=t=>t.replace('con la tecla F','con el botón Elegir gato').replace(/ o tecla \w+/g,'').replace(/ \(tecla \d\)/g,'').replace(/ \((J|L)\)/g,'').replace(/ \(([ADWS])\)/g,(m,k)=>puesto?': palanca '+{A:'a la izquierda',D:'a la derecha',W:'arriba',S:'abajo'}[k]:'').replace(/ \((?:[A-Z]|Espacio)\)/g,'');
 function guiaHud(){const g=mode==='play'?guia():null,el=$('guia');if(!el)return;el.classList.toggle('hid',!g);
   {const sn=mode==='play'&&ex&&ex.iz&&accAct&&puesto===2&&ped.on;$('sen').classList.toggle('hid',!sn);SENAL.k=sn?accAct.k:'';if(sn){const k=SG[accAct.k]||'alto';if(SENAL.d!==k){SENAL.d=k;$('senI').innerHTML=SVGS[k];$('senT').textContent=SGT[k];}}}
   if(!g)return;if(coarse)g[1]=tactil(g[1]);$('guiaN').textContent=g[0];if(g[1]!==guiaAnt){guiaAnt=g[1];$('guiaT').textContent=g[1];el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');if(ex&&ex.time>1&&!accAct)beep(660,.08,.04,'sine');}
