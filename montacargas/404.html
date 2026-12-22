@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Simulador Profesional de Montacargas</title>
-<meta name="claude:search" content="Simulador 3D de operación de montacargas para estudiantes de maquinaria pesada. El estudiante enciende el equipo, hace la inspección preoperacional, conduce en una pista de conos, apila estibas en estantería, carga camiones abiertos y cerrados, sube una rampa, maniobra en pasillo angosto, retira cargas altas y practica con peatones, tráfico y sobrecarga en doce prácticas, con vista desde la cabina. Cada práctica tiene examen teórico corto, niveles de dificultad, puntaje con faltas, repetición e historial de resultados. Parecido a un simulador de conducción o un juego de bodega.">
+<meta name="claude:search" content="Simulador 3D de operación de montacargas para estudiantes de maquinaria pesada. El estudiante enciende el equipo, hace la inspección preoperacional, conduce en una pista de conos, apila estibas en estantería, carga camiones abiertos y cerrados, sube una rampa, maniobra en pasillo angosto, retira cargas altas y practica con peatones, tráfico y sobrecarga en doce prácticas, con vista desde la cabina. Cada práctica tiene examen teórico corto, niveles de dificultad, puntaje con faltas, repetición e historial de resultados.">
 <meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
@@ -66,6 +66,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #inicio .wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 #inicio .hero{padding:24px}
 #inicio h1{font-size:clamp(28px,4.4vw,46px)}
+.eti{font-size:12.5px!important;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#E0A21A!important;margin:0 0 8px!important}.ficha{display:flex;flex-wrap:wrap;gap:6px}.ficha span{font-size:12.5px;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac2)}
 #inicio .hero p{color:var(--sx);margin:12px 0 14px}
 #inicio label{display:block;font-size:14px;color:var(--sx);margin:10px 0 4px}
 #inicio input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:#06152a;color:var(--tx)}
@@ -85,8 +86,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <section id="inicio">
   <div class="wrap">
     <div class="glass hero">
-      <h1>Sea un operador experto de montacargas</h1>
-      <p>Entrene en una bodega 3D tan real como el trabajo: cargue, apile y maniobre desde la cabina, equivóquese aquí y no en la vida real, y llegue al equipo con la confianza de un operador experimentado. 12 prácticas progresivas, calificación profesional e historial de resultados.</p>
+      <p class="eti">Simulador de capacidad industrial</p>
+      <h1>Operación de montacargas</h1>
+      <p>Entrene en una bodega 3D: cargue, apile y maniobre desde la cabina, con registro de cada falta leve y grave, como en una evaluación de campo. 12 prácticas progresivas, calificación profesional e historial de resultados.</p>
+      <p class="ficha"><span>Inspección preoperacional</span><span>Examen teórico</span><span>Registro de faltas</span><span>Repetición de la maniobra</span></p>
       <label for="nom">Nombre del estudiante</label>
       <input id="nom" autocomplete="name" placeholder="Nombre y apellido">
       <label for="gru">Grupo o curso</label>
@@ -215,7 +218,7 @@ kbd{font:600 12px/1 "Public Sans";padding:3px 6px;border-radius:6px;background:#
     <tr><td>Mástil atrás / adelante</td><td><kbd>Q</kbd> <kbd>E</kbd></td></tr>
     <tr><td>Freno · Bocina · Cinturón · Cambiar vista (afuera / cabina / arriba)</td><td><kbd>Espacio</kbd> <kbd>H</kbd> <kbd>C</kbd> <kbd>V</kbd></td></tr>
     <tr><td>Celular</td><td>Palanca circular para manejar y botones a la derecha</td></tr>
-    <tr><td>Control de juego</td><td>Palanca izquierda: manejo · derecha: horquillas y mástil · A bocina · B freno · X cinturón · Y vista</td></tr>
+    <tr><td>Mando USB o Bluetooth</td><td>Palanca izquierda: manejo · derecha: horquillas y mástil · A bocina · B freno · X cinturón · Y vista</td></tr>
   </tbody></table></details>
   <div class="row"><button class="pri" id="iGo">Comenzar</button><button id="iBack">← Volver</button></div>
 </div></div>
@@ -328,6 +331,9 @@ const sun=new THREE.DirectionalLight(0xfff6ea,1.9);sun.position.set(14,28,10);su
 sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);Object.assign(sun.shadow.camera,{left:-36,right:36,top:30,bottom:-30,near:1,far:80});S.add(sun);
 function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 addEventListener('resize',resize);resize();
+// calidad automática: si el equipo no alcanza unos 40 cuadros por segundo, baja la resolución del 3D poco a poco
+{let n=0,t0=performance.now(),sub=0;const base=R.getPixelRatio();let pr=base;const q=()=>{requestAnimationFrame(q);n++;const t=performance.now(),d=t-t0;if(document.hidden||d>8000){n=0;t0=t;return;}
+  if(d>2000){const f=n/d*1000;n=0;t0=t;let p=pr;if(f<40)p=Math.max(.55,pr*(f<25?.75:.87));else if(f>57&&pr<base&&sub<2){p=Math.min(base,pr*1.1);sub++;}if(Math.abs(p-pr)>.01){pr=p;R.setPixelRatio(pr);resize();}}};requestAnimationFrame(q);}
 
 const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.7,metalness:.05,...o});
 const MT={
@@ -478,7 +484,7 @@ new GLTFLoader().load(MODELO,gl=>{try{
   const put=(n,par)=>{const o=by(n);if(o){prepM(o);o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);par.add(o);}};
   put('body',FK);put('mast',mast);put('inner',inner);put('car',car);
   wheels.length=0;rear.length=0;
-  for(const [k,p] of Object.entries(WINFO)){const o=by(k);if(!o)continue;const g=new THREE.Group();g.position.set(...p);FK.add(g);const sp=new THREE.Group();g.add(sp);prepM(o);o.position.set(0,0,0);sp.add(o);wheels.push(sp);if(k[1]==='R')rear.push(g);}
+  for(const [k,p] of Object.entries(WINFO)){const o=by(k);if(!o)continue;const g=new THREE.Group();g.position.set(...p);FK.add(g);const sp=new THREE.Group();sp.name='rueda';g.add(sp);prepM(o);o.position.set(0,0,0);sp.add(o);wheels.push(sp);if(k[1]==='R')rear.push(g);}
   bec.position.set(0,2.24,-.95);
   for(const m of escPl){m.visible=true;}
   escPl[0].position.set(0,.62,-1.565);escPl[1].position.set(.625,.62,-.95);escPl[2].position.set(-.625,.62,-.95);
@@ -953,6 +959,7 @@ function draw(dt){
   const P=pose(fk);
   FK.position.set(fk.x,P.y0,fk.z);FK.rotation.set(-Math.atan(P.sl),fk.th,0);
   mast.rotation.x=-fk.tilt*D2R;car.position.y=fk.h;inner.position.y=Math.max(0,fk.h-.9)*.55;for(const c of chains)c.scale.y=Math.max(.2,2.2-fk.h*.4);swi.rotation.z=fk.steer*3;
+  {const dx=(NPC.x-(NPC.xa??NPC.x));NPC.xa=NPC.x;if(dx&&Math.abs(dx)<1)NPC.g.traverse(o=>{if(o.name==='rueda')o.rotation.x+=Math.abs(dx)/.3;});}
   for(const g of rear)g.rotation.y=-fk.steer;for(const w of wheels)w.rotation.x+=fk.v*dt/.3;
   const mv=Math.abs(fk.v)>.05;bec.material.emissive.setHex(engine&&Math.sin(clock*12)>0?0xff8800:0x000000);hl.intensity=engine?14:0;
   if(carry){const L=loadR(fk);carry.x=L.x;carry.z=L.z;carry.y=L.y0;carry.rot=L.rot;carry.g.position.set(L.x,L.y0,L.z);carry.g.rotation.order='YXZ';carry.g.rotation.set(-fk.tilt*D2R-Math.atan(P.sl),L.rot,0);}

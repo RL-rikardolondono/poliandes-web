@@ -65,6 +65,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #inicio .wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 #inicio .hero{padding:24px}
 #inicio h1{font-size:clamp(28px,4.4vw,46px)}
+.eti{font-size:12.5px!important;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#E0A21A!important;margin:0 0 8px!important}.ficha{display:flex;flex-wrap:wrap;gap:6px}.ficha span{font-size:12.5px;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac2)}
 #inicio .hero p{color:var(--sx);margin:12px 0 14px}
 #inicio label{display:block;font-size:14px;color:var(--sx);margin:10px 0 4px}
 #inicio input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:#06152a;color:var(--tx)}
@@ -84,8 +85,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <section id="inicio">
   <div class="wrap">
     <div class="glass hero">
-      <h1>Sea un operador experto de motoniveladora</h1>
-      <p>Entrene en un patio de obra 3D tan real como el trabajo: nivele, extienda y mueva material, rellene zanjas, corte terraplenes y escarifique terreno duro desde la cabina: el terreno cambia con cada pasada. Equivóquese aquí y no en la vida real. 12 prácticas progresivas, calificación profesional e historial de resultados.</p>
+      <p class="eti">Simulador de capacidad industrial</p>
+      <h1>Operación de motoniveladora</h1>
+      <p>Entrene en un patio de obra 3D: nivele, extienda y mueva material, rellene zanjas, corte terraplenes y escarifique terreno duro desde la cabina: el terreno cambia con cada pasada. El sistema registra cada falta leve y grave, como en una evaluación de campo. 12 prácticas progresivas, calificación profesional e historial de resultados.</p>
+      <p class="ficha"><span>Inspección preoperacional</span><span>Examen teórico</span><span>Registro de faltas</span><span>Repetición de la maniobra</span></p>
       <label for="nom">Nombre del estudiante</label>
       <input id="nom" autocomplete="name" placeholder="Nombre y apellido">
       <label for="gru">Grupo o curso</label>
@@ -218,7 +221,7 @@ kbd{font:600 12px/1 "Public Sans";padding:3px 6px;border-radius:6px;background:#
     <tr><td>Subir / bajar el escarificador</td><td><kbd>Q</kbd> <kbd>E</kbd></td></tr>
     <tr><td>Freno · Bocina · Cinturón · Cambiar vista (afuera / cabina / arriba)</td><td><kbd>Espacio</kbd> <kbd>H</kbd> <kbd>C</kbd> <kbd>V</kbd></td></tr>
     <tr><td>Celular</td><td>Palanca circular para manejar y botones a la derecha</td></tr>
-    <tr><td>Control de juego</td><td>Palanca izquierda: manejo · derecha: hoja y escarificador · A bocina · B freno · X cinturón · Y vista</td></tr>
+    <tr><td>Mando USB o Bluetooth</td><td>Palanca izquierda: manejo · derecha: hoja y escarificador · A bocina · B freno · X cinturón · Y vista</td></tr>
   </tbody></table></details>
   <div class="row"><button class="pri" id="iGo">Comenzar</button><button id="iBack">← Volver</button></div>
 </div></div>
@@ -1388,7 +1391,7 @@ function toInicio(){mode='inicio';if($('guia'))$('guia').classList.add('hid');do
 /* ---------- Inspección ---------- */
 const PTS=[
  ['Llantas y tuercas','Presión correcta; sin cortes; tuercas completas.','La llanta trasera izquierda tiene un corte profundo en el costado.',1],
- ['Tándem, articulación y dirección','Sin fugas ni juego excesivo; pasadores asegurados.','La caja del tándem derecho bota aceite.',0],
+ ['Tándem, articulación y dirección','Sin fugas ni holgura excesiva; pasadores asegurados.','La caja del tándem derecho bota aceite.',0],
  ['Hoja (vertedera), cuchillas y círculo','Sin grietas; cuchillas y cantoneras bien aseguradas.','La cantonera derecha está suelta.',0],
  ['Escarificador trasero y puntas','Vástagos rectos y puntas completas.','Falta la punta de un vástago.',0],
  ['Mangueras y cilindros hidráulicos','Secos, sin fugas ni golpes.','Fuga de aceite en la manguera del cilindro de levante de la hoja.',1],

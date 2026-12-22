@@ -65,6 +65,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 #inicio .wrap{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
 #inicio .hero{padding:24px}
 #inicio h1{font-size:clamp(28px,4.4vw,46px)}
+.eti{font-size:12.5px!important;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#E0A21A!important;margin:0 0 8px!important}.ficha{display:flex;flex-wrap:wrap;gap:6px}.ficha span{font-size:12.5px;padding:4px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac2)}
 #inicio .hero p{color:var(--sx);margin:12px 0 14px}
 #inicio label{display:block;font-size:14px;color:var(--sx);margin:10px 0 4px}
 #inicio input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--bd);background:#06152a;color:var(--tx)}
@@ -84,8 +85,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <section id="inicio">
   <div class="wrap">
     <div class="glass hero">
-      <h1>Sea un operador experto de camión minero</h1>
-      <p>Entrene en una mina a cielo abierto 3D tan real como el trabajo: 91 toneladas de carga, rampas, frentes de cargue, trituradora y botadero. Equivóquese aquí y no en la vida real. 18 prácticas progresivas en 18 escenarios, calificación profesional e historial de resultados.</p>
+      <p class="eti">Simulador de capacidad industrial</p>
+      <h1>Operación de camión minero</h1>
+      <p>Entrene en una mina a cielo abierto 3D: 91 toneladas de carga, rampas, frentes de cargue, trituradora y botadero. El sistema registra cada falta leve y grave, como en una evaluación de campo. 18 prácticas progresivas en 18 escenarios, calificación profesional e historial de resultados.</p>
+      <p class="ficha"><span>Inspección preoperacional</span><span>Examen teórico</span><span>Registro de faltas</span><span>Repetición de la maniobra</span></p>
       <label for="nom">Nombre del estudiante</label>
       <input id="nom" autocomplete="name" placeholder="Nombre y apellido">
       <label for="gru">Grupo o curso</label>
@@ -239,7 +242,7 @@ kbd{font:600 12px/1 "Public Sans";padding:3px 6px;border-radius:6px;background:#
     <tr><td>Luces · Limpiabrisas</td><td><kbd>L</kbd> · <kbd>J</kbd></td></tr>
     <tr><td>Vista: afuera / cabina / cámara trasera / arriba</td><td><kbd>V</kbd></td></tr>
     <tr><td>Celular</td><td>Palanca: arriba acelera, abajo frena, a los lados el timón</td></tr>
-    <tr><td>Control de juego</td><td>Gatillos: acelerar y frenar · palanca izquierda: timón · derecha: tolva · LB/RB retardador · cruceta: marcha · A bocina · B parqueo · X radio · Y vista</td></tr>
+    <tr><td>Mando USB o Bluetooth</td><td>Gatillos: acelerar y frenar · palanca izquierda: timón · derecha: tolva · LB/RB retardador · cruceta: marcha · A bocina · B parqueo · X radio · Y vista</td></tr>
   </tbody></table></details>
   <div class="row"><button class="pri" id="iGo">Comenzar</button><button id="iBack">← Volver</button></div>
 </div></div>
@@ -1288,7 +1291,7 @@ const PTS=[
  ['Suspensiones','Altura pareja en las cuatro, sin fugas.','La suspensión delantera derecha está caída.',1],
  ['Niveles (motor, hidráulico, refrigerante)','Entre el mínimo y el máximo.','Aceite del motor por debajo del mínimo.',1],
  ['Freno de servicio, emergencia y parqueo','Presión de aire en verde; la prueba de frenos sostiene el camión.','En la prueba, el freno de parqueo no sostiene el camión.',1],
- ['Dirección','Gira completa a ambos lados, sin ruidos ni juego.','El timón tiene juego y la dirección responde tarde.',1],
+ ['Dirección','Gira completa a ambos lados, sin ruidos ni holgura.','El timón tiene holgura y la dirección responde tarde.',1],
  ['Bocina y alarma de reversa','Suenan fuerte y claro.','La alarma de reversa no suena.',1],
  ['Luces, licuadora y pértiga','Todas encienden y están limpias.','No enciende ninguna luz delantera.',1],
  ['Cinturón y cabina ROPS','El cinturón cierra y asegura; cabina sin daños.','La hebilla del cinturón no asegura.',1],
