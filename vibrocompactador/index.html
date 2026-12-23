@@ -1408,7 +1408,7 @@ function heroOnline(){
   if(SES){const u=SES.usuario,i=SES.inst,e=i?.estado;
     box.innerHTML=`<div class="ses">${i?.logo?`<img src="${i.logo}" alt="Escudo de ${esc(i.nombre)}">`:''}<div><b>${esc(u.nombre)}</b><br><span style="color:var(--sx);font-size:14px">${PERS()?'':esc(i?i.nombre:'Superadministrador')+' · '}${(PERS()?'Cuenta personal':{admin:'Administrador',docente:'Docente',estudiante:'Estudiante',super:'Plataforma'}[u.rol])}</span></div></div>
       ${e?`<span class="est ${e.activa?'':'no'}">${esc(e.texto)}</span>`:''}
-      ${PERS()&&!u.correo_ok?`<div class="row" style="margin-top:10px"><button class="pri" id="bConf">Confirmar correo: 10 minutos gratis</button></div>`:''}<div class="row" style="margin-top:10px">${u.rol!=='estudiante'||PERS()?`<button class="pri" id="bPanel">${PERS()?'Mi cuenta y pagos':u.rol==='super'?'Panel del Superadministrador':u.rol==='admin'?'Panel de la institución':'Panel del docente'}</button>`:''}<button id="bSalir">Cerrar sesión</button></div>`;
+      ${PERS()&&!u.correo_ok?`<div class="row" style="margin-top:10px"><button class="pri" id="bConf">Confirmar correo</button></div>`:''}<div class="row" style="margin-top:10px">${u.rol!=='estudiante'||PERS()?`<button class="pri" id="bPanel">${PERS()?'Mi cuenta y pagos':u.rol==='super'?'Panel del Superadministrador':u.rol==='admin'?'Panel de la institución':'Panel del docente'}</button>`:''}<button id="bSalir">Cerrar sesión</button></div>`;
     $('bSalir').onclick=()=>salir();if($('bPanel'))$('bPanel').onclick=panelOnline;if($('bConf'))$('bConf').onclick=()=>confirmarCorreo();
   }else{
     box.innerHTML=`<div class="row" style="margin:0 0 6px"><button class="pri" id="bIng">Ingresar</button><button id="bReg">Crear cuenta</button></div>
@@ -1420,7 +1420,7 @@ const PRUEBA_LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SITIO='https://www.poliandes.com/vibrocompactador/';
 function puedePracticar(){if(!ONLINE){if(PRUEBA_LOCAL)return true;toast('Para practicar debe ingresar con su cuenta en '+SITIO.replace('https://',''),'g');try{window.open(SITIO,'_blank');}catch(e){}return false;}
   if(!SES){toast('Para practicar ingrese o cree su cuenta','h');registro();return false;}
-  const e=SES.inst?.estado;if(e&&!e.activa&&PERS()&&!SES.usuario.correo_ok){toast('Confirme su correo para recibir 10 minutos de prueba gratis, o compre una semana','h');confirmarCorreo();return false;}
+  const e=SES.inst?.estado;if(e&&!e.activa&&PERS()&&!SES.usuario.correo_ok){toast('Confirme su correo para activar su cuenta y luego compre una semana','h');confirmarCorreo();return false;}
   if(e&&!e.activa){toast(e.texto==='Bloqueada'?'Su cuenta está bloqueada. Escriba a soporte@skynetgenesis.com.':`Para practicar compre una semana de ${MAQS[MAQ]}: ${COP(PLAN.semana)}.`,'g');if(SES.usuario.rol==='admin'||PERS()){PT='pago';panelOnline();}return false;}
   return true;}
 
@@ -1432,7 +1432,7 @@ function ingreso(msg){const d=ov('cuenta',`<h2>Ingresar</h2>${msg?`<p>${esc(msg)
   <div class="row"><button class="pri" type="submit">Entrar</button><button type="button" id="iX">← Volver</button></div></form>`);
   ojos(d);$('iX').onclick=()=>cerrar('cuenta');$('iOlv').onclick=olvido;
   $('fIng').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','/ingreso',{correo:$('iC').value.trim(),clave:$('iP').value});await entrar(r);cerrar('cuenta');toast('Bienvenido, '+r.usuario.nombre);}catch(x){toast(x.message,'g');}};}
-function registro(){const d=ov('cuenta',`<h2>Crear cuenta</h2><p>Al confirmar su correo recibe <b>10 minutos de prueba gratis</b>. Después, ${COP(PLAN.semana)} por semana por cada máquina: escoge la máquina y la usa 7 días.</p>
+function registro(){const d=ov('cuenta',`<h2>Crear cuenta</h2><p>${COP(PLAN.semana)} por semana por cada máquina: escoge la máquina y la usa 7 días.</p>
   <form id="fReg"><label class="fld"><span id="rgUl">Su nombre completo</span><input id="rgU" autocomplete="name" required></label>
   <label class="fld"><span>Su correo</span><input id="rgC" type="email" autocomplete="email" required></label>
   <label class="fld"><span>Contraseña (mínimo 10 caracteres)</span><div class="pw"><input id="rgP" type="password" minlength="10" autocomplete="new-password" required>${ojo('rgP')}</div></label>
@@ -1443,13 +1443,13 @@ function registro(){const d=ov('cuenta',`<h2>Crear cuenta</h2><p>Al confirmar su
   ojos(d);$('rgX').onclick=()=>cerrar('cuenta');
   $('fReg').onsubmit=async e=>{e.preventDefault();if($('rgP').value!==$('rgP2').value){toast('Las contraseñas no coinciden','g');return;}
     try{const r=await api('POST','/registro',{tipo:'personal',nombre:$('rgU').value,correo:$('rgC').value.trim(),clave:$('rgP').value});await entrar(r);cerrar('cuenta');confirmarCorreo(r.enviado===false?'No pudimos enviar el código en este momento. Toque «Enviar otro código».':'');}catch(x){toast(x.message,'g');}};}
-function confirmarCorreo(aviso){const d=ov('cuenta',`<h2>Confirme su correo</h2><p>Le enviamos un código de 6 dígitos a <b>${esc(SES.usuario.correo)}</b>. Escríbalo aquí y recibe <b>10 minutos de prueba gratis</b> (una sola vez por correo).</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}
+function confirmarCorreo(aviso){const d=ov('cuenta',`<h2>Confirme su correo</h2><p>Le enviamos un código de 6 dígitos a <b>${esc(SES.usuario.correo)}</b>. Escríbalo aquí para activar su cuenta.</p>${aviso?`<p class="note">${esc(aviso)}</p>`:''}
   <form id="fCod"><label class="fld"><span>Código</span><input id="cdN" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required style="font-size:24px;letter-spacing:8px;text-align:center"></label>
   <p class="note">Revise también la carpeta de correo no deseado. El código vence en 30 minutos.</p>
   <div class="row"><button class="pri" type="submit">Confirmar</button><button type="button" id="cdR">Enviar otro código</button><button type="button" id="cdX">Después</button></div></form>`);
   $('cdX').onclick=()=>cerrar('cuenta');
   $('cdR').onclick=async()=>{try{await api('POST','/correo/codigo');toast('Le enviamos un código nuevo','ok');}catch(x){toast(x.message,'g');}};
-  $('fCod').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','/correo/confirmar',{codigo:$('cdN').value});await entrar(r);cerrar('cuenta');toast(r.prueba?'Correo confirmado: tiene 10 minutos de prueba gratis':'Correo confirmado. Ese correo ya había usado la prueba gratis: compre una semana para practicar',r.prueba?'ok':'h');if(!r.prueba){PT='pago';panelOnline();}}catch(x){toast(x.message,'g');}};
+  $('fCod').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','/correo/confirmar',{codigo:$('cdN').value});await entrar(r);cerrar('cuenta');toast('Correo confirmado. Compre una semana para practicar.','ok');if(!r.prueba){PT='pago';panelOnline();}}catch(x){toast(x.message,'g');}};
   setTimeout(()=>$('cdN')?.focus(),100);}
 function olvido(){ov('cuenta',`<h2>Recuperar contraseña</h2><p>Le enviaremos un enlace al correo. Sirve una sola vez y vence en 1 hora.</p>
   <form id="fOl"><label class="fld"><span>Correo</span><input id="oC" type="email" required></label><div class="row"><button class="pri" type="submit">Enviar enlace</button><button type="button" id="oX">← Volver</button></div></form>`);
