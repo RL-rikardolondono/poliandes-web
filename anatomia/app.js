@@ -4,18 +4,18 @@ const pideCompra=()=>{window.__comprar?window.__comprar():0};
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {MeshoptDecoder as REF} from './decodificador.js?v=28';
-import {musculo,MF} from './musculos.js?v=28';
-import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=28';
-import {Rig} from './articula.js?v=28';
-import {piel} from './piel.js?v=28';
-import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=28';
+import {MeshoptDecoder as REF} from './decodificador.js?v=29';
+import {musculo,MF} from './musculos.js?v=29';
+import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=29';
+import {Rig} from './articula.js?v=29';
+import {piel} from './piel.js?v=29';
+import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=29';
 const $=i=>document.getElementById(i),show=(e,v=true)=>(typeof e==='string'?$(e):e).classList.toggle('hid',!v),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sinT=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 const PED=(u,o)=>window.__pide?window.__pide(u,o):fetch(u,o);
 /* ---------- Escena ---------- */
 const cv=$('cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.75:2));R.localClippingEnabled=true;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
-const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.005,20),ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.rotateSpeed=.8;ctl.minDistance=.02;ctl.maxDistance=7;ctl.mouseButtons.MIDDLE=THREE.MOUSE.PAN;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.005,20),ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.rotateSpeed=.8;ctl.minDistance=.02;ctl.maxDistance=7;ctl.mouseButtons.MIDDLE=THREE.MOUSE.PAN;ctl.zoomToCursor=true;
 {const pm=new THREE.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(R),.04).texture;S.userData.piel=pm.fromScene(new RoomEnvironment(),.04).texture;}
 const sol=new THREE.DirectionalLight(0xfff1e2,2.35),rel=new THREE.DirectionalLight(0xcfe2ff,.9);S.add(sol,rel,sol.target,rel.target);
 const LP=[['#fff1e0',1.3,-1.5,2.75,2.5],['#dbe6f2',1,2.6,1.5,-1.4],['#fff4ea',.75,.7,1.6,3]].map(([c,i,...p])=>{const l=new THREE.DirectionalLight(c,i);l.userData={i,p};l.target.position.set(0,.9,0);S.add(l,l.target);return l;}),HP=new THREE.HemisphereLight('#ffffff','#dcb8a4',.85);S.add(HP);
@@ -121,6 +121,14 @@ let dn=null;cv.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,t:
 addEventListener('pointerup',e=>{if(!dn||!dn.a)return;dn.a=0;if(dn.n>1){dn.n=0;return;}dn.n=0;if(Math.hypot(e.clientX-dn.x,e.clientY-dn.y)<7&&performance.now()-dn.t<600&&e.target===cv){if(modo==='art')return tocaRig(e.clientX,e.clientY);if(panel!=='nom')cierraSub();opacYa();const i=pica(e.clientX,e.clientY);modo==='ver'?elegir(i):toque(i);}});addEventListener('pointercancel',()=>{if(dn){dn.a=0;dn.n=0;}});
 cv.addEventListener('dblclick',e=>{if(modo!=='ver')return;const i=pica(e.clientX,e.clientY);if(i>=0){elegir(i);enfoca(i);}});
 ctl.addEventListener('change',()=>sucio=Math.max(sucio,1));
+/* ---------- Mover y ampliar ---------- */
+let mueve=false;function ponMueve(v){mueve=v;ctl.mouseButtons.LEFT=v?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;ctl.touches.ONE=v?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;cv.classList.toggle('mueve',v);$('dM').classList.toggle('on',v);$('dM').setAttribute('aria-pressed',v);const t=v?'Mover la imagen: activado. Toque para volver a girar':'Mover la imagen';$('dM').title=t;$('dM').setAttribute('aria-label',t);ayuda();}
+function acerca(f){const v=cam.position.clone().sub(ctl.target);v.setLength(clamp(v.length()*f,ctl.minDistance,ctl.maxDistance));vuelo={p0:cam.position.clone(),t0:ctl.target.clone(),p1:ctl.target.clone().add(v),t1:ctl.target.clone(),t:.35};}
+function corre(x,y){vuelo=null;const d=cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)*.22,v=new THREE.Vector3(x*d,y*d,0).applyQuaternion(cam.quaternion);cam.position.add(v);ctl.target.add(v);sucio=2;}
+// el cuerpo nunca se pierde de vista
+const limA=new THREE.Vector3(),limB=new THREE.Vector3();function limita(){if(vuelo||!M)return;if(M===CU){limA.set(-.55,0,-.35);limB.set(.55,1.78,.35);}else{limA.copy(M.b.min);limB.copy(M.b.max);}const t=ctl.target,x=clamp(t.x,limA.x,limB.x)-t.x,y=clamp(t.y,limA.y,limB.y)-t.y,z=clamp(t.z,limA.z,limB.z)-t.z;if(x||y||z){t.x+=x;t.y+=y;t.z+=z;cam.position.x+=x;cam.position.y+=y;cam.position.z+=z;sucio=2;}}
+$('dM').onclick=()=>ponMueve(!mueve);$('dA').onclick=()=>acerca(.72);$('dR').onclick=()=>acerca(1.39);$('dC0').onclick=()=>encuadra(nOr?M.b:cajaZ('Cuerpo entero'),null,1.02);
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||'')||!M||CR||!$('dlg').classList.contains('hid')||!$('tej').classList.contains('hid'))return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k){e.preventDefault();corre(...k);}else if(e.key==='+')acerca(.72);else if(e.key==='-')acerca(1.39);});
 const enfoca=i=>encuadra(caja([i]),null,1.9);
 
 /* ---------- Ficha ---------- */
@@ -136,7 +144,7 @@ function elegir(i){if(!M)return;if(DEMO()&&i>=0&&(nOr||!demoOk(M.P[i].n)))return
   $('fic').innerHTML=`<button class="x" aria-label="Cerrar">×</button><h2>${esc(nom(p))}</h2><div class="t"><span>${esc(nOr?ORGS[nOr][0]:SIS[p.s][0])}</span>${p.l?`<span>${ladoT(p)}</span>`:''}</div><p>${esc(h.t)}</p>${fx}${h.tj?`<img class="mt" src="tejidos/${h.tj}.jpg" alt="Tejido al microscopio: ${esc(TEJ[h.tj][0])}">`:''}<div class="a">${h.tj?'<button class="w p" data-a="tej">Ver el tejido al microscopio</button>':''}${pt.map(k=>`<button class="w" data-pat="${k}">Ver la enfermedad: ${esc(PAT[k][0].toLowerCase().replace('duchenne','Duchenne').replace('hashimoto','Hashimoto').replace('legionella','Legionella').replace('helicobacter','Helicobacter'))}</button>`).join('')}${h.o&&sirve(h.o)?`<button class="w${h.tj?'':' p'}" data-a="org">Entrar: ${esc(ORGS[h.o][0].toLowerCase())} por dentro</button>`:''}<button data-a="zoo">Acercar</button><button data-a="ais"${aisl===i?' class="on"':''}>${aisl===i?'Ver todo':'Aislar'}</button><button data-a="ocu">Ocultar</button><button data-a="res"${ocul.size?'':' disabled'}>Mostrar todo</button></div>`;
   show('fic');desv();$('fic').scrollTop=0;$('fic').querySelector('.x').onclick=()=>{if(aisl>=0){aisl=-1;visibles();}elegir(-1);};const im=$('fic').querySelector('.mt');if(im)im.onclick=()=>verTej(h.tj);
   for(const b of $('fic').querySelectorAll('[data-pat]'))b.onclick=()=>verPat(b.dataset.pat);for(const b of $('fic').querySelectorAll('[data-a]'))b.onclick=()=>{const a=b.dataset.a;if(a==='tej')verTej(h.tj);if(a==='org')entrar(h.o);if(a==='zoo')enfoca(i);if(a==='ais'){aisl=aisl===i?-1:i;visibles();if(aisl>=0)enfoca(i);elegir(i);}if(a==='ocu'){if(aisl>=0)aisl=-1;ocul.add(i);visibles();elegir(-1);show('ayu');$('ayu').innerHTML='Pieza oculta. <button id="dsh" style="min-height:34px;margin-left:8px">Deshacer</button>';$('dsh').onclick=()=>{ocul.delete(i);visibles();elegir(i);ayuda();};}if(a==='res'){ocul.clear();aisl=-1;visibles();elegir(i);}};}
-const ayuda=()=>{$('ayu').textContent=nOr?'Profundice para ver el interior. Toque una parte para saber qué es.':'Arrastre para girar. Toque una parte para saber qué es.';};
+const ayuda=()=>{$('ayu').textContent=nOr?'Profundice para ver el interior. Toque una parte para saber qué es.':mueve?'Arrastre para mover la imagen. Toque una parte para saber qué es.':'Arrastre para girar. Toque una parte para saber qué es.';};
 
 /* ---------- Órganos por dentro ---------- */
 async function entrar(id){if(DEMO())return pideCompra();if(CR)cierraReal();cierraSub();elegir(-1);if(!OR[id]){carga(true,'Abriendo '+ORGS[id][0].toLowerCase()+'…');try{const P=OJ[id].p.map(p=>({...p,col:COLO[p.k]||'#cfa08c',tipo:/^mio|^ute/.test(p.k)?1:/^hue/.test(p.k)?2:/^enc|^reti/.test(p.k)?6:/^(cart|liga|caps|agua|cris|corn|escl|bil|art|ven|val)/.test(p.k)?5:3,f:[.2,.95,.2]})),m=new Modelo(P),b=new THREE.Box3();P.forEach(p=>{b.expandByPoint(V3(p.a));b.expandByPoint(V3(p.b));});await m.capa(`modelos/o_${id}.bin`,null);b.getCenter(m.u.uMed.value);m.b=b;if(id==='corazon'){const z=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());m.u.uCor.value.set(c.x,c.y-z.y*.08,c.z,z.length()*.36);}m.org=id;if(id==='rodilla'){m.b=new THREE.Box3();P.filter(p=>p.c<3).forEach(p=>{m.b.expandByPoint(V3(p.a));m.b.expandByPoint(V3(p.b));});m.b.expandByScalar(.03);}m.u.uDet.value=clamp(.32/m.b.getSize(new THREE.Vector3()).length(),.4,12);OR[id]=m;}catch(e){carga(false);aviso('No se pudo abrir el órgano. Revise la conexión e intente de nuevo.');return;}carga(false);}
@@ -212,7 +220,7 @@ function carga(v,t,p){show('car',v);if(t)$('cT').textContent=t;if(p===undefined)
 let sucio=2,ant=0;function talla(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();desv();sucio=2;if(M)pintaProf();}addEventListener('resize',talla);
 // en el celular el cuerpo se sube un poco para que no lo tapen los paneles
 let oy=0,ox=0;function desv(){const w=innerWidth,h=innerHeight,m=w<=700;const t=m?114:h<560?52:64,b=modo!=='ver'?(m?h*.42:10):m?($('fic').classList.contains('hid')?146:h*.36+140):h<560?60:122;oy=Math.round((b-t)/2);if(m&&modo==='ver'&&M&&sel>=0){const base=16;oy=base;cam.updateMatrixWorld();const c=cam.clone();c.clearViewOffset();const y=(1-V3(M.P[sel].m).project(c).y)/2*h,lim=h*.64-150;if(y-oy>lim-40||y-oy<134)oy=Math.round(y-(114+lim)/2);}ox=!m&&(modo!=='ver'||CR)?Math.min(165,w*.12):0;cam.setViewOffset(w,h,ox,oy,w,h);sucio=2;}
-function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.4,(t-ant)/1000);ant=t;if(document.hidden||!M)return;late(dt);rotulos(t);if(RG&&RG.vivo){RG.tick(dt);sucio=2;}paso(dt);if(ctl.update())sucio=Math.max(sucio,1);if(Math.abs(profV-prof)>.001){{const v=dt*Math.max(3,Math.abs(prof-profV)*5);profV+=clamp(prof-profV,-v,v);};opac();sucio=1;}if(sel>=0||(E&&modo==='exa')){M.u.uPul.value=.5+.5*Math.sin(t*.005);sucio=Math.max(sucio,1);}if(!sucio)return;sucio--;
+function ciclo(t){requestAnimationFrame(ciclo);const dt=Math.min(.4,(t-ant)/1000);ant=t;if(document.hidden||!M)return;late(dt);rotulos(t);if(RG&&RG.vivo){RG.tick(dt);sucio=2;}paso(dt);if(ctl.update())sucio=Math.max(sucio,1);limita();if(Math.abs(profV-prof)>.001){{const v=dt*Math.max(3,Math.abs(prof-profV)*5);profV+=clamp(prof-profV,-v,v);};opac();sucio=1;}if(sel>=0||(E&&modo==='exa')){M.u.uPul.value=.5+.5*Math.sin(t*.005);sucio=Math.max(sucio,1);}if(!sucio)return;sucio--;
   sol.position.copy(cam.position).add(new THREE.Vector3(-.5,.9,.3).applyQuaternion(cam.quaternion).multiplyScalar(cam.position.distanceTo(ctl.target)));sol.target.position.copy(ctl.target);rel.position.copy(ctl.target).sub(cam.position).add(ctl.target).add(new THREE.Vector3(0,1,0));rel.target.position.copy(ctl.target);luces();R.render(S,cam);}
 
 /* ---------- Hombre y mujer ---------- */

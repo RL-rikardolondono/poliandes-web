@@ -61,6 +61,7 @@ button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
 .vistas .b{min-height:34px;padding:6px 11px;font-size:13px}
 .alerta{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:6;background:rgba(120,10,20,.92);border:1px solid #ff8a8a;border-radius:14px;padding:11px 16px;font-weight:700;text-align:center;display:none;max-width:88%}
 .aviso{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:6;background:rgba(10,40,70,.92);border:1px solid var(--cielo);border-radius:14px;padding:10px 15px;font-size:14px;display:none;max-width:88%;text-align:center}
+#desp{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:2px;padding:4px;background:var(--panel);border:1px solid var(--borde);border-radius:14px}#desp button{width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:#cfe7ff;display:grid;place-items:center;cursor:pointer}#desp button:hover{background:rgba(143,203,255,.16)}#desp button.on{background:#4a9be8;color:#06101d}#escena.mueve{cursor:move}@media(max-width:760px){#desp{left:8px;top:68px;transform:none}}
 .menu{position:fixed;inset:0;z-index:7;overflow:auto;background:linear-gradient(90deg,rgba(6,14,26,.92) 0%,rgba(6,14,26,.7) 55%,rgba(6,14,26,.15) 100%);padding:80px 18px 30px}
 .menu .in{max-width:1080px;margin:0 auto}
 .menu h2{font-size:46px;line-height:1.04;max-width:640px}
@@ -128,6 +129,7 @@ button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
 <div class="aviso" id="aviso"></div>
 <div id="pines"></div><div class="tip" id="tip"></div>
 <div class="panel" id="panel" style="display:none"></div>
+<div id="desp" role="group" aria-label="Mover y ampliar"><button id="dM" title="Mover la imagen" aria-label="Mover la imagen" aria-pressed="false"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg></button><button id="dA" title="Ampliar" aria-label="Ampliar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="dR" title="Reducir" aria-label="Reducir"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="dC0" title="Volver a centrar" aria-label="Volver a centrar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
 <div class="menu" id="menu" style="display:none"></div>
 <script src="salida-doble.js?v=1"></script>
 <script src="cuenta.js?v=31"></script>
@@ -240,7 +242,14 @@ const esc=new THREE.Scene();
 {const c=document.createElement('canvas');c.width=4;c.height=256;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#1d2f47');g.addColorStop(.6,'#0d1828');g.addColorStop(1,'#070d17');x.fillStyle=g;x.fillRect(0,0,4,256);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;esc.background=t}
 const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,400);
-const orb=new OrbitControls(cam,ren.domElement);orb.enableDamping=true;orb.dampingFactor=.08;orb.minDistance=3;orb.maxDistance=70;orb.maxPolarAngle=Math.PI*.92;
+const orb=new OrbitControls(cam,ren.domElement);orb.enableDamping=true;orb.dampingFactor=.08;orb.minDistance=3;orb.maxDistance=70;orb.maxPolarAngle=Math.PI*.92;orb.zoomToCursor=true;
+/* mover y ampliar */
+{const $d=i=>document.getElementById(i);let mu=false;orb.mouseButtons.MIDDLE=THREE.MOUSE.PAN;const pon=v=>{mu=v;orb.mouseButtons.LEFT=v?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;orb.touches.ONE=v?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;$d('escena').classList.toggle('mueve',v);$d('dM').classList.toggle('on',v);$d('dM').setAttribute('aria-pressed',v);const t=v?'Mover la imagen: activado. Toque para volver a girar':'Mover la imagen';$d('dM').title=t;$d('dM').setAttribute('aria-label',t);};
+const zo=f=>{const v=cam.position.clone().sub(orb.target);v.setLength(Math.max(orb.minDistance,Math.min(orb.maxDistance,v.length()*f)));volar(orb.target.clone().add(v),orb.target.clone());};
+$d('dM').onclick=()=>pon(!mu);$d('dA').onclick=()=>zo(.72);$d('dR').onclick=()=>zo(1.39);$d('dC0').onclick=()=>vistaInicial();
+ren.domElement.addEventListener('wheel',()=>{anim=null},{passive:true});
+addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName||''))return;const m=$d('menu');if(m&&m.style.display!=='none')return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];if(k){e.preventDefault();anim=null;const d=cam.position.distanceTo(orb.target)*.08,v=new THREE.Vector3(k[0]*d,k[1]*d,0).applyQuaternion(cam.quaternion);cam.position.add(v);orb.target.add(v);}else if(e.key==='+')zo(.72);else if(e.key==='-')zo(1.39);});}
+function limitaVista(){if(anim)return;const t=orb.target,a=t.clone();t.set(Math.max(-15,Math.min(15,t.x)),Math.max(-11,Math.min(9,t.y)),Math.max(-7,Math.min(7,t.z)));cam.position.add(t).sub(a);}
 esc.add(new THREE.HemisphereLight(0xdfe9ff,0x2a2218,1.25));
 const sol=new THREE.DirectionalLight(0xfff1de,2.2);sol.position.set(-12,22,18);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});esc.add(sol);
@@ -526,7 +535,7 @@ function bucle(){requestAnimationFrame(bucle);const dt=Math.min(reloj.getDelta()
   else if((!S||!S.sim)&&!window.__quieto){orb.autoRotate=true;orb.autoRotateSpeed=.6}
   if(S&&S.sim)orb.autoRotate=false;
   let cambio=false;for(const k in marcas){const m=marcas[k];if(m.t!==Infinity){m.t-=dt;if(m.t<=0){delete marcas[k];cambio=true}}}if(cambio)pintar();
-  orb.update();frontal.position.copy(cam.position);frontal.target.position.copy(orb.target);{const e=cam.position.y-orb.target.y,l=cam.position.distanceTo(orb.target);frontal.intensity=Math.max(0,-e/l)*3.2}moverPines();ren.render(esc,cam)}
+  orb.update();limitaVista();frontal.position.copy(cam.position);frontal.target.position.copy(orb.target);{const e=cam.position.y-orb.target.y,l=cam.position.distanceTo(orb.target);frontal.intensity=Math.max(0,-e/l)*3.2}moverPines();ren.render(esc,cam)}
 function puntoDe(k){const P=geo.attributes.position,v=new THREE.Vector3(),r=ren.domElement.getBoundingClientRect();
   for(let i=0;i<P.count;i+=97){if(idV[i]!==k)continue;v.fromBufferAttribute(P,i).project(cam);if(Math.abs(v.x)>.95||Math.abs(v.y)>.95)continue;
     const x=(v.x+1)/2*r.width+r.left,y=(1-v.y)/2*r.height+r.top;if(huesoEn({clientX:x,clientY:y})===k)return [x,y]}return null}
