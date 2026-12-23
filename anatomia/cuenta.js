@@ -1,5 +1,5 @@
 /* Entrada con cuenta, horas y pago. Mismo servidor, cuentas y horas de los simuladores de maquinaria */
-(()=>{const API=document.querySelector('meta[name="mc-api"]')?.content;if(!API)return;window.__espera=1;const V='20';
+(()=>{const API=document.querySelector('meta[name="mc-api"]')?.content;if(!API)return;window.__espera=1;const V='21';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),COP=n=>'$'+n.toLocaleString('es-CO'),fmtH=s=>{const m=Math.floor(s/60);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`;};
 const URLA=location.origin+location.pathname,HORA=5000;let S=null,dentro=false;
 document.head.insertAdjacentHTML('beforeend',`<style>#pue{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 50% 30%,#fff,#e6eff8 70%,#cfdeec)}#pue .c{background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:0 14px 44px rgba(11,60,110,.16);padding:28px;width:min(460px,100%)}
@@ -27,7 +27,7 @@ function pagar(n){$('g').disabled=true;fetch(`https://skynetgenesis.com/bold-fir
 async function cuenta(){const e=S.inst?.estado;let L=[];pon(`<h2>${esc(S.usuario.nombre)}</h2><p>${esc(S.usuario.correo)}<br>${S.inst?(e.seg!=null?'Saldo: <b>'+fmtH(Math.max(0,e.seg-sg))+'</b>':'Cuenta sin cobro'):'Superadministrador'}</p><div id="u" class="s"></div><div class="b"><button class="p" id="v">Volver al simulador</button>${e?.seg!=null?'<button id="h">Comprar horas</button>':''}<button id="x">Cerrar sesión</button></div><p class="s" style="margin-top:14px"><a href="eliminar-cuenta.html" target="_blank">Eliminar mi cuenta</a></p>`);$('v').onclick=()=>P.classList.add('hid');if($('h'))$('h').onclick=()=>horas();$('x').onclick=()=>salir();
  if(S.inst)try{L=(await api('GET','/practicas')).filter(x=>/^an_/.test(x.ejercicio)).slice(0,6);if($('u'))$('u').innerHTML=L.length?'<b>Últimos resultados</b><ul style="padding-left:20px;margin:6px 0 14px">'+L.map(x=>`<li>${esc(x.titulo)}: <b>${x.puntaje}</b></li>`).join('')+'</ul>':'';}catch(e){}}
 function entra(r){S={token:r.token||S?.token,usuario:r.usuario,inst:r.inst};guarda();const e=S.inst?.estado;if(!S.inst||e?.activa)return abre();if(!S.usuario.correo_ok)return codigo();horas(e?.texto==='Bloqueada'?'Su cuenta está bloqueada. Escriba a soporte@skynetgenesis.com.':'Compre horas para entrar.');}
-function abre(){dentro=true;P.classList.add('hid');P.innerHTML='';sT=sA=Date.now();pinta();window.__inicia&&window.__inicia();}
+function abre(){dentro=true;P.classList.add('hid');P.innerHTML='';sT=sA=Date.now();pinta();window.__abierto=1;window.__inicia&&window.__inicia();}
 function salir(m){envia();S=null;guarda();dentro=false;bt.classList.add('hid');ingreso(typeof m==='string'?m:'');}
 /* el tiempo corre mientras está dentro; se informa cada minuto */
 let sg=0,env=0,sT=Date.now(),sA=Date.now();['pointerdown','keydown','wheel'].forEach(v=>addEventListener(v,()=>{sA=Date.now();},{passive:true}));

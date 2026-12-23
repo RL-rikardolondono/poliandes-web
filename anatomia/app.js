@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {MeshoptDecoder as REF} from './decodificador.js?v=20';
-import {musculo} from './musculos.js?v=20';
-import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=20';
-import {Rig} from './articula.js?v=20';
-import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=20';
+import {MeshoptDecoder as REF} from './decodificador.js?v=21';
+import {musculo} from './musculos.js?v=21';
+import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=21';
+import {Rig} from './articula.js?v=21';
+import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=21';
 const $=i=>document.getElementById(i),show=(e,v=true)=>(typeof e==='string'?$(e):e).classList.toggle('hid',!v),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sinT=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 const PED=(u,o)=>window.__pide?window.__pide(u,o):fetch(u,o);
@@ -275,4 +275,4 @@ function cierraArt(){if(!RG)return;RG.clip('');RG.vivo=false;RG.g.visible=false;
 /* ---------- Inicio ---------- */
 let arr=0;async function inicia(){if(arr)return;arr=1;talla();requestAnimationFrame(ciclo);try{const J=u=>PED(u).then(r=>r.json());const [o,c,cp]=await Promise.all([J('modelos/organos.json'),J('creditos_tejidos.json'),J('patologia/creditos.json')]);OJ=o;CRE=c;CRP=cp;pintaProf();cam.position.set(0,1,4);encuadra(cajaZ('Cuerpo entero'),V3(DIR.del),1.02,true);await cuerpo('m');indice(CU.P);window.__listo=1;
  }catch(e){console.error(e);arr=0;carga(true,'No se pudo cargar el modelo. Recargue la página.');}}
-window.__inicia=inicia;if(!window.__espera)inicia();
+window.__inicia=inicia;if(!window.__espera||window.__abierto)inicia();
