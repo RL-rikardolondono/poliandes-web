@@ -1494,11 +1494,12 @@ let HISTV=[];
 const ONLINE=document.querySelector('meta[name="mc-api"]')?.content||'';
 const URL_APP=location.origin+location.pathname;
 let SES=null,SRV=[];
-/* App de Google Play (TWA com.skynetgenesis.montacargas): cobra con la facturación de Google, 15 % más caro; sin Bold */
+/* App de Google Play (TWA com.skynetgenesis.montacargas): cobra con la facturación de Google; sin Bold */
 const EN_PLAY=(()=>{try{if(document.referrer.startsWith('android-app://com.skynetgenesis.montacargas')||new URLSearchParams(location.search).get('src')==='play')sessionStorage.setItem('mcPlay','1');return sessionStorage.getItem('mcPlay')==='1';}catch(e){return false;}})();
-const PLAY_HORAS=[1,2,3,4,5,6,7,8,9,10,15,20,30,40,50,100];
-const PLAN={hora:EN_PLAY?5750:5000};const PERS=()=>!!SES&&SES.usuario?.rol!=='super';const COP=n=>'$'+n.toLocaleString('es-CO');
-async function api(m,p,b){const t=SES?.token;const r=await fetch(ONLINE+p,{method:m,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});
+const MAQ='grua-torre',MAQS={montacargas:'Montacargas',cargador:'Cargador frontal',bulldozer:'Bulldozer',motoniveladora:'Motoniveladora',retroexcavadora:'Retroexcavadora',excavadora:'Excavadora de orugas',minicargador:'Minicargador','camion-minero':'Camión minero',vibrocompactador:'Vibrocompactador',grua:'Grúa móvil telescópica','grua-torre':'Grúa torre'};
+const PLAN={semana:5000,max:EN_PLAY?4:52};const fmtD=d=>new Date(d).toLocaleString('es-CO',{day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});const urlMaq=m=>'https://www.poliandes.com/'+m+'/';
+const PERS=()=>!!SES&&SES.usuario?.rol!=='super';const COP=n=>'$'+n.toLocaleString('es-CO');
+async function api(m,p,b){const t=SES?.token;const r=await fetch(ONLINE+p+(p.includes('?')?'&':'?')+'app='+MAQ,{method:m,headers:{'content-type':'application/json',...(t?{authorization:'Bearer '+t}:{})},body:b?JSON.stringify(b):undefined});
   let j={};try{j=await r.json();}catch(e){}if(r.status===401&&SES){salir(true);}if(!r.ok)throw new Error(j.error||'No se pudo conectar. Intente de nuevo.');return j;}
 function guardaSes(){try{SES?localStorage.setItem('mcia-ses',JSON.stringify({token:SES.token})):localStorage.removeItem('mcia-ses');}catch(e){}}
 function ov(id,html){let d=$(id);if(!d){d=document.createElement('div');d.id=id;d.className='ov';document.body.appendChild(d);}d.innerHTML=`<div class="box glass">${html}</div>`;d.classList.remove('hid');return d;}
@@ -1531,7 +1532,7 @@ function heroOnline(){
   if(SES){const u=SES.usuario,i=SES.inst,e=i?.estado;
     box.innerHTML=`<div class="ses">${i?.logo?`<img src="${i.logo}" alt="Escudo de ${esc(i.nombre)}">`:''}<div><b>${esc(u.nombre)}</b><br><span style="color:var(--sx);font-size:14px">${PERS()?'':esc(i?i.nombre:'Superadministrador')+' · '}${(PERS()?'Cuenta personal':{admin:'Administrador',docente:'Docente',estudiante:'Estudiante',super:'Plataforma'}[u.rol])}</span></div></div>
       ${e?`<span class="est ${e.activa?'':'no'}">${esc(e.texto)}</span>`:''}
-      ${PERS()&&!u.correo_ok?`<div class="row" style="margin-top:10px"><button class="pri" id="bConf">Confirmar correo: 10 minutos gratis</button></div>`:''}<div class="row" style="margin-top:10px">${u.rol!=='estudiante'||PERS()?`<button class="pri" id="bPanel">${PERS()?'Mi cuenta y horas':u.rol==='super'?'Panel del Superadministrador':u.rol==='admin'?'Panel de la institución':'Panel del docente'}</button>`:''}<button id="bSalir">Cerrar sesión</button></div>`;
+      ${PERS()&&!u.correo_ok?`<div class="row" style="margin-top:10px"><button class="pri" id="bConf">Confirmar correo: 10 minutos gratis</button></div>`:''}<div class="row" style="margin-top:10px">${u.rol!=='estudiante'||PERS()?`<button class="pri" id="bPanel">${PERS()?'Mi cuenta y pagos':u.rol==='super'?'Panel del Superadministrador':u.rol==='admin'?'Panel de la institución':'Panel del docente'}</button>`:''}<button id="bSalir">Cerrar sesión</button></div>`;
     $('bSalir').onclick=()=>salir();if($('bPanel'))$('bPanel').onclick=panelOnline;if($('bConf'))$('bConf').onclick=()=>confirmarCorreo();
   }else{
     box.innerHTML=`<div class="row" style="margin:0 0 6px"><button class="pri" id="bIng">Ingresar</button><button id="bReg">Crear cuenta</button></div>
@@ -1543,8 +1544,8 @@ const PRUEBA_LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const SITIO='https://www.poliandes.com/grua-torre/';
 function puedePracticar(){if(!ONLINE){if(PRUEBA_LOCAL)return true;toast('Para practicar debe ingresar con su cuenta en '+SITIO.replace('https://',''),'g');try{window.open(SITIO,'_blank');}catch(e){}return false;}
   if(!SES){toast('Para practicar ingrese o cree su cuenta','h');registro();return false;}
-  const e=SES.inst?.estado;if(e&&!e.activa&&PERS()&&!SES.usuario.correo_ok){toast('Confirme su correo para recibir 10 minutos de prueba gratis, o compre horas','h');confirmarCorreo();return false;}
-  if(e&&!e.activa){toast(`Su cuenta está ${e.texto.toLowerCase()}. Compre horas de uso para seguir practicando.`,'g');if(SES.usuario.rol==='admin'||PERS()){PT='pago';panelOnline();}return false;}
+  const e=SES.inst?.estado;if(e&&!e.activa&&PERS()&&!SES.usuario.correo_ok){toast('Confirme su correo para recibir 10 minutos de prueba gratis, o compre una semana','h');confirmarCorreo();return false;}
+  if(e&&!e.activa){toast(e.texto==='Bloqueada'?'Su cuenta está bloqueada. Escriba a soporte@skynetgenesis.com.':`Para practicar compre una semana de ${MAQS[MAQ]}: ${COP(PLAN.semana)}.`,'g');if(SES.usuario.rol==='admin'||PERS()){PT='pago';panelOnline();}return false;}
   return true;}
 
 /* ---------- Ingreso, registro y contraseña ---------- */
@@ -1555,7 +1556,7 @@ function ingreso(msg){const d=ov('cuenta',`<h2>Ingresar</h2>${msg?`<p>${esc(msg)
   <div class="row"><button class="pri" type="submit">Entrar</button><button type="button" id="iX">← Volver</button></div></form>`);
   ojos(d);$('iX').onclick=()=>cerrar('cuenta');$('iOlv').onclick=olvido;
   $('fIng').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','/ingreso',{correo:$('iC').value.trim(),clave:$('iP').value});await entrar(r);cerrar('cuenta');toast('Bienvenido, '+r.usuario.nombre);}catch(x){toast(x.message,'g');}};}
-function registro(){const d=ov('cuenta',`<h2>Crear cuenta</h2><p>Al confirmar su correo recibe <b>10 minutos de prueba gratis</b>. Después, ${COP(PLAN.hora)} por hora: el tiempo corre desde que entra con su cuenta a la app, como el alquiler de un equipo real.</p>
+function registro(){const d=ov('cuenta',`<h2>Crear cuenta</h2><p>Al confirmar su correo recibe <b>10 minutos de prueba gratis</b>. Después, ${COP(PLAN.semana)} por semana por cada máquina: escoge la máquina y la usa 7 días.</p>
   <form id="fReg"><label class="fld"><span id="rgUl">Su nombre completo</span><input id="rgU" autocomplete="name" required></label>
   <label class="fld"><span>Su correo</span><input id="rgC" type="email" autocomplete="email" required></label>
   <label class="fld"><span>Contraseña (mínimo 10 caracteres)</span><div class="pw"><input id="rgP" type="password" minlength="10" autocomplete="new-password" required>${ojo('rgP')}</div></label>
@@ -1572,7 +1573,7 @@ function confirmarCorreo(aviso){const d=ov('cuenta',`<h2>Confirme su correo</h2>
   <div class="row"><button class="pri" type="submit">Confirmar</button><button type="button" id="cdR">Enviar otro código</button><button type="button" id="cdX">Después</button></div></form>`);
   $('cdX').onclick=()=>cerrar('cuenta');
   $('cdR').onclick=async()=>{try{await api('POST','/correo/codigo');toast('Le enviamos un código nuevo','ok');}catch(x){toast(x.message,'g');}};
-  $('fCod').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','/correo/confirmar',{codigo:$('cdN').value});await entrar(r);cerrar('cuenta');toast(r.prueba?'Correo confirmado: tiene 10 minutos de prueba gratis':'Correo confirmado. Ese correo ya había usado la prueba gratis: compre horas para practicar',r.prueba?'ok':'h');if(!r.prueba){PT='pago';panelOnline();}}catch(x){toast(x.message,'g');}};
+  $('fCod').onsubmit=async e=>{e.preventDefault();try{const r=await api('POST','/correo/confirmar',{codigo:$('cdN').value});await entrar(r);cerrar('cuenta');toast(r.prueba?'Correo confirmado: tiene 10 minutos de prueba gratis':'Correo confirmado. Ese correo ya había usado la prueba gratis: compre una semana para practicar',r.prueba?'ok':'h');if(!r.prueba){PT='pago';panelOnline();}}catch(x){toast(x.message,'g');}};
   setTimeout(()=>$('cdN')?.focus(),100);}
 function olvido(){ov('cuenta',`<h2>Recuperar contraseña</h2><p>Le enviaremos un enlace al correo. Sirve una sola vez y vence en 1 hora.</p>
   <form id="fOl"><label class="fld"><span>Correo</span><input id="oC" type="email" required></label><div class="row"><button class="pri" type="submit">Enviar enlace</button><button type="button" id="oX">← Volver</button></div></form>`);
@@ -1623,7 +1624,7 @@ async function verificar(cod){ov('verO','<h2>Verificando constancia…</h2>');
 /* ---------- Paneles ---------- */
 let PT='res';
 async function panelOnline(){const u=SES.usuario;if(u.rol==='super')return panelSuper();
-  const tabs=PERS()?[['res','Mis prácticas'],['pago','Comprar horas']]:u.rol==='admin'?[['res','Resultados'],['usu','Docentes y estudiantes'],['inst','Institución y escudo'],['pago','Plan y pago']]:u.rol==='docente'?[['res','Resultados'],['usu','Estudiantes']]:[['res','Mis prácticas']];
+  const tabs=PERS()?[['res','Mis prácticas'],['pago','Comprar semana']]:u.rol==='admin'?[['res','Resultados'],['usu','Docentes y estudiantes'],['inst','Institución y escudo'],['pago','Plan y pago']]:u.rol==='docente'?[['res','Resultados'],['usu','Estudiantes']]:[['res','Mis prácticas']];
   if(!tabs.some(t=>t[0]===PT))PT='res';
   const d=ov('panelO',`<h2>${PERS()?'Mi cuenta':u.rol==='admin'?'Panel de la institución':u.rol==='docente'?'Panel del docente':'Mis prácticas'}</h2><p>${esc(SES.inst?.nombre||'')} · <span class="est ${SES.inst?.estado?.activa?'':'no'}">${esc(SES.inst?.estado?.texto||'')}</span></p>
     <div class="tabs">${tabs.map(t=>`<button data-t="${t[0]}" class="${t[0]===PT?'on':''}">${t[1]}</button>`).join('')}</div><div id="pC">Cargando…</div><div class="row"><button id="pX">← Volver</button></div>`);
@@ -1641,7 +1642,7 @@ async function tabRes(){const r=await api('GET','/practicas');
     try{await navigator.clipboard.writeText(rows.map(a=>a.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'));toast('CSV copiado');}catch(e){toast('No se pudo copiar');}};}
 async function tabUsu(){const L=await api('GET','/usuarios');const adm=SES.usuario.rol==='admin';
   try{const y=await api('GET','/yo');SES.inst=y.inst;}catch(e){}
-  $('pC').innerHTML=`<p>Puede crear todos los estudiantes y docentes que necesite. Todos gastan las horas de uso de la institución.</p><p>Cree las cuentas aquí. Cada persona crea su contraseña con el enlace que usted le envía (o con «¿Olvidó su contraseña?» usando su correo).</p>
+  $('pC').innerHTML=`<p>Puede crear todos los estudiantes y docentes que necesite.</p><p>Cree las cuentas aquí. Cada persona crea su contraseña con el enlace que usted le envía (o con «¿Olvidó su contraseña?» usando su correo).</p>
    <form id="uF" class="row" style="align-items:flex-end"><label class="fld" style="flex:2;min-width:180px;margin:0"><span>Nombre</span><input id="uN" required></label><label class="fld" style="flex:2;min-width:200px;margin:0"><span>Correo</span><input id="uC" type="email" required></label>
    <label class="fld" style="flex:1;min-width:130px;margin:0"><span>Grupo</span><input id="uG"></label>${adm?`<label class="fld" style="flex:1;min-width:130px;margin:0"><span>Perfil</span><select id="uR"><option value="estudiante">Estudiante</option><option value="docente">Docente</option><option value="admin">Administrador</option></select></label>`:''}<button class="pri" type="submit">Crear</button></form>
    <details style="margin-top:10px"><summary>Crear varios a la vez (pegar lista)</summary><p class="note">Una persona por línea: nombre;correo;grupo. Puede copiarla de una hoja de cálculo.</p><textarea id="uL" rows="5" style="width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--bd);background:#06152a;color:var(--tx)"></textarea><div class="row"><button id="uLb">Crear la lista como estudiantes</button></div></details>
@@ -1661,52 +1662,55 @@ function tabInst(){const i=SES.inst;
   let logo=null;
   $('iL').onchange=()=>{const f=$('iL').files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,256/Math.max(im.width,im.height));c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);logo=c.toDataURL('image/png');$('eP').src=logo;URL.revokeObjectURL(im.src);};im.src=URL.createObjectURL(f);};
   $('iG').onclick=async()=>{try{const r=await api('PUT','/inst',{nombre:$('iN').value,logo:logo||undefined});SES.inst=r.inst;if(r.inst.logo)setEscudo(r.inst.logo);heroOnline();toast('Datos guardados','ok');}catch(e){toast(e.message,'g');}};}
-function tabPago(){const e=SES.inst.estado;
-  $('pC').innerHTML=`<p>Saldo: <span class="est ${e.activa?'':'no'}">${esc(e.texto)}</span></p>
-   <p>Alquiler de la máquina por horas: <b>${COP(PLAN.hora)} por hora</b>. La hora de uso corre desde que se entra con la cuenta a la app${PERS()?'':', y todos los usuarios de la institución gastan el mismo saldo'}. Si pasan 10 minutos sin uso, la sesión se cierra sola. Las horas no vencen.</p>
-   <div class="row" style="align-items:center;gap:10px"><button type="button" id="pgM" aria-label="Una hora menos" style="min-width:48px;font-size:22px">−</button>
-     <label class="fld" style="margin:0;max-width:130px"><span>Horas</span><input id="pgN" type="number" min="1" max="2000" step="1" value="1" inputmode="numeric" style="font-size:22px;text-align:center"></label>
-     <button type="button" id="pgP" aria-label="Una hora más" style="min-width:48px;font-size:22px">+</button></div>
+function tabPago(){const e=SES.inst.estado,A=SES.inst.accesos||[];
+  $('pC').innerHTML=`${A.length?`<h3>Sus máquinas</h3><ul style="padding-left:20px;margin:6px 0 16px">${A.map(a=>`<li style="margin:6px 0"><b>${esc(MAQS[a.maquina]||(a.maquina==='anatomia'?'Anatomía 3D':a.maquina))}</b>: acceso hasta el ${esc(fmtD(a.hasta))}${a.maquina!==MAQ?` · <a href="${urlMaq(a.maquina)}" style="color:var(--ac2)">Abrir</a>`:''}</li>`).join('')}</ul>`:`<p><span class="est ${e.activa?'':'no'}">${esc(e.texto)}</span></p>`}
+   <p><b>${COP(PLAN.semana)} por semana</b> por cada máquina. Son 7 días seguidos desde el pago, sin límite de horas. La compra abre solo la máquina que elija. No se renueva sola.</p>
+   <label class="fld" style="max-width:360px"><span>Máquina</span><select id="pgQ">${Object.entries(MAQS).map(([k,n])=>`<option value="${k}"${k===MAQ?' selected':''}>${n}</option>`).join('')}</select></label>
+   <div class="row" style="align-items:center;gap:10px"><button type="button" id="pgM" aria-label="Una semana menos" style="min-width:48px;font-size:22px">−</button>
+     <label class="fld" style="margin:0;max-width:130px"><span>Semanas</span><input id="pgN" type="number" min="1" max="${PLAN.max}" step="1" value="1" inputmode="numeric" style="font-size:22px;text-align:center"></label>
+     <button type="button" id="pgP" aria-label="Una semana más" style="min-width:48px;font-size:22px">+</button></div>
    <p id="pgT" style="font-size:18px"></p>
    <div class="row"><button class="pri" id="pgO">Pagar</button></div>
-   <p class="note">${EN_PLAY?'El pago se hace con Google Play.':'Pago con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Desde otro país puede pagar con PayPal.'}</p>${PERS()?'':'<div id="pgU"></div>'}
-   ${PERS()?'<h3 style="margin-top:26px">Eliminar mi cuenta</h3><p class="note">Borra su cuenta, sus prácticas, resultados y el saldo de horas que le quede. No se puede deshacer.</p><div class="row"><button id="pgDel">Eliminar mi cuenta</button></div>':''}`;
-  const val=()=>{const n=+$('pgN').value;return Number.isInteger(n)&&n>=1&&n<=2000&&(!EN_PLAY||PLAY_HORAS.includes(n))?n:0;};
-  const paso=d=>{const n=val()||1;if(!EN_PLAY)return Math.min(2000,Math.max(1,n+d));const i=PLAY_HORAS.indexOf(n);return PLAY_HORAS[Math.min(PLAY_HORAS.length-1,Math.max(0,(i<0?0:i)+d))];};
-  if(EN_PLAY){$('pgN').readOnly=true;}
+   <p class="note">${EN_PLAY?'El pago se hace con Google Play.':'Pago con tarjeta débito o crédito, PSE, Nequi o llave Bre-B. Desde otro país puede pagar con PayPal.'}</p>
+   ${PERS()?'<h3 style="margin-top:26px">Eliminar mi cuenta</h3><p class="note">Borra su cuenta, sus prácticas, resultados y las semanas que le queden. No se puede deshacer.</p><div class="row"><button id="pgDel">Eliminar mi cuenta</button></div>':''}`;
+  const val=()=>{const n=+$('pgN').value;return Number.isInteger(n)&&n>=1&&n<=PLAN.max?n:0;};
   if($('pgDel'))$('pgDel').onclick=eliminarCuenta;
-  const pinta=()=>{const n=val();$('pgT').innerHTML=n?`${n} hora${n>1?'s':''} × ${COP(PLAN.hora)} = <b>${COP(n*PLAN.hora)}</b>`:'Escriba un número entero de horas, de 1 a 2.000. No se venden fracciones de hora.';$('pgO').disabled=!n;};
-  $('pgN').oninput=pinta;$('pgM').onclick=()=>{$('pgN').value=paso(-1);pinta();};$('pgP').onclick=()=>{$('pgN').value=paso(1);pinta();};pinta();
-  $('pgO').onclick=()=>{const n=val();if(!n){toast('Escriba un número entero de horas, de 1 a 2.000. No se venden fracciones de hora.','g');return;}if(EN_PLAY)pagarPlay(n);else pagarBold('montacargas-ia:paq_hora-x'+n,String(SES.inst.id),1);};
-  if(!PERS())api('GET','/horas/uso').then(L=>{if(!L.length)return;$('pgU').innerHTML=`<h3>Horas usadas por persona</h3><table><tr><th>Nombre</th><th>Grupo</th><th>Uso</th><th>Último día</th></tr>${L.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${esc(x.grupo||'')}</td><td>${fmtH(x.seg)}</td><td>${esc(String(x.ultimo).slice(0,10))}</td></tr>`).join('')}</table>`;}).catch(()=>{});}
+  const pinta=()=>{const n=val();$('pgT').innerHTML=n?`${MAQS[$('pgQ').value]}: ${n} semana${n>1?'s':''} × ${COP(PLAN.semana)} = <b>${COP(n*PLAN.semana)}</b>`:`Escriba un número entero de semanas, de 1 a ${PLAN.max}.`;$('pgO').disabled=!n;};
+  const paso=d=>{$('pgN').value=Math.min(PLAN.max,Math.max(1,(val()||1)+d));pinta();};
+  $('pgN').oninput=$('pgQ').onchange=pinta;$('pgM').onclick=()=>paso(-1);$('pgP').onclick=()=>paso(1);pinta();
+  $('pgO').onclick=()=>{const n=val(),m=$('pgQ').value;if(!n)return;if(EN_PLAY)pagarPlay(n,m);else pagarBold('montacargas-ia:paq_semana-x'+n,SES.inst.id+'__'+m,1);};}
+/* Vuelve a leer la cuenta (después de un pago o al vencer la semana) */
+async function refresca(){const y=await api('GET','/yo');if(SES){SES.usuario=y.usuario;SES.inst=y.inst;heroOnline();horoPinta();}return y;}
 const fmtH=s=>{const m=Math.floor(s/60);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`;};
-/* Horómetro: la hora de uso corre desde que la persona entra con su cuenta a la app; se informa cada minuto.
-   Si pasa 10 minutos sin tocar nada, la sesión se cierra para no gastar horas. */
-let horoSeg=0,horoEnv=false,horoT=Date.now(),horoAct=Date.now();
+/* Horómetro: solo cuenta los minutos de prueba (la semana pagada no gasta minutos); se informa cada minuto.
+   Si pasa 10 minutos sin tocar nada, la sesión se cierra para no gastar los minutos. */
+let vencT=0,horoSeg=0,horoEnv=false,horoT=Date.now(),horoAct=Date.now();
 const horoCorre=()=>ONLINE&&SES&&SES.usuario?.rol!=='super'&&SES.inst&&!SES.inst.interna&&SES.inst.estado?.seg!=null;
 ['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>{horoAct=Date.now();},{passive:true}));
 function horoPinta(){let h=$('horo');if(!h){h=document.createElement('div');h.id='horo';h.className='glass';document.body.appendChild(h);}
-  h.classList.toggle('hid',!horoCorre());const hm=document.getElementById('horoM');if(hm)hm.textContent=horoCorre()?'Saldo '+fmtH(Math.max(0,SES.inst.estado.seg-horoSeg)):'';if(horoCorre())h.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> ${fmtH(Math.max(0,SES.inst.estado.seg-horoSeg))}`;}
+  h.classList.toggle('hid',!horoCorre());const hm=document.getElementById('horoM');if(hm)hm.textContent=horoCorre()?'Saldo '+fmtH(Math.max(0,SES.inst.estado.seg-horoSeg)):SES?.inst?.estado?.hasta?'Hasta el '+new Date(SES.inst.estado.hasta).toLocaleDateString('es-CO',{day:'numeric',month:'short'}):'';if(horoCorre())h.innerHTML=`<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> ${fmtH(Math.max(0,SES.inst.estado.seg-horoSeg))}`;}
 async function horoEnvia(){if(horoEnv||!horoSeg||!SES)return;horoEnv=true;const n=Math.min(90,horoSeg);
   try{const r=await api('POST','/horas/consumir',{seg:n});horoSeg-=n;const antes=SES?.inst?.estado?.activa;if(SES?.inst)SES.inst.estado=r;if(antes!==r.activa&&mode==='inicio')heroOnline();
-    if(!r.activa){if(mode!=='inicio')toInicio();heroOnline();toast('Se acabaron las horas de uso. Compre más horas para seguir practicando.','g');if(SES.usuario.rol==='admin'||PERS()){PT='pago';panelOnline();}}}
+    if(!r.activa){if(mode!=='inicio')toInicio();heroOnline();toast('Se acabó su tiempo de uso. Compre una semana para seguir practicando.','g');if(SES.usuario.rol==='admin'||PERS()){PT='pago';panelOnline();}}}
   catch(e){console.error('horo',e&&e.message);}horoEnv=false;horoPinta();}
 setInterval(()=>{const now=Date.now(),dt=Math.min(120,Math.round((now-horoT)/1000));horoT=now;
+  const hs=SES?.inst?.estado?.hasta;if(hs&&Date.now()>new Date(hs)&&now-vencT>30000){vencT=now;refresca().then(y=>{if(y.inst?.estado?.activa)return;if(mode!=='inicio')toInicio();heroOnline();toast('Terminó su semana. Compre otra para seguir practicando.','g');PT='pago';panelOnline();}).catch(()=>{});}
   if(!horoCorre()){horoPinta();return;}
-  if(now-horoAct>600000){horoEnvia().finally(()=>{toast('Sesión cerrada por 10 minutos sin uso, para no gastar sus horas.','h');salir();});horoAct=now;return;}
+  if(now-horoAct>600000){horoEnvia().finally(()=>{toast('Sesión cerrada por 10 minutos sin uso, para no gastar sus minutos.','h');salir();});horoAct=now;return;}
   if(SES.inst.estado.activa){horoSeg+=dt;if(horoSeg>=60||horoSeg>=SES.inst.estado.seg)horoEnvia();}horoPinta();},1000);
-addEventListener('pagehide',()=>{if(horoSeg&&SES)try{fetch(ONLINE+'/horas/consumir',{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+SES.token},body:JSON.stringify({seg:Math.min(90,horoSeg)})});horoSeg=0;}catch(e){}});
-async function playSvc(){if(!('getDigitalGoodsService' in window))throw new Error('Actualice la app desde Google Play para comprar horas.');return window.getDigitalGoodsService('https://play.google.com/billing');}
-async function playAplica(svc,sku,token){const r=await api('POST','/play/compra',{sku,token});try{await svc.consume(token);}catch(e){}
-  if(SES?.inst){const{ok,horas,repetido,...e}=r;SES.inst.estado=e;}heroOnline();horoPinta();return r;}
-async function pagarPlay(n){const sku='horas_'+n;
-  try{const svc=await playSvc();const det=await svc.getDetails([sku]);if(!det||!det.length)throw new Error('Ese paquete de horas no está disponible en Google Play.');
+addEventListener('pagehide',()=>{if(horoSeg&&SES)try{fetch(ONLINE+'/horas/consumir?app='+MAQ,{method:'POST',keepalive:true,headers:{'content-type':'application/json',authorization:'Bearer '+SES.token},body:JSON.stringify({seg:Math.min(90,horoSeg)})});horoSeg=0;}catch(e){}});
+async function playSvc(){if(!('getDigitalGoodsService' in window))throw new Error('Actualice la app desde Google Play para comprar.');return window.getDigitalGoodsService('https://play.google.com/billing');}
+async function playAplica(svc,sku,token,maquina){const r=await api('POST','/play/compra',{sku,token,maquina});try{await svc.consume(token);}catch(e){}
+  if(SES&&r.inst)SES.inst=r.inst;heroOnline();horoPinta();return r;}
+async function pagarPlay(n,m){const sku='semana_'+n;
+  try{const svc=await playSvc();const det=await svc.getDetails([sku]);if(!det||!det.length)throw new Error('Esa compra no está disponible en Google Play.');
+    try{localStorage.setItem('mcPlayMaq',m);}catch(e){}
     const pr=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku}}],{total:{label:'Total',amount:{currency:'COP',value:'0'}}});
     const resp=await pr.show();const token=resp.details&&resp.details.purchaseToken;await resp.complete('success');if(!token)throw new Error('Google Play no devolvió la compra.');
-    const r=await playAplica(svc,sku,token);toast(r.repetido?'Esta compra ya estaba aplicada.':`Listo: se sumaron ${n} hora${n>1?'s':''} a su saldo.`,'ok');if($('pC')&&PT==='pago')tabPago();}
+    const r=await playAplica(svc,sku,token,m);toast(r.repetido?'Esta compra ya estaba aplicada.':`Listo: ${MAQS[m]} por ${n} semana${n>1?'s':''}.`,'ok');if($('pC')&&PT==='pago')tabPago();}
   catch(e){if(e&&e.name==='AbortError')return;toast('No se completó la compra: '+(e&&e.message||'intente de nuevo'),'g');}}
-async function playPendientes(){if(!EN_PLAY||!SES||!PERS())return;try{const svc=await playSvc();const L=await svc.listPurchases();for(const p of L||[])if(/^horas_\d+$/.test(p.itemId))try{await playAplica(svc,p.itemId,p.purchaseToken);}catch(e){}}catch(e){}}
-function eliminarCuenta(){const d=ov('delO',`<h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus prácticas, sus resultados y el saldo de horas que le quede. Esto no se puede deshacer.</p>
+async function playPendientes(){if(!EN_PLAY||!SES||!PERS())return;let m=MAQ;try{m=localStorage.getItem('mcPlayMaq')||MAQ;}catch(e){}try{const svc=await playSvc();const L=await svc.listPurchases();for(const p of L||[])if(/^semana_\d$/.test(p.itemId))try{await playAplica(svc,p.itemId,p.purchaseToken,m);}catch(e){}}catch(e){}}
+function eliminarCuenta(){const d=ov('delO',`<h2>Eliminar mi cuenta</h2><p>Se borran su cuenta, sus prácticas, sus resultados y las semanas que le queden. Esto no se puede deshacer.</p>
    <label class="fld"><span>Escriba su contraseña para confirmar</span><input id="delC" type="password" autocomplete="current-password"></label>
    <div class="row"><button class="pri" id="delS" style="background:#b42318">Eliminar definitivamente</button><button id="delX">Cancelar</button></div>`);
   $('delX').onclick=()=>cerrar('delO');$('delS').onclick=async()=>{try{await api('POST','/cuenta/eliminar',{clave:$('delC').value});cerrar('delO');cerrar('panelO');salir();toast('Su cuenta fue eliminada.','ok');}catch(e){toast(e.message,'g');}};}
@@ -1723,13 +1727,13 @@ async function panelSuper(){const d=ov('panelO',`<h2>Panel del Superadministrado
   $('sResp').onclick=async()=>{try{const r=await fetch(ONLINE+'/super/respaldo',{headers:{authorization:'Bearer '+SES.token}});const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`grua-torre-ia-respaldo-${new Date().toLocaleDateString('en-CA')}.json`;a.click();}catch(e){toast('No se pudo descargar','g');}};
   try{if(PT==='c'){const L=await api('GET','/super/cuentas');$('pC').innerHTML=`<div class="tbl"><table><thead><tr><th>Institución</th><th>Nombre</th><th>Correo</th><th>Perfil</th><th>Contraseña</th><th>Último ingreso</th><th>Estado</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.institucion||'Plataforma')}</td><td>${esc(x.nombre)}</td><td>${esc(x.correo)}</td><td>${esc(x.rol)}</td><td>${x.tiene_clave?'Creada':'Pendiente'}</td><td>${x.ultimo?new Date(x.ultimo).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'}):'—'}</td><td>${x.bloqueado?'Bloqueada':'Activa'}</td></tr>`).join('')}</tbody></table></div>`;return;}
     const L=await api('GET','/super/inst');
-    $('pC').innerHTML=`<div class="tbl"><table><thead><tr><th>Institución</th><th>Plan</th><th>NIT</th><th>Correo</th><th>Estado</th><th>Dar horas</th><th>Usuarios</th><th>Prácticas</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${x.tipo==='personal'?'Personal':'Institucional'}</td><td>${esc(x.nit||'')}</td><td>${esc(x.correo||'')}</td><td>${esc(x.estado)}</td><td><button data-hh="${x.id}">+ horas</button></td><td>${x.usuarios}</td><td>${x.practicas}</td>
+    $('pC').innerHTML=`<div class="tbl"><table><thead><tr><th>Institución</th><th>Plan</th><th>NIT</th><th>Correo</th><th>Estado</th><th>Dar semanas</th><th>Usuarios</th><th>Prácticas</th><th></th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.nombre)}</td><td>${x.tipo==='personal'?'Personal':'Institucional'}</td><td>${esc(x.nit||'')}</td><td>${esc(x.correo||'')}</td><td>${esc(x.estado)}</td><td><button data-hh="${x.id}">+ semanas</button></td><td>${x.usuarios}</td><td>${x.practicas}</td>
      <td><button data-i="${x.id}" data-v="${x.interna?0:1}">${x.interna?'Quitar interna':'Hacer interna'}</button> <button data-b="${x.id}" data-v="${x.bloqueada?0:1}">${x.bloqueada?'Desbloquear':'Bloquear'}</button></td></tr>`).join('')||'<tr><td colspan="9">Aún no hay cuentas.</td></tr>'}</tbody></table></div>
      <p class="note">«Pagado hasta» solo se corrige si Bold aprobó un pago que no se aplicó. La plataforma no regala meses ni módulos.</p>`;
     const motivo=(t,f)=>{ov('mot',`<h2 style="font-size:20px">${t}</h2><label class="fld"><span>Motivo (queda en la bitácora)</span><input id="mT"></label><div class="row"><button class="pri" id="mOk">Guardar</button><button id="mX">Cancelar</button></div>`);$('mX').onclick=()=>cerrar('mot');$('mOk').onclick=()=>{const m=$('mT').value.trim();if(!m){toast('Escriba el motivo','g');return;}cerrar('mot');f(m);};};
     for(const b of $('pC').querySelectorAll('[data-i]'))b.onclick=()=>motivo(b.dataset.v==='1'?'Hacer interna (sin cobro)':'Quitar interna',async m=>{try{await api('PUT','/super/inst/'+b.dataset.i,{interna:b.dataset.v==='1',motivo:m});panelSuper();}catch(e){toast(e.message,'g');}});
     for(const b of $('pC').querySelectorAll('[data-b]'))b.onclick=()=>motivo(b.dataset.v==='1'?'Bloquear institución':'Desbloquear institución',async m=>{try{await api('PUT','/super/inst/'+b.dataset.b,{bloqueada:b.dataset.v==='1',motivo:m});panelSuper();}catch(e){toast(e.message,'g');}});
-    for(const b of $('pC').querySelectorAll('[data-hh]'))b.onclick=()=>{const n=+prompt('¿Cuántas horas sumar? (negativo para quitar)','2');if(!n)return;motivo('Ajustar horas ('+n+')',async m=>{try{await api('PUT','/super/inst/'+b.dataset.hh,{horas:n,motivo:m});panelSuper();}catch(e){toast(e.message,'g');}});};
+    for(const b of $('pC').querySelectorAll('[data-hh]'))b.onclick=()=>{const v=prompt('¿Cuántas semanas de '+MAQS[MAQ]+'? (0 quita el acceso a esta máquina)','1');if(v===null||!/^\d{1,2}$/.test(v.trim()))return;const n=+v;motivo(MAQS[MAQ]+': '+(n?n+' semana(s)':'quitar acceso'),async m=>{try{await api('PUT','/super/inst/'+b.dataset.hh,{semanas:n,maquina:MAQ,motivo:m});panelSuper();}catch(e){toast(e.message,'g');}});};
   }catch(e){$('pC').innerHTML=`<p>${esc(e.message)}</p>`;}}
 
 /* ---------- Arranque ---------- */
@@ -1744,7 +1748,11 @@ async function arranqueOnline(){
   let t=null;try{t=JSON.parse(localStorage.getItem('mcia-ses')||'null')?.token;}catch(e){}
   if(t){SES={token:t};try{await entrar(await api('GET','/yo'));}catch(e){SES=null;guardaSes();}}
   heroOnline();
-  if(new URLSearchParams(location.search).get('bold-order-id'))toast('Pago recibido: en unos minutos se refleja en «Plan y pago»','ok');}
+  const ord=new URLSearchParams(location.search).get('bold-order-id');if(ord&&SES)confirmaPago(ord);}
+/* Regreso de Bold: confirma el pago y abre la máquina de una vez */
+async function confirmaPago(ord){history.replaceState(null,'',location.pathname);const f=()=>JSON.stringify(SES?.inst?.accesos||[]),antes=f();toast('Confirmando su pago…','h');
+  for(let i=0;i<8&&SES;i++){try{const r=await fetch(ONLINE+'/bold/volver?ref='+encodeURIComponent(ord)).then(x=>x.json());await refresca();if(r.ok||f()!==antes){toast('Pago confirmado. Su acceso ya está activo.','ok');PT='pago';panelOnline();return;}}catch(e){}await new Promise(z=>setTimeout(z,4000));}
+  if(SES)toast('Su pago aún no aparece aprobado. Si Bold lo aprobó, vuelva a entrar en unos minutos.','h');}
 
 /* Vista previa sin servidor: sin ingreso libre con cualquier nombre */
 if(!ONLINE&&!PRUEBA_LOCAL){for(const id of ['nom','gru']){const el=document.getElementById(id);if(el){el.style.display='none';const lb=document.querySelector('label[for="'+id+'"]');if(lb)lb.style.display='none';}}
