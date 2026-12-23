@@ -20,6 +20,8 @@ float nn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
   pose(A){const L={},D=this.J.drivers;for(const j of this.J.joints)L[j.name]=A[j.name]?this.rot(j.name,A[j.name]):new Q();
     const SR=D.shoulder_rhythm;for(const s of['r','l']){const ar='upper_arm_'+s,sc='scapula_'+s;if(A[ar]){const el=new V(...this.jt['forearm_'+s].position).sub(new V(...this.jt[ar].position)).normalize(),d=el.clone().applyQuaternion(L[ar]),up=Math.acos(Math.max(-1,Math.min(1,-d.y)))/G,b=Math.max(0,-Math.asin(Math.max(-1,Math.min(1,d.z)))/G),r=x=>Math.max(0,Math.min(SR.limit,(x-SR.from)*SR.share)),u=r(up)-2*r(b);const a={...(A[sc]||{})};a.upward=(a.upward||0)+u;L[sc]=this.rot(sc,a);L[ar].premultiply(L[sc].clone().invert());}
       for(const f of D.follow){const jn=f.joint+'_'+s,of=f.of+'_'+s,p=new V(...f.point);if(s==='l')p.x*=-1;const o=new V(...this.jt[of].position),c=new V(...this.jt[jn].position),p2=p.clone().sub(o).applyQuaternion(L[of]).add(o);L[jn]=new Q().setFromUnitVectors(p.clone().sub(c).normalize(),p2.sub(c).normalize());}}
+    // el brazo se calcula en su postura original y se pasa a la postura del cuerpo nuevo
+    const Gi=this.J.giro||{};for(const k in Gi){const [p,q]=Gi[k];L[k]=new Q(...p).multiply(L[k]).multiply(new Q(...q));}
     for(const j of this.J.joints)if(j.ease)L[j.name]=new Q().slerp(L[j.ease.of],j.ease.share);
     for(const k in L)if(this.hue[k])this.hue[k].quaternion.copy(L[k]);this.hue.root.position.copy(this.rest.root);}
   clip(n){this.mix.stopAllAction();this.act=null;if(!n)return;const c=this.clips.find(c=>c.name===n);if(c){this.act=this.mix.clipAction(c);this.act.play();}}
