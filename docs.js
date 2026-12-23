@@ -45,3 +45,12 @@
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cambiar); else cambiar();
 })();
+
+// Menú «Administrativo»: documentos privados de la institución (solo rectoría, entra con el usuario de rectoría de AcademIA). SkyNet Genesis, 23 dic 2026.
+(function(){
+  function poner(){
+    var der=document.querySelector("#menu .dd.der"); if(!der||document.getElementById("dd-adm")) return;
+    der.insertAdjacentHTML("beforebegin",'<div class="dd" id="dd-adm"><button>Administrativo ▾</button><div class="sub"><a href="https://academia-etdh.skynetgenesis.com/administrativo.html"><b>Documentos administrativos</b><small>Privado · solo rectoría (usuario de AcademIA)</small></a></div></div>');
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",poner); else poner();
+})();
