@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {MeshoptDecoder as REF} from './decodificador.js?v=22';
-import {musculo,MF} from './musculos.js?v=22';
-import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=22';
-import {Rig} from './articula.js?v=22';
-import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=22';
+import {MeshoptDecoder as REF} from './decodificador.js?v=23';
+import {musculo,MF} from './musculos.js?v=23';
+import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=23';
+import {Rig} from './articula.js?v=23';
+import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=23';
 const $=i=>document.getElementById(i),show=(e,v=true)=>(typeof e==='string'?$(e):e).classList.toggle('hid',!v),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sinT=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 const PED=(u,o)=>window.__pide?window.__pide(u,o):fetch(u,o);
@@ -305,7 +305,6 @@ function ponNombres(m){RT.m=m;RT.ver={};document.body.classList.toggle('connom',
 const botNom=()=>[['on','Ver nombres'],['rep','Modo repaso'],['','Sin nombres']].map(([k,n])=>`<button data-nom="${k}" class="${RT.m===k?'on':''}" aria-pressed="${RT.m===k}">${n}</button>`).join('');
 const conNom=e=>{for(const b of e.querySelectorAll('[data-nom]'))b.onclick=()=>ponNombres(b.dataset.nom);};
 function panelNom(b){cierraSub();panel='nom';b.classList.add('on');const s=$('sub');show(s);s.innerHTML=`<div class="g">${botNom()}</div><p style="margin:8px 0 0;font-size:14px;color:var(--ts);text-align:center">Acerque para ver partes más pequeñas. En el repaso, toque el número para comprobar el nombre.</p>`;conNom(s);if(!RT.m)ponNombres('on');}
-Object.defineProperties(window.__a,Object.getOwnPropertyDescriptors({ponNombres,RT,tocaRig,ubica}));
 
 /* ---------- Inicio ---------- */
 let arr=0;async function inicia(){if(arr)return;arr=1;talla();requestAnimationFrame(ciclo);try{const J=u=>PED(u).then(r=>r.json());const [o,c,cp]=await Promise.all([J('modelos/organos.json'),J('creditos_tejidos.json'),J('patologia/creditos.json')]);OJ=o;CRE=c;CRP=cp;pintaProf();cam.position.set(0,1,4);encuadra(cajaZ('Cuerpo entero'),V3(DIR.del),1.02,true);await cuerpo('m');indice(CU.P);window.__listo=1;
