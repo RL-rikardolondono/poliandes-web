@@ -113,6 +113,8 @@ button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
 .tf{border-collapse:collapse;width:100%;font-size:13px;margin-top:2px}.tf th,.tf td{padding:4px 5px;text-align:center;border-bottom:1px solid var(--borde)}.tf td:first-child{text-align:left}.tf tr.on td{color:var(--cielo);font-weight:700}
 .btns .grupo,.btns .tf,.btns .mini{width:100%}
 .mini{font-size:11.5px;color:var(--suave);line-height:1.4;margin:6px 0 0}
+
+.cand{opacity:.55;position:relative}.b.cand{padding-right:22px}.b.cand::after{top:50%!important;transform:translateY(-50%);right:7px!important;width:10px!important;height:10px!important}.cand::after{content:'';position:absolute;top:8px;right:8px;width:12px;height:12px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E6EEF7' stroke-width='1.8' stroke-linecap='round'%3E%3Crect x='5' y='11' width='14' height='10' rx='2'/%3E%3Cpath d='M8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E")}
 </style>
 </head>
 <body>
@@ -128,7 +130,7 @@ button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
 <div class="panel" id="panel" style="display:none"></div>
 <div class="menu" id="menu" style="display:none"></div>
 <script src="salida-doble.js?v=1"></script>
-<script src="cuenta.js?v=5"></script>
+<script src="cuenta.js?v=30"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -371,6 +373,9 @@ function listaHuesos(cb){const gr={axial:'Esqueleto axial',pelvis:'Pelvis','miem
   return Object.entries(gr).map(([g,t])=>`<div class="grupo">${t}</div><div class="lh">`+HUESOS.map((h,k)=>h.g===g?`<button class="b" data-k="${k}">${h.n}</button>`:'').join('')+'</div>').join('')}
 
 /* ===== 1. Explorar ===== */
+/* Demostración (sin cuenta): ver el esqueleto y 3 huesos de muestra; lo demás pide compra */
+const DEMO=()=>!!window.__demo,DEMO_OK=['craneo','escapula','femur'];
+const pideCompra=()=>{window.__comprar?window.__comprar():0};
 function explorar(){
   iniciar('explorar','Explorar el esqueleto');
   $('#instr').innerHTML='Gire el esqueleto con el dedo y acerque con dos dedos. Toque un hueso, o su nombre en la lista. Carpo, pelvis, corvejón, dedos, vértebras y costillas se muestran hueso por hueso.';
@@ -384,14 +389,14 @@ function explorar(){
    +`<div class="grupo">Costillas derechas</div><div class="lh">${idx(k=>/^Rd/.test(k)).map(P2).join('')}</div>`
    +`<div class="grupo">Puntos de referencia</div><div class="lh">${PUNTOS.map((q,k)=>`<button class="b" data-q="${k}">${q.n}</button>`).join('')}<button class="b" id="todosP">Ver todos</button></div>`;
   const quitarOn=()=>$('#ops').querySelectorAll('.on').forEach(b=>b.classList.remove('on'));
-  const ver=k=>{limpiar();marcar(k,AZUL);info(k);irHueso(k);quitarOn();$('#ops').querySelector(`[data-k="${k}"]`)?.classList.add('on')};
-  const verP=k=>{limpiar();marcarParte(k,AZUL);infoParte(k);irParte(k);quitarOn();$('#ops').querySelector(`[data-p="${k}"]`)?.classList.add('on')};
-  const verQ=k=>{limpiar();marcar(PUNTOS[k].b,AZUL);ponPin(k);infoPunto(k);irPunto(k);quitarOn();$('#ops').querySelector(`[data-q="${k}"]`)?.classList.add('on')};
+  const ver=k=>{if(DEMO()&&!DEMO_OK.includes(HUESOS[k].id))return pideCompra();limpiar();marcar(k,AZUL);info(k);irHueso(k);quitarOn();$('#ops').querySelector(`[data-k="${k}"]`)?.classList.add('on')};
+  const verP=k=>{if(DEMO()&&!DEMO_OK.includes(HUESOS[PARTES[k].b].id))return pideCompra();limpiar();marcarParte(k,AZUL);infoParte(k);irParte(k);quitarOn();$('#ops').querySelector(`[data-p="${k}"]`)?.classList.add('on')};
+  const verQ=k=>{if(DEMO())return pideCompra();limpiar();marcar(PUNTOS[k].b,AZUL);ponPin(k);infoPunto(k);irPunto(k);quitarOn();$('#ops').querySelector(`[data-q="${k}"]`)?.classList.add('on')};
   $('#ops').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>ver(+b.dataset.k));
   $('#ops').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>verP(+b.dataset.p));
   $('#ops').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>verQ(+b.dataset.q));
   const TONOS=[0x4aa8ff,0xf5b942,0x3ecf8e,0xff7a6b,0xb58cff,0x35d0d6];
-  const verG=g=>{limpiar();quitarOn();$('#ops').querySelector(`[data-g="${g}"]`).classList.add('on');const [t,r]=GR[g];const ks=idx(k=>r.test(k));const caja=new THREE.Box3();const ley=[];
+  const verG=g=>{if(DEMO())return pideCompra();limpiar();quitarOn();$('#ops').querySelector(`[data-g="${g}"]`).classList.add('on');const [t,r]=GR[g];const ks=idx(k=>r.test(k));const caja=new THREE.Box3();const ley=[];
     let c=0;const porHueso={};ks.forEach(k=>{const q=PARTES[k];let tono;if(g==='pelvis'){tono=porHueso[q.b]??(porHueso[q.b]=TONOS[c++%6])}else if(g==='dedos')tono=TONOS[+q.k[2]-1];else tono=TONOS[c++%6];marcas['p'+k]={c:new THREE.Color(tono),t:Infinity};
       const nom=g==='pelvis'?HUESOS[q.b].n:g==='dedos'?q.n.replace(/ (anterior|posterior)$/,''):q.n;if(!ley.some(x=>x[0]===nom))ley.push([nom,tono]);
       if(CP[k]&&!(g==='dedos'&&q.k[1]==='P')){const m=TP[k]*.3;caja.expandByPoint(CP[k].clone().addScalar(m));caja.expandByPoint(CP[k].clone().addScalar(-m))}});pintar();
@@ -399,7 +404,8 @@ function explorar(){
     const ce=caja.getCenter(new THREE.Vector3()),d=Math.max(4,caja.getSize(new THREE.Vector3()).length()*2)*(movil()?1.7:1);
     const dir=(g==='pelvis'?VENTRAL.clone():g==='carpo'?new THREE.Vector3(-.8,.15,.75):new THREE.Vector3(-.2,.2,1)).normalize();volar(ce.clone().add(dir.multiplyScalar(d)),ce)};
   $('#ops').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>verG(b.dataset.g));
-  $('#todosP').onclick=()=>{limpiar();quitarOn();$('#todosP').classList.add('on');PUNTOS.forEach((q,k)=>ponPin(k,movil()||/derecha/.test(q.n)?'':q.n.replace(/ \(.*\)/,'').replace(' izquierda','')));vistaInicial();$('#infoT').textContent='Puntos de referencia';$('#info').innerHTML='Puntos óseos que se ven o se palpan en el animal vivo. Toque uno en la lista para ver su descripción.'};
+  if(DEMO()){$('#ops').querySelectorAll('button').forEach(b=>{const k=b.dataset.k!=null?+b.dataset.k:b.dataset.p!=null?PARTES[+b.dataset.p].b:-1;if(!(k>=0&&DEMO_OK.includes(HUESOS[k].id)))b.classList.add('cand')});$('#instr').innerHTML='Demostración: gire el esqueleto y toque el cráneo, la escápula o el fémur. Lo demás se abre con la compra.'}
+  $('#todosP').onclick=()=>{if(DEMO())return pideCompra();limpiar();quitarOn();$('#todosP').classList.add('on');PUNTOS.forEach((q,k)=>ponPin(k,movil()||/derecha/.test(q.n)?'':q.n.replace(/ \(.*\)/,'').replace(' izquierda','')));vistaInicial();$('#infoT').textContent='Puntos de referencia';$('#info').innerHTML='Puntos óseos que se ven o se palpan en el animal vivo. Toque uno en la lista para ver su descripción.'};
   S.alTocar=k=>{const p=ultimaParte;if(p>=0&&PARTES[p].b===k)verP(p);else ver(k)};
 }
 
@@ -509,7 +515,8 @@ function menu(){
     <button class="tarj" data-m="comparar"><div class="n">4</div><h3>Comparar especies</h3><p>Bovino frente a caballo, perro y gato: esqueleto, cráneo y fórmula vertebral.</p></button>
    </div>
    <p class="cred">Modelo 3D: «Skelet jonge koe | skeleton young cow (800-1000)», Archeologiemuseum Huis van Hilde, modelado por Kees Zwaan (Sketchfab, licencia CC BY-SA 4.0). Novilla de 1,5 a 2 años hallada en Wijk aan Zee en 1970 (colección PNH 11492-01); ejemplar arqueológico. Lo que no conservó se completó digitalmente: carpos, cañas anteriores, antebrazo derecho y parte del húmero derecho, pie anterior izquierdo, pie posterior derecho, calcáneo izquierdo, el puente de la sínfisis púbica y casi toda la cola. Los carpos se modelaron según la descripción anatómica de Large Animal Anatomy (University of Minnesota) y BMC Veterinary Research 2022 (10.1186/s12917-022-03346-w). Esta versión modificada del esqueleto conserva la licencia CC BY-SA 4.0. Comparación: «Horse Skeleton», SA Anatomy; «Feline Skeleton Dec», westerly; cráneos de caballo, perro y gato montés de The University of Edinburgh Open.Ed (todos en Sketchfab, CC BY 4.0). Vértebras y costillas numeradas sobre este ejemplar; fórmulas vertebrales según la tabla de mamíferos domésticos de Ferat-Postolache y col. publicada en PMC (PMC11148713). Simulador educativo de SkyNet Genesis para POLIANDES. soporte@skynetgenesis.com</p></div>`;
-  m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ABRIR[b.dataset.m]());
+  if(DEMO()){m.querySelectorAll('[data-m]').forEach(b=>{if(b.dataset.m!=='explorar')b.classList.add('cand')});m.querySelector('.grid3').insertAdjacentHTML('beforebegin','<p class="l" style="color:#8FCBFF">Demostración gratis: puede girar el esqueleto y ver tres huesos de muestra. Las partes con candado se abren al comprar el acceso.</p>')}
+  m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>DEMO()&&b.dataset.m!=='explorar'?pideCompra():ABRIR[b.dataset.m]());
 }
 
 /* ===== Bucle ===== */
