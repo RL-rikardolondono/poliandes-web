@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Simulador Profesional de Osteología Bovina</title>
-<meta name="claude:search" content="Simulador 3D de palpación rectal en vacas para estudiantes de veterinaria y técnicos agropecuarios. Vaca Holstein animada en una manga de madera en una finca, con vista exterior, vista dentro del recto y rayos X con pelvis real; el estudiante mueve el brazo enguantado con un joystick, controla la presión, ahueca, pellizca y retrae, y responde seis prácticas con puntaje.">
+<meta name="claude:search" content="Simulador 3D de osteología bovina para estudiantes de veterinaria: esqueleto real escaneado, hueso por hueso, con práctica, examen y comparación de especies.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -124,7 +124,7 @@ button{font:inherit;cursor:pointer;user-select:none;-webkit-user-select:none}
 <div id="pines"></div><div class="tip" id="tip"></div>
 <div class="panel" id="panel" style="display:none"></div>
 <div class="menu" id="menu" style="display:none"></div>
-<script src="cuenta.js?v=1"></script>
+<script src="cuenta.js?v=2"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.8.3/build/index.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -135,65 +135,61 @@ import {computeBoundsTree,acceleratedRaycast} from 'three-mesh-bvh';
 // Huesos del esqueleto bovino: segmentos en coordenadas del modelo (x: cola+, cabeza-; y: arriba; z: izquierda+, derecha-)
 // Cada hueso: id, nombre, segmentos [[x,y,z],...], radio r, par (si es de ambos lados: se repite con z negativo)
 const HUESOS=[
- {id:'craneo',n:'Cráneo',g:'axial',s:[[[-11.5,3.3,.75],[-9,3.9,.6],[-7.3,4.3,.6]]],r:1.05,
+ {id:'craneo',n:'Cráneo',g:'axial',
   t:'Protege el encéfalo y forma la cara. En el bovino la frente es ancha y plana, y los cuernos (cuando existen) nacen de los procesos cornuales del hueso frontal.'},
- {id:'mandibula',n:'Mandíbula',g:'axial',s:[[[-11.3,2.95,.75],[-9,2.5,.7],[-8,2.45,.7],[-7.6,3.5,.6]]],r:.42,
+ {id:'mandibula',n:'Mandíbula',g:'axial',
   t:'Hueso de la quijada que lleva los dientes inferiores. Los rumiantes no tienen incisivos superiores: en su lugar hay una almohadilla dental.'},
- {id:'cervicales',n:'Vértebras cervicales',g:'axial',zw:1,s:[[[-6.9,3.7,.2],[-6,2.9,0],[-5,2.2,0],[-4,1.4,0]]],r:.75,
+ {id:'cervicales',n:'Vértebras cervicales',g:'axial',
   t:'Siete vértebras del cuello (C1 a C7). La primera es el atlas, que sostiene el cráneo, y la segunda el axis, sobre el que gira la cabeza.'},
- {id:'toracicas',n:'Vértebras torácicas',g:'axial',zw:1.6,s:[[[-3.6,1.5,0],[0,2.1,0],[4.6,2.3,0]],[[-2.6,3.3,0],[0,3.4,0],[4.5,2.8,0]]],r:.7,
+ {id:'toracicas',n:'Vértebras torácicas',g:'axial',
   t:'Trece vértebras del dorso (T1 a T13), una por cada par de costillas. Sus apófisis espinosas largas forman la cruz.'},
- {id:'lumbares',n:'Vértebras lumbares',g:'axial',zw:.6,s:[[[4.9,2.3,0],[6.8,2.2,0],[8.6,2.1,0]]],r:.75,
+ {id:'lumbares',n:'Vértebras lumbares',g:'axial',
   t:'Seis vértebras del lomo (L1 a L6), con apófisis transversas largas y planas que se palpan a los lados.'},
- {id:'sacro',n:'Sacro',g:'axial',zw:1,s:[[[8.9,2.3,0],[10,2.2,0],[11.2,2.0,0]]],r:.55,
+ {id:'sacro',n:'Sacro',g:'axial',
   t:'Cinco vértebras sacras fusionadas en un solo hueso, articulado con el coxal.'},
- {id:'coccigeas',n:'Vértebras coccígeas',g:'axial',zw:1,s:[[[11.4,1.95,0],[11.9,1.5,0],[12.35,.7,0],[12.55,-.6,0],[12.55,-2.4,0],[12.45,-4.4,0],[12.35,-5.6,0]]],r:.45,
-  t:'Las vértebras de la cola: entre 18 y 20 en el bovino, cada vez más pequeñas y simples. En este ejemplar no se conservaron y se reconstruyeron digitalmente.'},
- {id:'costillas',n:'Costillas',g:'axial',box:[-3.4,4.9,-3.3,2.6],r:0,
+ {id:'coccigeas',n:'Vértebras coccígeas',g:'axial',
+  t:'Las vértebras de la cola: entre 18 y 20 en el bovino, cada vez más pequeñas y simples. Este ejemplar solo conservó las primeras; las demás se completaron digitalmente.'},
+ {id:'costillas',n:'Costillas',g:'axial',
   t:'Trece pares de costillas protegen el tórax. Las primeras se unen al esternón (esternales) y las últimas no (asternales).'},
- {id:'esternon',n:'Esternón',g:'axial',s:[[[-3.2,-2.6,0],[-1.8,-2.75,0],[-.6,-2.85,0]]],r:.33,
+ {id:'esternon',n:'Esternón',g:'axial',
   t:'Hueso del pecho formado por varias piezas (esternebras) donde se unen las costillas esternales.'},
- {id:'escapula',n:'Escápula',g:'miembro anterior',par:1,s:[[[-2.3,1.4,1.5],[-2.9,0,1.5],[-3.4,-1.6,1.4]]],r:.65,
+ {id:'escapula',n:'Escápula',g:'miembro anterior',
   t:'Hueso plano del hombro, sujeto al tronco solo por músculos (el bovino no tiene clavícula).'},
- {id:'humero',n:'Húmero',g:'miembro anterior',par:1,s:[[[-3.5,-2.0,1.4],[-2.9,-2.7,1.3],[-2.2,-3.4,1.2]]],r:.5,
+ {id:'humero',n:'Húmero',g:'miembro anterior',
   t:'Hueso del brazo, entre el hombro y el codo.'},
- {id:'radio',n:'Radio y cúbito',g:'miembro anterior',par:1,s:[[[-0.9,-3.3,1.1],[-1.4,-3.3,1.1],[-2.1,-3.8,1.1],[-2.3,-5.4,1.1],[-2.4,-7.0,1.1]]],r:.42,
-  t:'Huesos del antebrazo. En el bovino están unidos; el cúbito forma la punta del codo (olécranon).'},
- {id:'carpo',n:'Carpo',g:'miembro anterior',par:1,s:[[[-2.4,-7.1,1.1],[-2.35,-7.5,1.1]]],r:.38,
-  t:'La «rodilla» del miembro anterior: varios huesos cortos entre el antebrazo y la caña.'},
- {id:'metacarpo',n:'Metacarpo (caña)',g:'miembro anterior',par:1,s:[[[-2.3,-7.6,1.1],[-2.1,-9.6,1.1]]],r:.3,
-  t:'La caña del miembro anterior: metacarpianos III y IV fusionados en un solo hueso. En este ejemplar no se conservó y fue reconstruida digitalmente a partir de la caña posterior.'},
- {id:'falangesA',n:'Falanges anteriores',g:'miembro anterior',par:1,s:[[[-2.1,-9.7,1.1],[-2.6,-10.4,1.1],[-3.3,-10.7,1.1]]],r:.42,
+ {id:'radio',n:'Radio',g:'miembro anterior',
+  t:'Hueso craneal del antebrazo y el que carga el peso. Arriba se articula con el húmero y abajo con el carpo.'},
+ {id:'cubito',n:'Cúbito (ulna)',g:'miembro anterior',
+  t:'Hueso caudal del antebrazo. En el bovino adulto está unido al radio, pero es un hueso distinto: forma la punta del codo (olécranon) y baja hasta el carpo.'},
+ {id:'carpo',n:'Carpo',g:'miembro anterior',
+  t:'La «rodilla» del miembro anterior, entre el antebrazo y la caña. En el bovino tiene seis huesos en dos filas. Arriba: radial, intermedio, cubital y accesorio. Abajo: segundo y tercero fusionados, y cuarto.'},
+ {id:'metacarpo',n:'Metacarpo (caña)',g:'miembro anterior',
+  t:'La caña del miembro anterior, por debajo del carpo: metacarpianos III y IV fusionados en un solo hueso. Este ejemplar no la conservó y se completó a partir de la caña posterior.'},
+ {id:'falangesA',n:'Falanges anteriores',g:'miembro anterior',
   t:'Huesos de los dedos: dos dedos funcionales (III y IV) por pata, cada uno con tres falanges; la última va dentro de la pezuña.'},
- {id:'coxal',n:'Coxal (pelvis)',g:'miembro posterior',par:1,s:[[[8.6,2.4,1.6],[9.8,1.2,1.4],[11,.4,1.1],[12.2,.6,.9]]],r:.8,
-  t:'Hueso de la cadera formado por ilion, isquion y pubis. La punta del anca y la punta de la nalga son referencias para palpar.'},
- {id:'femur',n:'Fémur',g:'miembro posterior',zw:.3,s:[[[10.2,-.2,1.6],[8.6,-.9,1.7],[7.2,-1.7,1.8]],[[10.2,-.2,-2.2],[8.6,-.9,-2.3],[7.2,-1.7,-2.5]]],r:.55,
+ {id:'ilion',n:'Ilion',g:'pelvis',
+  t:'El hueso más grande y craneal de la pelvis. Su ala se articula con el sacro y su extremo lateral es la punta del anca. Se une al isquion y al pubis en el acetábulo, donde encaja el fémur.'},
+ {id:'isquion',n:'Isquion',g:'pelvis',
+  t:'Parte caudal de la pelvis. Forma la punta de la nalga y, con el pubis, rodea el agujero obturador.'},
+ {id:'pubis',n:'Pubis',g:'pelvis',
+  t:'El más pequeño de los tres huesos del coxal. Forma el borde craneal del piso de la pelvis.'},
+ {id:'sinfisis',n:'Sínfisis pélvica',g:'pelvis',noEx:1,
+  t:'Unión de los dos coxales en la línea media del piso de la pelvis. Tiene una parte craneal, la sínfisis púbica, y una caudal, la sínfisis isquiática. En el animal joven es de cartílago y se osifica con la edad.'},
+ {id:'femur',n:'Fémur',g:'miembro posterior',
   t:'Hueso del muslo, el más largo del cuerpo; va de la cadera a la babilla.'},
- {id:'rotula',n:'Rótula',g:'miembro posterior',zw:.3,s:[[[6.6,-1.7,1.8],[6.8,-2.1,1.8]],[[6.6,-1.7,-2.5],[6.8,-2.1,-2.5]]],r:.32,
+ {id:'rotula',n:'Rótula',g:'miembro posterior',
   t:'Hueso pequeño al frente de la babilla (la rodilla del miembro posterior).'},
- {id:'tibia',n:'Tibia',g:'miembro posterior',zw:.1,s:[[[7.1,-2.4,0],[8.2,-4.8,0],[8.9,-6.2,0]],[[7.6,-2.6,0],[9.2,-4.9,0],[10.0,-5.9,0]]],r:.5,
+ {id:'tibia',n:'Tibia',g:'miembro posterior',
   t:'Hueso de la pierna, entre la babilla y el corvejón.'},
- {id:'tarso',n:'Tarso (corvejón)',g:'miembro posterior',zw:.1,s:[[[8.9,-6.3,0],[9.0,-7.0,0]],[[10.0,-5.9,0],[10.3,-5.8,0],[10.1,-6.7,0]]],r:.42,
-  t:'El corvejón: huesos cortos entre la tibia y la caña posterior; el calcáneo forma la punta.'},
- {id:'metatarso',n:'Metatarso (caña)',g:'miembro posterior',zw:.1,s:[[[9.0,-7.0,0],[9.0,-9.8,0]],[[10.1,-6.7,0],[10.2,-9.7,0]]],r:.38,
+ {id:'tarso',n:'Tarso (corvejón)',g:'miembro posterior',
+  t:'El corvejón, entre la tibia y la caña posterior. El talo (astrágalo) se articula con la tibia, el calcáneo forma la punta y el centrocuartal, con los tarsianos pequeños, se apoya en la caña.'},
+ {id:'metatarso',n:'Metatarso (caña)',g:'miembro posterior',
   t:'La caña del miembro posterior: metatarsianos III y IV fusionados.'},
- {id:'falangesP',n:'Falanges posteriores',g:'miembro posterior',zw:.1,s:[[[10.2,-9.8,0],[9.6,-10.3,0],[9.0,-10.8,0]],[[9.0,-9.9,0],[8.9,-10.4,0]]],r:.42,
+ {id:'falangesP',n:'Falanges posteriores',g:'miembro posterior',
   t:'Dedos del miembro posterior, como en el anterior: dos dedos con tres falanges cada uno.'},
 ];
-function dSeg(p,a,b,zw){const abx=b[0]-a[0],aby=b[1]-a[1],abz=b[2]-a[2];let t=((p[0]-a[0])*abx+(p[1]-a[1])*aby+(p[2]-a[2])*abz)/(abx*abx+aby*aby+abz*abz);t=Math.max(0,Math.min(1,t));
-  const x=a[0]+abx*t-p[0],y=a[1]+aby*t-p[1],z=a[2]+abz*t-p[2];return Math.hypot(x,y,z*zw)}
-function segmentar(pos){ // pos: Float32Array de posiciones (mundo). Devuelve Int16Array con índice del hueso o -1
-  const lista=[];HUESOS.forEach((h,i)=>{if(!h.s)return;for(const sg of h.s){const zw=h.zw??.45;lista.push({i,r:h.r,p:sg,zw});if(h.par)lista.push({i,r:h.r,zw,p:sg.map(q=>[q[0],q[1],-q[2]])})}});
-  const ic=HUESOS.findIndex(h=>h.id==='costillas'),bx=HUESOS[ic].box;
-  const n=pos.length/3,out=new Int16Array(n),p=[0,0,0];
-  for(let v=0;v<n;v++){p[0]=pos[3*v];p[1]=pos[3*v+1];p[2]=pos[3*v+2];let best=-1,bd=1e9;
-    for(const L of lista){for(let k=0;k<L.p.length-1;k++){const d=dSeg(p,L.p[k],L.p[k+1],L.zw)/L.r;if(d<bd){bd=d;best=L.i}}}
-    const enCaja=p[0]>bx[0]&&p[0]<bx[1]&&p[1]>bx[2]&&p[1]<bx[3];
-    if(enCaja&&(bd>.8||(/toracicas/.test(HUESOS[best]?.id)&&Math.abs(p[2])>.55&&p[1]<2.2))&&!(HUESOS[best]&&/escapula|humero|esternon/.test(HUESOS[best].id)&&bd<1.3))best=ic;
-    else if(bd>1.6)best=-1;
-    out[v]=best}
-  return out;
-}
+// El hueso de cada vértice viene en el modelo (atributo _HUESO), en este orden
+const ORDEN=['craneo','mandibula','cervicales','toracicas','lumbares','sacro','coccigeas','costillas','esternon','escapula','humero','radio','cubito','carpo','metacarpo','falangesA','ilion','isquion','pubis','sinfisis','femur','rotula','tibia','tarso','metatarso','falangesP'];
 
 // Subdivisión docente: vértebras una a una y costillas numeradas.
 // El número de cada vértice viene precalculado en el modelo (atributo _SUB), medido sobre este ejemplar.
@@ -204,6 +200,23 @@ function partes(){const H=Object.fromEntries(HUESOS.map((h,i)=>[h.id,i])),P=[];c
   for(let k=1;k<=13;k++)add('T'+k,H.toracicas,'Vértebra torácica número '+k+'. Se articula con el par de costillas '+k+(k<=4?'. Su espinosa alta forma parte de la cruz.':'.'),'T'+k);
   for(let k=1;k<=6;k++)add('L'+k,H.lumbares,'Vértebra lumbar número '+k+'. Sus apófisis transversas largas se palpan bajo la piel del lomo.','L'+k);
   for(const s of ['izquierda','derecha'])for(let k=1;k<=13;k++)add('Costilla '+k+' '+s,H.costillas,(k<=8?'Costilla esternal: se une directamente al esternón por su cartílago.':'Costilla asternal: su cartílago se une al de la costilla anterior y forma el arco costal.')+(k===13?' Es la última, la más corta y móvil.':''),'R'+s[0]+k);
+  // Carpo, pelvis, tarso y dedos: cada hueso por separado (mismo orden que el atributo _SUB del modelo)
+  for(const [n,b,t] of [['Ilion','ilion'],['Isquion','isquion'],['Pubis','pubis']])for(const s of ['izquierdo','derecho'])add(n+' '+s,H[b],HUESOS[H[b]].t,'V'+n[1]+s[0]);
+  add('Sínfisis púbica',H.sinfisis,'Parte craneal de la sínfisis pélvica: une el pubis izquierdo con el derecho.','V1');
+  add('Sínfisis isquiática',H.sinfisis,'Parte caudal de la sínfisis pélvica: une los dos isquiones y termina en el arco isquiático.','V2');
+  add('Carpiano radial',H.carpo,'Fila proximal, lado medial. Se articula arriba con el radio y abajo con el segundo y tercero fusionados.','K1');
+  add('Carpiano intermedio',H.carpo,'Fila proximal, entre el radial y el cubital. Se articula arriba con el radio.','K2');
+  add('Carpiano cubital',H.carpo,'Fila proximal, lado lateral. Se articula arriba con el radio y el cúbito, y abajo con el cuarto carpiano.','K3');
+  add('Carpiano accesorio',H.carpo,'Hueso corto y redondeado que sobresale por detrás del carpiano cubital. No carga peso; en él se insertan músculos flexores.','K4');
+  add('Carpianos segundo y tercero (fusionados)',H.carpo,'Fila distal, lado medial. En el bovino el segundo y el tercero forman un solo hueso. El primero no existe.','K5');
+  add('Cuarto carpiano',H.carpo,'Fila distal, lado lateral. Se articula arriba con el intermedio y el cubital, y abajo con la caña.','K6');
+  add('Talo (astrágalo)',H.tarso,'Se articula con la tibia. En los rumiantes tiene una polea arriba y otra abajo.','J1');
+  add('Calcáneo',H.tarso,'El hueso más largo del corvejón. Su tuberosidad forma la punta del corvejón, donde se inserta el tendón calcáneo.','J2');
+  add('Centrocuartal y tarsianos distales',H.tarso,'El central y el cuarto tarsiano están fusionados en los rumiantes. Junto a él están los tarsianos pequeños, que se apoyan en la caña.','J3');
+  for(const [b,x,q] of [[H.falangesA,'A','anterior'],[H.falangesP,'P','posterior']]){
+    add('Falange proximal '+q,b,'Primera falange, la más larga del dedo. Se articula con la caña en el menudillo.','D'+x+'1');
+    add('Falange media '+q,b,'Segunda falange, corta, entre la proximal y la distal.','D'+x+'2');
+    add('Falange distal '+q,b,'Tercera falange: va dentro de la pezuña.','D'+x+'3')}
   return P}
 
 THREE.BufferGeometry.prototype.computeBoundsTree=computeBoundsTree;THREE.Mesh.prototype.raycast=acceleratedRaycast;
@@ -226,8 +239,9 @@ esc.add(new THREE.HemisphereLight(0xdfe9ff,0x2a2218,1.25));
 const sol=new THREE.DirectionalLight(0xfff1de,2.2);sol.position.set(-12,22,18);sol.castShadow=true;sol.shadow.mapSize.set(2048,2048);
 Object.assign(sol.shadow.camera,{left:-20,right:20,top:20,bottom:-20,near:1,far:80});esc.add(sol);
 const rel=new THREE.DirectionalLight(0x9fc4ff,.8);rel.position.set(10,6,-14);esc.add(rel);
-const piso=new THREE.Mesh(new THREE.CircleGeometry(26,64),new THREE.MeshStandardMaterial({color:0x13202f,roughness:.95}));piso.rotation.x=-Math.PI/2;piso.position.y=-11.1;piso.receiveShadow=true;esc.add(piso);
-const anillo=new THREE.Mesh(new THREE.RingGeometry(25.6,26,96),new THREE.MeshBasicMaterial({color:0x2f5b8a}));anillo.rotation.x=-Math.PI/2;anillo.position.y=-11.08;esc.add(anillo);
+const frontal=new THREE.DirectionalLight(0xffffff,0);esc.add(frontal,frontal.target);// luz que acompaña a la cámara al mirar desde abajo
+const piso=new THREE.Mesh(new THREE.CircleGeometry(26,64),new THREE.MeshStandardMaterial({color:0x13202f,roughness:.95}));piso.rotation.x=-Math.PI/2;piso.position.y=-10.78;piso.receiveShadow=true;esc.add(piso);
+const anillo=new THREE.Mesh(new THREE.RingGeometry(25.6,26,96),new THREE.MeshBasicMaterial({color:0x2f5b8a}));anillo.rotation.x=-Math.PI/2;anillo.position.y=-10.76;esc.add(anillo);
 
 /* ===== Esqueleto ===== */
 let malla=null,geo=null,idV=null,colBase=null,colAttr=null,CENTRO=[],TAM=[],recon=null,verRecon=false,subV=null,ultimaParte=-1;
@@ -239,7 +253,7 @@ async function bajar(arch,prog){let r;if(window.__modelo)r=await window.__modelo
   const rd=r.body.getReader(),partes=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;partes.push(value);n+=value.length;prog(n/tot)}
   const b=new Uint8Array(n);let o=0;for(const x of partes){b.set(x,o);o+=x.length}return b.buffer}
 function leerGLB(buf){return new Promise((ok,mal)=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);L.parse(buf,'',ok,mal)})}
-function cargar(){return new Promise((ok,mal)=>{bajar('esqueleto.glb',f=>{$('#cargaP').textContent=Math.round(f*100)+' %'}).then(leerGLB).then(g=>{
+function cargar(){return new Promise((ok,mal)=>{bajar('esqueleto2.glb',f=>{$('#cargaP').textContent=Math.round(f*100)+' %'}).then(leerGLB).then(g=>{
     g.scene.updateMatrixWorld(true);const geos=[];
     g.scene.traverse(o=>{if(o.isMesh){const gg=o.geometry.clone();
       for(const nm of Object.keys(gg.attributes)){const at=gg.attributes[nm];if(at.array instanceof Float32Array&&!at.isInterleavedBufferAttribute)continue;
@@ -247,16 +261,16 @@ function cargar(){return new Promise((ok,mal)=>{bajar('esqueleto.glb',f=>{$('#ca
         gg.setAttribute(nm,new THREE.BufferAttribute(f,s))}
       gg.applyMatrix4(o.matrixWorld);geos.push(gg)}});
     geo=geos[0];// el modelo viene unido en una sola malla
-    const P=geo.attributes.position;geo.computeVertexNormals();
-    idV=segmentar(P.array);
+    const P=geo.attributes.position;if(!geo.attributes.normal)geo.computeVertexNormals();
+    {const mapa=ORDEN.map(id=>HUESOS.findIndex(h=>h.id===id));idV=Int16Array.from(geo.attributes._hueso.array,v=>mapa[Math.round(v)]??-1)}
     const C=geo.attributes.color;const n=P.count;recon=geo.attributes._recon?geo.attributes._recon.array:null;colBase=new Float32Array(n*3);
     for(let i=0;i<n;i++){colBase[3*i]=C.getX(i);colBase[3*i+1]=C.getY(i);colBase[3*i+2]=C.getZ(i)}
     colAttr=new THREE.BufferAttribute(colBase.slice(),3);geo.setAttribute('color',colAttr);
     // centro y tamaño de cada hueso
-    HUESOS.forEach((h,k)=>{const b=new THREE.Box3();const v=new THREE.Vector3();let c=0;for(let i=0;i<n;i+=3){if(idV[i]===k){v.fromBufferAttribute(P,i);b.expandByPoint(v);c++}}
+    HUESOS.forEach((h,k)=>{const b=new THREE.Box3();const v=new THREE.Vector3();let c=0;const miembro=/^miembro/.test(h.g);for(let i=0;i<n;i+=3){if(idV[i]===k){v.fromBufferAttribute(P,i);if(miembro&&v.z<0)continue;b.expandByPoint(v);c++}}
       CENTRO[k]=c?b.getCenter(new THREE.Vector3()):null;TAM[k]=c?b.getSize(new THREE.Vector3()).length():0});
-    subV=geo.attributes._sub?Int16Array.from(geo.attributes._sub.array,v=>Math.round(v)):new Int16Array(n).fill(-1);
-    PARTES.forEach((q,k)=>{const b=new THREE.Box3(),v=new THREE.Vector3();let c=0;for(let i=0;i<n;i++){if(subV[i]===k){v.fromBufferAttribute(P,i);b.expandByPoint(v);c++}}CP[k]=c?b.getCenter(new THREE.Vector3()):null;TP[k]=c?b.getSize(new THREE.Vector3()).length():0});
+    subV=geo.attributes._sub?Int16Array.from(geo.attributes._sub.array,v=>{v=Math.round(v);return v>250?-1:v}):new Int16Array(n).fill(-1);
+    PARTES.forEach((q,k)=>{const b=new THREE.Box3(),v=new THREE.Vector3(),miembro=/^miembro/.test(HUESOS[q.b].g);let c=0;for(let i=0;i<n;i++){if(subV[i]===k){v.fromBufferAttribute(P,i);if(miembro&&v.z<0)continue;b.expandByPoint(v);c++}}CP[k]=c?b.getCenter(new THREE.Vector3()):null;TP[k]=c?b.getSize(new THREE.Vector3()).length():0});
     calcularPuntos(P);
     geo.computeBoundsTree();
     malla=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:0,side:THREE.DoubleSide}));
@@ -277,14 +291,14 @@ const VERDE=0x3ecf8e,ROJO=0xff5a5a,AZUL=0x4aa8ff,ORO=0xf5b942;
 /* ===== Puntos de referencia (se calculan sobre la forma real del hueso) ===== */
 const DEF_PUNTOS=[
  {id:'cruz',n:'Cruz',lado:0,b:'toracicas',f:(x,y,z)=>y,filtro:i=>/^T[1-4]$/.test(PARTES[subV[i]]?.k||''),t:'Parte más alta del dorso, formada por las apófisis espinosas de las primeras vértebras torácicas. Allí se mide la alzada del animal.'},
- {id:'anca',n:'Punta del anca (tuberosidad coxal)',lado:1,b:'coxal',f:(x,y,z)=>Math.abs(z)-0.3*x,t:'Ángulo lateral del ilion, la «punta de la cadera». Se ve y se palpa con facilidad; sirve para evaluar la condición corporal.'},
- {id:'nalga',n:'Punta de la nalga (tuberosidad isquiática)',lado:1,b:'coxal',f:(x,y,z)=>x,t:'Extremo caudal del isquion, a cada lado de la cola. Junto con la punta del anca define el largo de la grupa.'},
+ {id:'anca',n:'Punta del anca (tuberosidad coxal)',lado:1,b:'ilion',f:(x,y,z)=>Math.abs(z+.4)-0.3*x,t:'Ángulo lateral del ilion, la «punta de la cadera». Se ve y se palpa con facilidad; sirve para evaluar la condición corporal.'},
+ {id:'nalga',n:'Punta de la nalga (tuberosidad isquiática)',lado:1,b:'isquion',f:(x,y,z)=>x,t:'Extremo caudal del isquion, a cada lado de la cola. Junto con la punta del anca define el largo de la grupa.'},
  {id:'trocanter',n:'Trocánter mayor',lado:1,b:'femur',f:(x,y,z)=>y,t:'Saliente del extremo superior del fémur, por fuera de la cadera. Es punto de referencia para inyecciones y para medir el miembro.'},
- {id:'olecranon',n:'Olécranon (punta del codo)',lado:1,b:'radio',f:(x,y,z)=>x+0.4*y,t:'Extremo del cúbito que forma la punta del codo. Allí se inserta el músculo tríceps, que extiende el miembro.'},
+ {id:'olecranon',n:'Olécranon (punta del codo)',lado:1,b:'cubito',f:(x,y,z)=>x+0.4*y,t:'Extremo del cúbito que forma la punta del codo. Allí se inserta el músculo tríceps, que extiende el miembro.'},
  {id:'calcaneo',n:'Tuberosidad calcánea (punta del corvejón)',lado:1,b:'tarso',f:(x,y,z)=>x+0.6*y,t:'Punta del calcáneo, donde se inserta el tendón de Aquiles (tendón calcáneo común). Se palpa detrás del corvejón.'}];
 function calcularPuntos(P){const H=Object.fromEntries(HUESOS.map((h,i)=>[h.id,i])),n=P.count;PUNTOS.length=0;
   for(const d of DEF_PUNTOS){for(const s of (d.lado?[1,-1]:[0])){let best=-1,bv=-1e9;
-    for(let i=0;i<n;i++){if(idV[i]!==H[d.b])continue;const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(s&&Math.sign(z)!==s)continue;if(d.filtro&&!d.filtro(i))continue;const v=d.f(x,y,z);if(v>bv){bv=v;best=i}}
+    for(let i=0;i<n;i++){if(idV[i]!==H[d.b])continue;const x=P.getX(i),y=P.getY(i),z=P.getZ(i);if(s&&Math.sign(z+(/ilion|isquion/.test(d.b)?.7:0))!==s)continue;if(d.filtro&&!d.filtro(i))continue;const v=d.f(x,y,z);if(v>bv){bv=v;best=i}}
     if(best>=0)PUNTOS.push({n:d.n+(s>0?' izquierda':s<0?' derecha':''),t:d.t,b:H[d.b],p:new THREE.Vector3(P.getX(best),P.getY(best),P.getZ(best))})}}}
 const pinGeo=new THREE.SphereGeometry(.16,20,14),pinMat=new THREE.MeshBasicMaterial({color:0xf5b942,depthTest:false});
 const pines=[];// {m, el, p}
@@ -296,16 +310,18 @@ function moverPines(){if(!pines.length)return;const v=new THREE.Vector3(),r=ren.
 function irPunto(k){const q=PUNTOS[k];let dir=cam.position.clone().sub(orb.target).normalize();if(Math.abs(dir.y)>.8)dir.set(-.4,.4,1).normalize();
   if(q.p.z<-0.3&&dir.z>0)dir.z*=-1;if(q.p.z>0.3&&dir.z<0)dir.z*=-1;volar(q.p.clone().add(dir.multiplyScalar(movil()?14:9)),q.p.clone())}
 function irParte(k){const c=CP[k];if(!c)return;const d=Math.max(7,TP[k]*2.4)*(movil()?1.8:1);let dir=cam.position.clone().sub(orb.target).normalize();if(Math.abs(dir.y)>.8)dir.set(-.4,.4,1).normalize();
-  if(c.z<-0.4&&dir.z>0)dir.z*=-1;if(c.z>0.4&&dir.z<0)dir.z*=-1;volar(c.clone().add(dir.multiplyScalar(d)),c)}
+  if(c.z<-0.4&&dir.z>0)dir.z*=-1;if(c.z>0.4&&dir.z<0)dir.z*=-1;if(/^V[12u]/.test(PARTES[k].k))dir.copy(VENTRAL);volar(c.clone().add(dir.multiplyScalar(d)),c)}
 
 /* ===== Cámara ===== */
 let anim=null;
+const VENTRAL=new THREE.Vector3(.35,-.92,.12).normalize();// piso de la pelvis visto desde abajo
 const INICIO={p:new THREE.Vector3(-14,7,30),t:new THREE.Vector3(0,-2.5,0)};
 function volar(p,t){anim={p0:cam.position.clone(),t0:orb.target.clone(),p:p.clone(),t:t.clone(),s:0}}
 function vistaInicial(){volar(movil()?INICIO.p.clone().multiplyScalar(1.35):INICIO.p,INICIO.t)}
 function irHueso(k){const c=CENTRO[k];if(!c)return;const d=Math.max(9,TAM[k]*2.6)*(movil()?1.8:1);
   let dir=cam.position.clone().sub(orb.target).normalize();if(Math.abs(dir.y)>.8)dir.set(-.4,.4,1).normalize();
   if(c.z<-0.6&&dir.z>0)dir.z*=-1;if(c.z>0.6&&dir.z<0)dir.z*=-1;
+  if(/sinfisis|pubis/.test(HUESOS[k].id))dir.copy(VENTRAL);
   volar(c.clone().add(dir.multiplyScalar(d)),c)}
 const movil=()=>innerWidth<760;
 function encuadre(){cam.aspect=innerWidth/innerHeight;
@@ -335,8 +351,8 @@ function panel(titulo){
   $('#panel').innerHTML=`
    <div class="caja"><div class="prog" id="tit">${titulo}</div><div class="pasos-l" id="barraP"></div><div class="instr" id="instr"></div><div class="btns" id="ops"></div><div class="fb" id="fb"></div></div>
    <div class="caja"><h3 id="infoT">Hueso</h3><div class="tacto" id="info"><span style="color:var(--suave)">Toque un hueso en el esqueleto.</span></div></div>
-   <div class="caja fila"><button class="b" id="bVista">Vista inicial</button><button class="b" id="bRec">Ver reconstruido</button><button class="b" id="salir" style="margin-left:auto">Salir</button></div>`;
-  $('#salir').onclick=menu;$('#bVista').onclick=vistaInicial;$('#bRec').onclick=()=>{verRecon=!verRecon;$('#bRec').classList.toggle('on',verRecon);pintar();if(verRecon)aviso('En morado, las partes que no se conservaron y fueron reconstruidas digitalmente.')};encuadre();
+   <div class="caja fila"><button class="b" id="bRec">Ver partes añadidas</button><button class="b" id="salir" style="margin-left:auto">Salir</button></div>`;
+  $('#salir').onclick=menu;$('#bRec').onclick=()=>{verRecon=!verRecon;$('#bRec').classList.toggle('on',verRecon);pintar();if(verRecon)aviso('En morado: partes que este ejemplar no conservó y se completaron digitalmente.')};encuadre();
 }
 function aviso(t){const a=$('#aviso');a.innerHTML=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',3500)}
 function info(k){const h=HUESOS[k];$('#infoT').textContent=h.n;$('#info').innerHTML=`<span style="color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.08em">${h.g}</span><br>${h.t}`}
@@ -347,17 +363,19 @@ function fb(t,ok){const f=$('#fb');f.className='fb '+(ok?'ok':'mal');f.innerHTML
 function pintarPuntos(){$('#ptos').innerHTML=S&&S.puntos!=null?`${S.puntos}<span>puntos</span>`:''}
 function castigo(n,m){S.puntos=Math.max(0,S.puntos-n);S.errores.push(m);pintarPuntos()}
 function iniciar(m,t){modo=m;$('#menu').style.display='none';S={sim:true,puntos:100,errores:[]};pintarPuntos();limpiar();panel(t);vistaInicial()}
-const VISIBLES=()=>HUESOS.map((h,k)=>k).filter(k=>CENTRO[k]);
-function listaHuesos(cb){const gr={axial:'Esqueleto axial','miembro anterior':'Miembro anterior','miembro posterior':'Miembro posterior'};
+const VISIBLES=()=>HUESOS.map((h,k)=>k).filter(k=>CENTRO[k]&&!HUESOS[k].noEx);
+function listaHuesos(cb){const gr={axial:'Esqueleto axial',pelvis:'Pelvis','miembro anterior':'Miembro anterior','miembro posterior':'Miembro posterior'};
   return Object.entries(gr).map(([g,t])=>`<div class="grupo">${t}</div><div class="lh">`+HUESOS.map((h,k)=>h.g===g?`<button class="b" data-k="${k}">${h.n}</button>`:'').join('')+'</div>').join('')}
 
 /* ===== 1. Explorar ===== */
 function explorar(){
   iniciar('explorar','Explorar el esqueleto');
-  $('#instr').innerHTML='Gire el esqueleto con el dedo y acerque con dos dedos. Toque un hueso, o su nombre en la lista. Las vértebras y costillas se muestran una por una.';
+  $('#instr').innerHTML='Gire el esqueleto con el dedo y acerque con dos dedos. Toque un hueso, o su nombre en la lista. Carpo, pelvis, corvejón, dedos, vértebras y costillas se muestran hueso por hueso.';
   const P2=k=>`<button class="b" data-p="${k}">${PARTES[k].n.replace(' izquierda','').replace(' derecha','').replace('Costilla ','')}</button>`;
   const idx=f=>PARTES.map((q,k)=>k).filter(k=>f(PARTES[k].k));
+  const GR={pelvis:['Pelvis, hueso por hueso',/^V/],carpo:['Huesos del carpo',/^K/],tarso:['Huesos del corvejón (tarso)',/^J/],dedos:['Falanges',/^D/]};
   $('#ops').innerHTML=listaHuesos()
+   +Object.entries(GR).map(([g,[t,r]])=>`<div class="grupo">${t}</div><div class="lh"><button class="b" data-g="${g}">Ver a colores</button>${idx(k=>r.test(k)).map(k=>`<button class="b" data-p="${k}">${PARTES[k].n}</button>`).join('')}</div>`).join('')
    +`<div class="grupo">Vértebras una a una</div><div class="lh">${idx(k=>/^[CTL]\d/.test(k)).map(P2).join('')}</div>`
    +`<div class="grupo">Costillas izquierdas</div><div class="lh">${idx(k=>/^Ri/.test(k)).map(P2).join('')}</div>`
    +`<div class="grupo">Costillas derechas</div><div class="lh">${idx(k=>/^Rd/.test(k)).map(P2).join('')}</div>`
@@ -369,6 +387,15 @@ function explorar(){
   $('#ops').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>ver(+b.dataset.k));
   $('#ops').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>verP(+b.dataset.p));
   $('#ops').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>verQ(+b.dataset.q));
+  const TONOS=[0x4aa8ff,0xf5b942,0x3ecf8e,0xff7a6b,0xb58cff,0x35d0d6];
+  const verG=g=>{limpiar();quitarOn();$('#ops').querySelector(`[data-g="${g}"]`).classList.add('on');const [t,r]=GR[g];const ks=idx(k=>r.test(k));const caja=new THREE.Box3();const ley=[];
+    let c=0;const porHueso={};ks.forEach(k=>{const q=PARTES[k];let tono;if(g==='pelvis'){tono=porHueso[q.b]??(porHueso[q.b]=TONOS[c++%6])}else if(g==='dedos')tono=TONOS[+q.k[2]-1];else tono=TONOS[c++%6];marcas['p'+k]={c:new THREE.Color(tono),t:Infinity};
+      const nom=g==='pelvis'?HUESOS[q.b].n:g==='dedos'?q.n.replace(/ (anterior|posterior)$/,''):q.n;if(!ley.some(x=>x[0]===nom))ley.push([nom,tono]);
+      if(CP[k]&&!(g==='dedos'&&q.k[1]==='P')){const m=TP[k]*.3;caja.expandByPoint(CP[k].clone().addScalar(m));caja.expandByPoint(CP[k].clone().addScalar(-m))}});pintar();
+    $('#infoT').textContent=t;$('#info').innerHTML=ley.map(([n,x])=>`<span style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;background:#${x.toString(16).padStart(6,'0')}"></span>${n}`).join('<br>');
+    const ce=caja.getCenter(new THREE.Vector3()),d=Math.max(4,caja.getSize(new THREE.Vector3()).length()*2)*(movil()?1.7:1);
+    const dir=(g==='pelvis'?VENTRAL.clone():g==='carpo'?new THREE.Vector3(-.8,.15,.75):new THREE.Vector3(-.2,.2,1)).normalize();volar(ce.clone().add(dir.multiplyScalar(d)),ce)};
+  $('#ops').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>verG(b.dataset.g));
   $('#todosP').onclick=()=>{limpiar();quitarOn();$('#todosP').classList.add('on');PUNTOS.forEach((q,k)=>ponPin(k,movil()||/derecha/.test(q.n)?'':q.n.replace(/ \(.*\)/,'').replace(' izquierda','')));vistaInicial();$('#infoT').textContent='Puntos de referencia';$('#info').innerHTML='Puntos óseos que se ven o se palpan en el animal vivo. Toque uno en la lista para ver su descripción.'};
   S.alTocar=k=>{const p=ultimaParte;if(p>=0&&PARTES[p].b===k)verP(p);else ver(k)};
 }
@@ -391,14 +418,14 @@ function identificar(){
 /* ===== 3. Examen ===== */
 function examen(){
   iniciar('examen','Examen');S.sinNombres=true;
-  const vis=mezclar(VISIBLES()),preg=vis.slice(0,12).map((k,j)=>({k,tipo:j%2?'nombrar':'tocar'}));let i=0;
+  const vis=mezclar(VISIBLES()),preg=vis.slice(0,11).map((k,j)=>({k,tipo:j%2?'nombrar':'tocar'}));let i=0;
   {const pk=k=>PARTES.findIndex(q=>q.k===k);const cos=rnd(['Ri','Rd'])+rnd([1,3,6,9,12,13]);const ver=rnd(['C1','C2','C7','T1','T13','L1','L6']);
-   preg.splice(4,0,{tipo:'parte',p:pk(cos),grupo:/^R/});preg.splice(9,0,{tipo:'parte',p:pk(ver),grupo:/^[CTL]\d/});preg.push({tipo:'punto',q:Math.floor(Math.random()*PUNTOS.length)})}
+   preg.splice(4,0,{tipo:'parte',p:pk(cos),grupo:/^R/});preg.push({tipo:'parte',p:pk(rnd(['K1','K2','K3','K4','K5','K6'])),grupo:/^K/});preg.splice(9,0,{tipo:'parte',p:pk(ver),grupo:/^[CTL]\d/});preg.push({tipo:'punto',q:Math.floor(Math.random()*PUNTOS.length)})}
   const sig=()=>{if(i>=preg.length){S.alTocar=null;return resultado('Examen terminado.')}
     limpiar();vistaInicial();barra(preg.length,i);$('#fb').className='fb';$('#infoT').textContent='Hueso';$('#info').innerHTML='<span style="color:var(--suave)">Sin nombres ni ayudas.</span>';
     const p=preg[i];
     if(p.tipo==='parte'||p.tipo==='punto'){S.alTocar=null;let ok,ops,nom;
-      if(p.tipo==='parte'){marcarParte(p.p,AZUL);irParte(p.p);ok=PARTES[p.p].n;const otros=PARTES.filter((q,k)=>k!==p.p&&p.grupo.test(q.k)&&(!/^R/.test(q.k)||q.k[1]===PARTES[p.p].k[1])).map(q=>q.n);ops=mezclar([ok].concat(mezclar(otros).slice(0,3)));nom='¿Qué '+(/^R/.test(PARTES[p.p].k)?'costilla':'vértebra')+' está resaltada en azul?'}
+      if(p.tipo==='parte'){marcarParte(p.p,AZUL);irParte(p.p);ok=PARTES[p.p].n;const otros=PARTES.filter((q,k)=>k!==p.p&&p.grupo.test(q.k)&&(!/^R/.test(q.k)||q.k[1]===PARTES[p.p].k[1])).map(q=>q.n);ops=mezclar([ok].concat(mezclar(otros).slice(0,3)));nom=/^K/.test(PARTES[p.p].k)?'¿Qué hueso del carpo está resaltado en azul?':'¿Qué '+(/^R/.test(PARTES[p.p].k)?'costilla':'vértebra')+' está resaltada en azul?'}
       else{ponPin(p.q,'?');irPunto(p.q);ok=PUNTOS[p.q].n;ops=mezclar([ok].concat(mezclar(PUNTOS.filter((q,k)=>k!==p.q&&q.n.split(' ')[0]!==ok.split(' ')[0]).map(q=>q.n)).slice(0,3)));nom='¿Cómo se llama el punto marcado en amarillo?'}
       $('#instr').innerHTML=`Pregunta ${i+1} de ${preg.length}. ${nom}`;
       $('#ops').innerHTML=ops.map((t,j)=>`<button class="b" data-j="${j}">${t}</button>`).join('');
@@ -446,11 +473,11 @@ function comparar(){
   const cargando=()=>{$('#infoT').textContent='Cargando…';$('#info').innerHTML='<span style="color:var(--suave)">Descargando el modelo 3D…</span>'};
   const verE=k=>{pinta('e'+k);quitarOtro();limpiar();const E=ESPECIES[k];
     const fin=()=>{$('#infoT').textContent=E.n;$('#info').innerHTML=E.t+(E.cr?`<br><span class="mini">Modelo 3D: ${E.cr}.</span>`:'');vistaInicial()};
-    if(!E.e)return fin();cargando();cargarOtro(E.e).then(m=>{if(modo!=='comparar')return;quitarOtro();otro=m;m.position.set(1,-11.1,0);esc.add(m);malla.visible=false;fin()}).catch(()=>{$('#info').textContent='No se pudo cargar el modelo.'})};
+    if(!E.e)return fin();cargando();cargarOtro(E.e).then(m=>{if(modo!=='comparar')return;quitarOtro();otro=m;m.position.set(1,-10.78,0);esc.add(m);malla.visible=false;fin()}).catch(()=>{$('#info').textContent='No se pudo cargar el modelo.'})};
   const verC=k=>{pinta('c'+k);quitarOtro();limpiar();const C=CRANEOS[k];
     const fin=()=>{$('#infoT').textContent='Cráneo: '+C.n;$('#info').innerHTML=C.t+(C.e?`<br><span class="mini">${CRED_CR}</span>`:'')};
     if(!C.e){marcar(0,AZUL);irHueso(0);return fin()}
-    cargando();cargarOtro(C.e).then(m=>{if(modo!=='comparar')return;quitarOtro();otro=m;m.position.set(0,-11.1,0);esc.add(m);malla.visible=false;volar(new THREE.Vector3(-10,-3,(movil()?30:20)),new THREE.Vector3(0,-7.5,0));fin()}).catch(()=>{$('#info').textContent='No se pudo cargar el modelo.'})};
+    cargando();cargarOtro(C.e).then(m=>{if(modo!=='comparar')return;quitarOtro();otro=m;m.position.set(0,-10.78,0);esc.add(m);malla.visible=false;volar(new THREE.Vector3(-10,-3,(movil()?30:20)),new THREE.Vector3(0,-7.5,0));fin()}).catch(()=>{$('#info').textContent='No se pudo cargar el modelo.'})};
   verE('bovino');
 }
 
@@ -478,7 +505,7 @@ function menu(){
     <button class="tarj" data-m="examen"><div class="n">3</div><h3>Examen</h3><p>Quince preguntas sin ayudas: huesos, costillas, vértebras y puntos de referencia.</p></button>
     <button class="tarj" data-m="comparar"><div class="n">4</div><h3>Comparar especies</h3><p>Bovino frente a caballo, perro y gato: esqueleto, cráneo y fórmula vertebral.</p></button>
    </div>
-   <p class="cred">Modelo 3D: «Skelet jonge koe | skeleton young cow (800-1000)», Archeologiemuseum Huis van Hilde, modelado por Kees Zwaan (Sketchfab, licencia CC BY-SA 4.0). Novilla de 1,5 a 2 años hallada en Wijk aan Zee en 1970 (colección PNH 11492-01); ejemplar arqueológico: las cañas de los miembros anteriores, el antebrazo derecho y el pie anterior izquierdo, que no se conservaron, fueron reconstruidos digitalmente (botón «Ver reconstruido»). Comparación: «Horse Skeleton», SA Anatomy; «Feline Skeleton Dec», westerly; cráneos de caballo, perro y gato montés de The University of Edinburgh Open.Ed (todos en Sketchfab, CC BY 4.0). Vértebras y costillas numeradas sobre este ejemplar; fórmulas vertebrales según la tabla de mamíferos domésticos de Ferat-Postolache y col. publicada en PMC (PMC11148713). Simulador educativo de SkyNet Genesis para POLIANDES. soporte@skynetgenesis.com</p></div>`;
+   <p class="cred">Modelo 3D: «Skelet jonge koe | skeleton young cow (800-1000)», Archeologiemuseum Huis van Hilde, modelado por Kees Zwaan (Sketchfab, licencia CC BY-SA 4.0). Novilla de 1,5 a 2 años hallada en Wijk aan Zee en 1970 (colección PNH 11492-01); ejemplar arqueológico. Lo que no conservó se completó digitalmente y se ve en morado con el botón «Ver partes añadidas»: carpos, cañas anteriores, antebrazo derecho y parte del húmero derecho, pie anterior izquierdo, pie posterior derecho, calcáneo izquierdo, el puente de la sínfisis púbica y casi toda la cola. Los carpos se modelaron según la descripción anatómica de Large Animal Anatomy (University of Minnesota) y BMC Veterinary Research 2022 (10.1186/s12917-022-03346-w). Esta versión modificada del esqueleto conserva la licencia CC BY-SA 4.0. Comparación: «Horse Skeleton», SA Anatomy; «Feline Skeleton Dec», westerly; cráneos de caballo, perro y gato montés de The University of Edinburgh Open.Ed (todos en Sketchfab, CC BY 4.0). Vértebras y costillas numeradas sobre este ejemplar; fórmulas vertebrales según la tabla de mamíferos domésticos de Ferat-Postolache y col. publicada en PMC (PMC11148713). Simulador educativo de SkyNet Genesis para POLIANDES. soporte@skynetgenesis.com</p></div>`;
   m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ABRIR[b.dataset.m]());
 }
 
@@ -489,7 +516,7 @@ function bucle(){requestAnimationFrame(bucle);const dt=Math.min(reloj.getDelta()
   else if((!S||!S.sim)&&!window.__quieto){orb.autoRotate=true;orb.autoRotateSpeed=.6}
   if(S&&S.sim)orb.autoRotate=false;
   let cambio=false;for(const k in marcas){const m=marcas[k];if(m.t!==Infinity){m.t-=dt;if(m.t<=0){delete marcas[k];cambio=true}}}if(cambio)pintar();
-  orb.update();moverPines();ren.render(esc,cam)}
+  orb.update();frontal.position.copy(cam.position);frontal.target.position.copy(orb.target);{const e=cam.position.y-orb.target.y,l=cam.position.distanceTo(orb.target);frontal.intensity=Math.max(0,-e/l)*3.2}moverPines();ren.render(esc,cam)}
 function puntoDe(k){const P=geo.attributes.position,v=new THREE.Vector3(),r=ren.domElement.getBoundingClientRect();
   for(let i=0;i<P.count;i+=97){if(idV[i]!==k)continue;v.fromBufferAttribute(P,i).project(cam);if(Math.abs(v.x)>.95||Math.abs(v.y)>.95)continue;
     const x=(v.x+1)/2*r.width+r.left,y=(1-v.y)/2*r.height+r.top;if(huesoEn({clientX:x,clientY:y})===k)return [x,y]}return null}
