@@ -244,7 +244,7 @@ const piso=new THREE.Mesh(new THREE.CircleGeometry(26,64),new THREE.MeshStandard
 const anillo=new THREE.Mesh(new THREE.RingGeometry(25.6,26,96),new THREE.MeshBasicMaterial({color:0x2f5b8a}));anillo.rotation.x=-Math.PI/2;anillo.position.y=-10.76;esc.add(anillo);
 
 /* ===== Esqueleto ===== */
-let malla=null,geo=null,idV=null,colBase=null,colAttr=null,CENTRO=[],TAM=[],recon=null,verRecon=false,subV=null,ultimaParte=-1;
+let malla=null,geo=null,idV=null,colBase=null,colAttr=null,CENTRO=[],TAM=[],recon=null,subV=null,ultimaParte=-1;
 const PARTES=partes(),CP=[],TP=[],PUNTOS=[];
 const VACIO=-1;
 // Los modelos llegan del servidor solo con cuenta activa (cuenta.js define __modelo); sin él se leen de la carpeta
@@ -282,7 +282,6 @@ function marcar(k,color,seg=Infinity){if(k<0)return;marcas[k]={c:new THREE.Color
 function marcarParte(p,color,seg=Infinity){if(p<0)return;marcas['p'+p]={c:new THREE.Color(color),t:seg};pintar()}
 function limpiar(){marcas={};ocultarPines();pintar()}
 function pintar(){const a=colAttr.array,n=a.length/3;a.set(colBase);
-  if(verRecon&&recon){for(let i=0;i<n;i++)if(recon[i]>.5){a[3*i]=a[3*i]*.4+.55;a[3*i+1]=a[3*i+1]*.4+.25;a[3*i+2]=a[3*i+2]*.4+.75}}
   const ks=Object.keys(marcas);if(ks.length){for(let i=0;i<n;i++){const m=marcas[idV[i]]||marcas['p'+subV[i]];if(m){a[3*i]=a[3*i]*.35+m.c.r*.65;a[3*i+1]=a[3*i+1]*.35+m.c.g*.65;a[3*i+2]=a[3*i+2]*.35+m.c.b*.65}}}
   colAttr.needsUpdate=true}
 const VERDE=0x3ecf8e,ROJO=0xff5a5a,AZUL=0x4aa8ff,ORO=0xf5b942;
@@ -351,8 +350,8 @@ function panel(titulo){
   $('#panel').innerHTML=`
    <div class="caja"><div class="prog" id="tit">${titulo}</div><div class="pasos-l" id="barraP"></div><div class="instr" id="instr"></div><div class="btns" id="ops"></div><div class="fb" id="fb"></div></div>
    <div class="caja"><h3 id="infoT">Hueso</h3><div class="tacto" id="info"><span style="color:var(--suave)">Toque un hueso en el esqueleto.</span></div></div>
-   <div class="caja fila"><button class="b" id="bRec">Ver partes añadidas</button><button class="b" id="salir" style="margin-left:auto">Salir</button></div>`;
-  $('#salir').onclick=menu;$('#bRec').onclick=()=>{verRecon=!verRecon;$('#bRec').classList.toggle('on',verRecon);pintar();if(verRecon)aviso('En morado: partes que este ejemplar no conservó y se completaron digitalmente.')};encuadre();
+   <div class="caja fila"><button class="b" id="salir" style="margin-left:auto">Salir</button></div>`;
+  $('#salir').onclick=menu;encuadre();
 }
 function aviso(t){const a=$('#aviso');a.innerHTML=t;a.style.display='block';clearTimeout(aviso.t);aviso.t=setTimeout(()=>a.style.display='none',3500)}
 function info(k){const h=HUESOS[k];$('#infoT').textContent=h.n;$('#info').innerHTML=`<span style="color:var(--suave);font-size:12px;text-transform:uppercase;letter-spacing:.08em">${h.g}</span><br>${h.t}`}
@@ -505,7 +504,7 @@ function menu(){
     <button class="tarj" data-m="examen"><div class="n">3</div><h3>Examen</h3><p>Quince preguntas sin ayudas: huesos, costillas, vértebras y puntos de referencia.</p></button>
     <button class="tarj" data-m="comparar"><div class="n">4</div><h3>Comparar especies</h3><p>Bovino frente a caballo, perro y gato: esqueleto, cráneo y fórmula vertebral.</p></button>
    </div>
-   <p class="cred">Modelo 3D: «Skelet jonge koe | skeleton young cow (800-1000)», Archeologiemuseum Huis van Hilde, modelado por Kees Zwaan (Sketchfab, licencia CC BY-SA 4.0). Novilla de 1,5 a 2 años hallada en Wijk aan Zee en 1970 (colección PNH 11492-01); ejemplar arqueológico. Lo que no conservó se completó digitalmente y se ve en morado con el botón «Ver partes añadidas»: carpos, cañas anteriores, antebrazo derecho y parte del húmero derecho, pie anterior izquierdo, pie posterior derecho, calcáneo izquierdo, el puente de la sínfisis púbica y casi toda la cola. Los carpos se modelaron según la descripción anatómica de Large Animal Anatomy (University of Minnesota) y BMC Veterinary Research 2022 (10.1186/s12917-022-03346-w). Esta versión modificada del esqueleto conserva la licencia CC BY-SA 4.0. Comparación: «Horse Skeleton», SA Anatomy; «Feline Skeleton Dec», westerly; cráneos de caballo, perro y gato montés de The University of Edinburgh Open.Ed (todos en Sketchfab, CC BY 4.0). Vértebras y costillas numeradas sobre este ejemplar; fórmulas vertebrales según la tabla de mamíferos domésticos de Ferat-Postolache y col. publicada en PMC (PMC11148713). Simulador educativo de SkyNet Genesis para POLIANDES. soporte@skynetgenesis.com</p></div>`;
+   <p class="cred">Modelo 3D: «Skelet jonge koe | skeleton young cow (800-1000)», Archeologiemuseum Huis van Hilde, modelado por Kees Zwaan (Sketchfab, licencia CC BY-SA 4.0). Novilla de 1,5 a 2 años hallada en Wijk aan Zee en 1970 (colección PNH 11492-01); ejemplar arqueológico. Lo que no conservó se completó digitalmente: carpos, cañas anteriores, antebrazo derecho y parte del húmero derecho, pie anterior izquierdo, pie posterior derecho, calcáneo izquierdo, el puente de la sínfisis púbica y casi toda la cola. Los carpos se modelaron según la descripción anatómica de Large Animal Anatomy (University of Minnesota) y BMC Veterinary Research 2022 (10.1186/s12917-022-03346-w). Esta versión modificada del esqueleto conserva la licencia CC BY-SA 4.0. Comparación: «Horse Skeleton», SA Anatomy; «Feline Skeleton Dec», westerly; cráneos de caballo, perro y gato montés de The University of Edinburgh Open.Ed (todos en Sketchfab, CC BY 4.0). Vértebras y costillas numeradas sobre este ejemplar; fórmulas vertebrales según la tabla de mamíferos domésticos de Ferat-Postolache y col. publicada en PMC (PMC11148713). Simulador educativo de SkyNet Genesis para POLIANDES. soporte@skynetgenesis.com</p></div>`;
   m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>ABRIR[b.dataset.m]());
 }
 
