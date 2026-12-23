@@ -69,6 +69,10 @@ function css(){if(document.getElementById("css-cv27"))return;var s=document.crea
 "html.m2 nav.menu .dd.der{order:-1;margin-bottom:6px}html.m2 nav.menu .dd>button.cta,html.m2 nav.menu .dd>button.cv27{margin:0;width:100%;text-align:left}html.m2 #dd-cv27{order:-2;margin-bottom:6px}@media(max-width:1180px){#dd-cv27{order:-2;margin-bottom:6px}nav.menu .dd>button.cv27{margin:0;width:100%;text-align:left}#dd-cv27 .sub a small{color:rgba(255,255,255,.75)}}";
 document.head.appendChild(s)}
 function poner(){var m=document.getElementById("menu");if(!m||document.getElementById("dd-cv27"))return;
+var der=m.querySelector(".dd.der");if(der){var bt=der.querySelector("button");if(bt)bt.textContent="Funcionarios ▾";
+[].slice.call(der.querySelectorAll(".sub a")).forEach(function(a){var h=a.getAttribute("href")||"";if(!/ingreso=|agenda-ia|funcionarios\.html/.test(h))a.remove()});
+var fd=der.querySelector('a[href*="ingreso="] b');if(fd)fd.textContent="Entrar a AcademIA (docentes y funcionarios)"}
+[].slice.call(m.querySelectorAll('.dd:not(.der) .sub a[href$="?portal=poliandes"]')).forEach(function(a){if(/Portal del estudiante/.test(a.textContent))a.textContent="Campus Virtual 2027 · Portal del estudiante"});
 var sal=m.querySelector(':scope>a[href="/profesionales-salud.html"]'),of=m.querySelector(".dd .sub");if(sal&&of){sal.remove();of.insertAdjacentHTML("beforeend",'<a href="/profesionales-salud.html">Cursos de salud</a>')}
 var adm=document.getElementById("dd-adm"),bib=document.getElementById("dd-bib");if(adm&&bib)m.insertBefore(adm,m.querySelector(".dd.der"));
 m.querySelector(".dd.der").insertAdjacentHTML("beforebegin",'<div class="dd" id="dd-cv27"><button class="cv27">Campus Virtual 27 ▾</button><div class="sub">'+
