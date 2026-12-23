@@ -1,5 +1,5 @@
 /* Entrada con cuenta y pago anual. Mismo servidor y cuentas de los simuladores de maquinaria */
-(()=>{const API=document.querySelector('meta[name="mc-api"]')?.content;if(!API)return;window.__espera=1;const V='24';
+(()=>{const API=document.querySelector('meta[name="mc-api"]')?.content;if(!API)return;window.__espera=1;const V='25';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),COP=n=>'$'+n.toLocaleString('es-CO'),fmtH=s=>{const m=Math.floor(s/60);return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`;};
 const URLA=location.origin+location.pathname,ANO=25000,fmtD=d=>new Date(d).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'});let S=null,dentro=false;
 document.head.insertAdjacentHTML('beforeend',`<style>#pue{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 50% 30%,#fff,#e6eff8 70%,#cfdeec)}#pue .c{background:#fff;border:1px solid var(--bd);border-radius:22px;box-shadow:0 14px 44px rgba(11,60,110,.16);padding:28px;width:min(460px,100%)}
