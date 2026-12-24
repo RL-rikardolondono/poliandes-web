@@ -1,5 +1,5 @@
 // Qué pasa en la empresa con cada ejercicio: dónde se atiende, quién llega y qué se mueve al responder bien. Los cálculos y la nota los lleva app.js con el servidor.
-import * as F from './local.js?v=1';
+import * as F from './local.js?v=2';
 const { anda, pausa, mira, vista, V3, cam, ritmo } = F;
 const pesos = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CO');
 const LG = {
@@ -84,4 +84,4 @@ const F3 = window.F3 = {
   salta() { ritmo.k = 14; }, foco() {},
   margen(x, y) { vista.off = [x, y]; F.api.lento = !!(x || y); }, pausa(b) { F.api.pausa = b; if (!b) F.mide(); }, mide: F.mide, mal() { nota(190, .3, .18, 0, 'triangle'); }, get mudo() { return mudo; }, sonido() { mudo = !mudo; if (g0) g0.gain.value = mudo ? 0 : .45; try { localStorage.setItem('nl-mudo', mudo ? '1' : ''); } catch (e) {} return mudo; }, E, LG, F
 };
-(async () => { try { P = await F.carga(); coloca(); mira(...LG.general, 0); F.arranca(); F3.activo = true; listo(true); } catch (e) { console.warn('3D', e); listo(false); } })();
+(async () => { try { P = await F.carga(); coloca(); mira(...LG.general, 0); await F.prepara(); F.arranca(); F3.activo = true; listo(true); } catch (e) { console.warn('3D', e); listo(false); } })();
