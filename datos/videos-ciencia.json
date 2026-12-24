@@ -1,4 +1,7 @@
 [
+  {"id": "gram", "titulo": "Por qué unas bacterias se ven moradas y otras rosadas", "tema": "Microbiología", "texto": "La tinción de Gram revela cómo es la pared.", "dur": "0:32", "img": "/img/ciencia/gram.jpg", "youtube": "", "mp4": "/videos/gram.mp4"},
+  {"id": "biofilm", "titulo": "Por qué un biofilm resiste al antibiótico", "tema": "Microbiología", "texto": "Bacterias que construyen una ciudad y se esconden dentro.", "dur": "0:33", "img": "/img/ciencia/biofilm.jpg", "youtube": "", "mp4": "/videos/biofilm.mp4"},
+  {"id": "reflejo-pupilar", "titulo": "Por qué se cierran las dos pupilas", "tema": "Semiología", "texto": "Se ilumina un ojo y responden los dos.", "dur": "0:34", "img": "/img/ciencia/reflejo-pupilar.jpg", "youtube": "", "mp4": "/videos/reflejo-pupilar.mp4"},
   {"id": "pulso", "titulo": "Qué se siente al tomar el pulso", "tema": "Semiología", "texto": "Una onda de presión que corre por la arteria.", "dur": "0:30", "img": "/img/ciencia/pulso.jpg", "youtube": "", "mp4": "/videos/pulso.mp4"},
   {"id": "crepitaciones", "titulo": "Qué suena en un pulmón enfermo", "tema": "Semiología", "texto": "Crepitaciones, sibilancias y silencio: tres pistas distintas.", "dur": "0:30", "img": "/img/ciencia/crepitaciones.jpg", "youtube": "", "mp4": "/videos/crepitaciones.mp4"},
   {"id": "color-encias", "titulo": "Lo que dice el color de las encías", "tema": "Semiología", "texto": "Rosada, pálida, azulada, amarilla o roja: cada color cuenta algo.", "dur": "0:28", "img": "/img/ciencia/color-encias.jpg", "youtube": "", "mp4": "/videos/color-encias.mp4"},
