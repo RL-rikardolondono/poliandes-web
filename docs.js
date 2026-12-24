@@ -61,7 +61,7 @@ var A="https://academia-etdh.skynetgenesis.com/";
 function css(){if(document.getElementById("css-cv27"))return;var s=document.createElement("style");s.id="css-cv27";s.textContent=
 "nav.menu .dd>button.cv27{background:#FFC83D;color:#16263F;font-weight:700}"+
 "nav.menu .dd>button.cv27:hover{background:#FFC83D;filter:brightness(1.06)}"+
-"#dd-cv27 .sub a small{display:block;font-size:.78rem;color:var(--suave);font-weight:400}"+
+"#menu .sub a[data-crono] small{display:block;font-size:.78rem;color:var(--suave);font-weight:400}#dd-cv27 .sub a small{display:block;font-size:.78rem;color:var(--suave);font-weight:400}"+
 "header.top .wrap{max-width:100%}"+
 "html.m1 nav.menu>a,html.m1 nav.menu .dd>button{padding:9px 5px;font-size:.8rem}html.m1 .marca{font-size:1.05rem}html.m1 .marca small{font-size:.6rem}"+
 "html.m2 .hamb{display:block}html.m2 nav.menu{display:none;position:absolute;top:64px;left:0;right:0;background:var(--azul);flex-direction:column;align-items:stretch;padding:8px 16px 16px;max-height:calc(100vh - 64px);overflow:auto}"+
@@ -72,6 +72,8 @@ function poner(){var m=document.getElementById("menu");if(!m||document.getElemen
 var der=m.querySelector(".dd.der");if(der){var bt=der.querySelector("button");if(bt)bt.textContent="Funcionarios ▾";
 [].slice.call(der.querySelectorAll(".sub a")).forEach(function(a){var h=a.getAttribute("href")||"";if(!/ingreso=|agenda-ia|funcionarios\.html/.test(h))a.remove()});
 var fd=der.querySelector('a[href*="ingreso="] b');if(fd)fd.textContent="Entrar a AcademIA (docentes y funcionarios)"}
+var CRONO='/documentos/calendario/Cronograma%20acad%C3%A9mico%20POLIANDES%202027.pdf',cl='<a data-crono="1" href="'+CRONO+'" target="_blank" rel="noopener"><b>📅 Cronograma académico 2027</b><small>PDF · fechas de todo el año</small></a>';
+[].slice.call(m.querySelectorAll('.dd')).forEach(function(dd){var b=dd.querySelector('button'),sb=dd.querySelector('.sub');if(!b||!sb||sb.querySelector('[data-crono]'))return;if(/^(Estudiantes|Funcionarios|Administrativo)/.test(b.textContent.trim()))sb.insertAdjacentHTML('afterbegin',cl)});
 [].slice.call(m.querySelectorAll('.dd:not(.der) .sub a[href$="?portal=poliandes"]')).forEach(function(a){if(/Portal del estudiante/.test(a.textContent))a.textContent="Campus Virtual 2027 · Portal del estudiante"});
 var sal=m.querySelector(':scope>a[href="/profesionales-salud.html"]'),of=m.querySelector(".dd .sub");if(sal&&of){sal.remove();of.insertAdjacentHTML("beforeend",'<a href="/profesionales-salud.html">Cursos de salud</a>')}
 var adm=document.getElementById("dd-adm"),bib=document.getElementById("dd-bib");if(adm&&bib)m.insertBefore(adm,m.querySelector(".dd.der"));
