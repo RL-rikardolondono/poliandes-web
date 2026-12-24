@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<meta name="description" content="Simulador de auscultación veterinaria: corazón, pulmón y abdomen de perro, gato, caballo y bovino, con 46 casos clínicos.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Auscultación Veterinaria</title>
+<meta name="color-scheme" content="light only">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--tx:#1b2430;--mu:#5b6675;--bo:#dfe4ea;--bg:#f4f6f9;--ok:#1b8a4c;--er:#c62828;--wa:#b26a00}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
+button,select,input{font:inherit;color:var(--tx);background:#fff;-webkit-appearance:none;appearance:none}
+input[type=range]{-webkit-appearance:auto;appearance:auto;accent-color:var(--ac);background:transparent;height:24px}
+#lienzo{position:relative;transform-origin:0 0;will-change:transform}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;z-index:2}
+#zoom button{width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.7);background:rgba(11,42,74,.78);color:#fff;font-size:18px;line-height:1;cursor:pointer;padding:0}
+header{background:var(--az);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
+header .sub{opacity:.75;font-size:13px}
+nav.tabs{display:flex;gap:4px;margin-left:auto}
+nav.tabs button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+nav.tabs button.on{background:#fff;color:var(--az);border-color:#fff}
+main{max-width:1240px;margin:0 auto;padding:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar label{font-size:12px;color:var(--mu);display:flex;flex-direction:column;gap:3px}
+select{border:1px solid var(--bo);border-radius:9px;padding:7px 30px 7px 10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6675' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;min-width:120px;color:var(--tx)}
+.seg{display:inline-flex;border:1px solid var(--bo);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;cursor:pointer;color:var(--tx)}
+.seg button.on{background:var(--ac);color:#fff}
+.btn{border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;font-weight:550}
+.btn.sec{background:#fff;color:var(--ac)}
+.btn:disabled{opacity:.5;cursor:default}
+#escena{position:relative;width:100%;border-radius:12px;overflow:hidden;background:#dde3ea;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#foto{display:block;width:100%;height:auto;pointer-events:none}
+#escena.der #foto{transform:scaleX(-1)}
+#guias{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#steto{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;pointer-events:none;display:none;filter:drop-shadow(0 2px 4px rgba(0,0,0,.45))}
+#lado{position:absolute;left:10px;top:10px;background:rgba(11,42,74,.85);color:#fff;font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none}
+#zona{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.92);color:var(--tx);font-size:12px;padding:4px 10px;border-radius:999px;pointer-events:none;max-width:60%}
+#aviso{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:rgba(11,42,74,.88);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;pointer-events:none;white-space:nowrap}
+#osc{width:100%;height:90px;display:block;background:#0e1b2b;border-radius:10px;margin-top:10px}
+.mini{font-size:12px;color:var(--mu)}
+h2{font-size:17px;margin:0 0 6px}
+h3{font-size:15px;margin:14px 0 6px}
+.hist{background:#f7f9fc;border:1px solid var(--bo);border-radius:10px;padding:10px;margin:8px 0}
+.q{border-top:1px solid var(--bo);padding:10px 0}
+.q b{display:block;margin-bottom:6px;font-weight:600}
+.ops{display:flex;flex-wrap:wrap;gap:6px}
+.op{border:1px solid var(--bo);border-radius:9px;padding:6px 10px;cursor:pointer;background:#fff;color:var(--tx);text-align:left}
+.op.on{border-color:var(--ac);background:#e8f0fc}
+.op.bien{border-color:var(--ok);background:#e6f4ec}
+.op.mal{border-color:var(--er);background:#fdecec}
+input[type=number]{border:1px solid var(--bo);border-radius:9px;padding:7px 10px;width:110px;background:#fff;color:var(--tx)}
+.res{border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
+.res.ok{background:#e6f4ec;border:1px solid #b9dfc8}
+.res.no{background:#fdf2e3;border:1px solid #f0d6ad}
+.chip{display:inline-block;background:#eef2f7;border-radius:999px;padding:2px 9px;font-size:12px;margin:2px 4px 2px 0}
+.oculto{display:none!important}
+.guia h3{margin-top:18px}
+.guia p{margin:4px 0 8px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lista .card{padding:12px}
+.cont{font-variant-numeric:tabular-nums;font-size:28px;font-weight:650;color:var(--az)}
+footer{max-width:1240px;margin:0 auto;padding:6px 14px 30px;color:var(--mu);font-size:12px}
+#cargando{position:fixed;inset:0;background:rgba(244,246,249,.9);display:flex;align-items:center;justify-content:center;z-index:50;font-size:15px;color:var(--az)}
+.bigplay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(11,42,74,.35);z-index:3}
+.bigplay button{font-size:16px;padding:12px 20px;border-radius:999px;border:0;background:#fff;color:var(--az);font-weight:650;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+header{position:relative}#cta{margin-left:auto;border:1px solid #fff;background:#fff;color:#253B80;border-radius:18px;padding:7px 14px;font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#253B80;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<header id="top">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></svg>
+  <div><h1>Auscultación Veterinaria</h1><div class="sub">Corazón, pulmón y abdomen en perro, gato, caballo y bovino</div></div>
+  <nav class="tabs"><button data-tab="practica" class="on">Práctica</button><button data-tab="examen">Examen</button><button data-tab="guia">Guía</button><button data-tab="creditos">Créditos</button></nav>
+</header>
+<main>
+<section id="t-practica">
+  <div class="grid">
+    <div>
+      <div class="card">
+        <div class="bar">
+          <label>Especie<select id="selEsp"></select></label>
+          <label>Caso<select id="selCaso"></select></label>
+          <label>Lado<span class="seg" id="segLado"><button data-v="I" class="on">Izquierdo</button><button data-v="D">Derecho</button></span></label>
+          <label>Cabeza del fonendo<span class="seg" id="segCab"><button data-v="dia" class="on">Diafragma</button><button data-v="cam">Campana</button></span></label>
+        </div>
+        <div id="escena">
+          <div id="lienzo"><img id="foto" alt="Animal de perfil">
+          <svg id="guias" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+          <svg id="steto" viewBox="0 0 64 64"><circle cx="32" cy="32" r="22" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3"/><circle cx="32" cy="32" r="15" fill="none" stroke="#0b2a4a" stroke-width="2.5"/><circle cx="32" cy="32" r="3" fill="#0b2a4a"/></svg></div>
+          <div id="zoom"><button data-z="izq" aria-label="Mover a la izquierda">‹</button><button data-z="der" aria-label="Mover a la derecha">›</button><button data-z="arr" aria-label="Mover arriba">˄</button><button data-z="aba" aria-label="Mover abajo">˅</button><button data-z="mas" aria-label="Ampliar">+</button><button data-z="men" aria-label="Reducir">−</button></div>
+          <div id="lado">Lado izquierdo</div>
+          <div id="zona" class="oculto"></div>
+          <div id="aviso">Toque o arrastre sobre el animal para auscultar</div>
+          <div class="bigplay" id="bigplay"><button id="btnIniciar">Activar el sonido</button></div>
+        </div>
+        <canvas id="osc" width="900" height="90"></canvas>
+        <div class="bar" style="margin-top:10px">
+          <label><span>Guías anatómicas</span><span class="seg" id="segGuia"><button data-v="1" class="on">Ver</button><button data-v="0">Ocultar</button></span></label>
+          <label>Volumen<input id="vol" type="range" min="0" max="100" value="80" style="width:120px"></label>
+          <button class="btn sec" id="btnPercutir" title="Golpe con el dedo mientras ausculta">Percutir aquí</button>
+          <button class="btn sec oculto" id="btnPurr">Detener el ronroneo</button>
+          <button class="btn sec" id="btnRetirar">Retirar el fonendo</button>
+        </div>
+        <div class="mini">Use audífonos: los ruidos cardiacos son muy graves y el parlante del teléfono no los reproduce bien. El diafragma resalta los tonos agudos (soplos, crepitantes, sibilancias); la campana, los graves (tercer y cuarto ruido, galopes).</div>
+      </div>
+    </div>
+    <div>
+      <div class="card" id="panelCaso"></div>
+    </div>
+  </div>
+</section>
+
+<section id="t-examen" class="oculto">
+  <div class="card" id="panelExamen"></div>
+</section>
+
+<section id="t-guia" class="oculto">
+  <div class="card guia" id="panelGuia"></div>
+</section>
+
+<section id="t-creditos" class="oculto">
+  <div class="card guia">
+    <h2>Créditos</h2>
+    <p><b>Fotografías</b> (Wikimedia Commons, licencias libres; se muestran reflejadas para ver el lado izquierdo):</p>
+    <ul>
+      <li>Perro: «German-shepherd-4055031920.jpg», Hans Kemperman, CC0.</li>
+      <li>Gato: «Kanaani cat Haifa full body profile Brooklyn 2025», KanaaniStudies, CC BY-SA 4.0.</li>
+      <li>Caballo: «Red roan Quarter Horse», Betty Wills (Atsme), CC BY-SA 4.0.</li>
+      <li>Bovino: «Cow female black white», Keith Weller / USDA, dominio público.</li>
+    </ul>
+    <p><b>Fotografías de los pacientes de cada caso</b> (Wikimedia Commons; algunas recortadas o reflejadas):</p><ul id="credPac"></ul>
+    <p><b>Sonidos:</b> los genera el propio simulador en su teléfono o computador, con un motor acústico que reproduce los patrones de tiempo, tono e intensidad descritos en la semiología veterinaria (frecuencias de cada especie, soplos, galopes, arritmias, crepitantes, sibilancias, estridor, roce pleural, borborigmos, contracciones ruminales y ping). No son grabaciones de pacientes.</p>
+    <p><b>Focos y campos de auscultación:</b> ubicación aproximada para fines de entrenamiento. Los casos son ficticios.</p>
+    <p class="mini">POLIANDES · Desarrollado por SkyNet Genesis · Soporte: soporte@skynetgenesis.com</p>
+  </div>
+</section>
+</main>
+<footer>Material de entrenamiento. No reemplaza la práctica clínica supervisada.</footer>
+<div id="cargando" class="oculto">Preparando los sonidos…</div>
+<script src="especies.js?v=1"></script>
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script src="motor.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const ESP=window.ESPECIES;let CASOS=window.CASOS||[];
+const NOM={P:'Pulmonar (izq.)',A:'Aórtico (izq.)',M:'Mitral (izq.)',T:'Tricuspídeo (der.)'};
+let esp='perro',caso=null,lado='I',cab='dia',guias=true,purrOn=true;
+let ctx=null,nodos={},fuentes=[],master,filtro,analizador,comp,listo=false,generando=false;
+let pos=null,ultimo=null,velo=0;
+function geo(){const b=ESP[esp];const x=caso&&window.GEO&&GEO[caso.id];return x?Object.assign({},b,x):Object.assign({k:1},b);}
+const estadoCaso={}; // respuestas de práctica
+
+function shuffle(a,seed){const r=MOTOR.rng(seed||Math.floor(Math.random()*1e9));a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+// ---------- geometría ----------
+function dentro(p,pol){let c=false;for(let i=0,j=pol.length-1;i<pol.length;j=i++){const a=pol[i],b=pol[j];if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])c=!c;}return c;}
+function dSeg(p,a,b,ar){const ax=a[0],ay=a[1]*ar,bx=b[0],by=b[1]*ar,px=p[0],py=p[1]*ar;const dx=bx-ax,dy=by-ay;let t=((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(px-ax-t*dx,py-ay-t*dy);}
+function dPol(p,pol,ar){let m=1e9;for(let i=0;i<pol.length;i++)m=Math.min(m,dSeg(p,pol[i],pol[(i+1)%pol.length],ar));return m;}
+function d(p,q,ar){return Math.hypot(p[0]-q[0],(p[1]-q[1])*ar);}
+const g=(x,s)=>Math.exp(-x*x/(2*s*s));
+const sm=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t);};
+function mascara(p,pol,ar,borde){if(dentro(p,pol))return 1;return Math.exp(-dPol(p,pol,ar)/(borde||1.6));}
+function zona(z,p,pol){const xs=pol.map(q=>q[0]),ys=pol.map(q=>q[1]);const u=(p[0]-Math.min(...xs))/(Math.max(...xs)-Math.min(...xs)),v=(p[1]-Math.min(...ys))/(Math.max(...ys)-Math.min(...ys));
+  if(z==='ventral')return sm(.38,.6,v);if(z==='dorsal')return 1-sm(.4,.62,v);if(z==='craneoventral')return sm(.3,.55,v)*(1-sm(.45,.75,u));if(z==='caudodorsal')return (1-sm(.5,.75,v))*sm(.25,.5,u);if(z==='linea')return g(v-.5,.12);return 1;}
+
+// ---------- ganancias según la posición ----------
+function ganancias(p){ // p en coordenadas de la foto mostrada; devuelve ganancias por pista
+  const E=geo(),ar=E.ar,K=E.k||1,G={};if(!p||!caso)return G;
+  const a=[lado==='I'?p[0]:100-p[0],p[1]]; // coordenadas anatómicas (vista izquierda)
+  const cuerpo=Math.max(mascara(a,E.tronco,ar,1.2*K),g(d(a,E.traquea,ar),5*K));
+  const pul=mascara(a,E.pulmon,ar,1.8*K)*cuerpo;
+  const c=caso.c||{};
+  let hc=0;for(const k in E.focos){const f=E.focos[k];if(f[2]!==lado)continue;hc=Math.max(hc,g(d(a,f,ar),(k==='T'?6.5:7.5)*K)*(k==='T'?0.8:1));}
+  hc=Math.max(hc,0.16*pul,(lado==='D'?0.05:0.08)*cuerpo);
+  let apag=1;if(c.apagado===true)apag=0.3;else if(c.apagado==='ventral')apag=1-0.65*zona('ventral',a,E.pulmon)*sm(.0,.2,1);
+  G.corazon=hc*apag*cuerpo;
+  (c.soplos||[]).forEach((s,k)=>{const f=E.focos[s.f];const sig=(6.5+s.g*1.3)*K;let v=f[2]===lado?g(d(a,f,ar),sig):(s.g>=4?0.35*g(d(a,f,ar),sig*1.3):0.05*g(d(a,f,ar),sig));G['soplo'+k]=v*cuerpo*(c.apagado===true?0.5:1);});
+  if(c.pericardio)G.pericardio=G.corazon/apag*0.9;
+  const R=caso.resp;let base=pul;if(R.aus)base*=1-0.93*zona(R.aus.z,a,E.pulmon);
+  G.pulmon=base;
+  const tr=g(d(a,E.traquea,ar),5.5*K);G.traquea=Math.min(1,tr+0.18*pul*(R.aus?1-0.9*zona(R.aus.z,a,E.pulmon):1));
+  if(R.crep)G.crep=pul*zona(R.crep.z,a,E.pulmon);
+  if(R.sib)G.sib=pul*zona(R.sib.z,a,E.pulmon)*0.95;
+  if(R.est)G.estridor=Math.min(1,tr*1.1+0.35*pul);
+  if(R.roce)G.roce=pul*zona(R.roce.z,a,E.pulmon);
+  if(caso.purr)G.purr=purrOn?cuerpo*0.95:0;
+  E.abd.forEach(r=>{const q=r.p;G[r.id]=q[2]===lado?g(d(a,q,ar),7.5*K)*cuerpo:0;});
+  return G;
+}
+function nombreZona(p){
+  const E=geo(),ar=E.ar,K=E.k||1;const a=[lado==='I'?p[0]:100-p[0],p[1]];
+  const cuerpo=Math.max(mascara(a,E.tronco,ar,.01),g(d(a,E.traquea,ar),4*K)>.5?1:0);if(cuerpo<.5)return 'Fuera del animal';
+  if(g(d(a,E.traquea,ar),5*K)>.5)return 'Tráquea (región cervical ventral)';
+  let mejor=null,dm=1e9;for(const k in E.focos){const f=E.focos[k];if(f[2]!==lado)continue;const x=d(a,f,ar);if(x<dm){dm=x;mejor=k;}}
+  if(guias&&mejor&&dm<4.5*K)return 'Foco '+NOM[mejor];
+  if(dentro(a,E.pulmon))return 'Campo pulmonar '+(zona('ventral',a,E.pulmon)>.5?'ventral':'dorsal')+(lado==='I'?' izquierdo':' derecho');
+  if(dentro(a,E.tronco)){const ab=E.abd.filter(r=>r.p[2]===lado).map(r=>[d(a,r.p,ar),r]).sort((x,y)=>x[0]-y[0])[0];if(ab&&ab[1].n&&ab[0]<10*K)return ab[1].n[0].toUpperCase()+ab[1].n.slice(1);return a[0]>(E.pulmon[1][0]-2)?'Abdomen':'Tórax';}
+  return '';
+}
+
+// ---------- audio ----------
+function asegurarCtx(){if(ctx)return;ctx=new (window.AudioContext||window.webkitAudioContext)({sampleRate:44100});
+  master=ctx.createGain();master.gain.value=0.8;filtro=ctx.createBiquadFilter();comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
+  analizador=ctx.createAnalyser();analizador.fftSize=2048;
+  filtro.connect(master);master.connect(comp);comp.connect(analizador);analizador.connect(ctx.destination);aplicarCabeza();}
+function aplicarCabeza(){if(!filtro)return;if(cab==='cam'){filtro.type='lowshelf';filtro.frequency.value=160;filtro.gain.value=9;if(!filtro._lp){filtro._lp=ctx.createBiquadFilter();}filtro._lp.type='lowpass';filtro._lp.frequency.value=420;}
+  else{filtro.type='highpass';filtro.frequency.value=95;filtro.Q.value=0.7;}
+  try{filtro.disconnect();}catch(e){}
+  if(cab==='cam'){filtro.connect(filtro._lp);filtro._lp.connect(master);}else filtro.connect(master);}
+function detener(){fuentes.forEach(s=>{try{s.stop();}catch(e){}});fuentes=[];nodos={};}
+async function cargarSonido(){
+  if(!ctx||!caso)return;detener();generando=true;$('cargando').classList.remove('oculto');
+  await new Promise(r=>setTimeout(r,30));
+  const sem=[...caso.id].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
+  const out=MOTOR.generar(caso,ESP[esp],sem);
+  const t0=ctx.currentTime+0.15;
+  for(const k in out.pistas){const x=out.pistas[k];const buf=ctx.createBuffer(1,x.length,MOTOR.SR);buf.copyToChannel?buf.copyToChannel(x,0):buf.getChannelData(0).set(x);
+    const s=ctx.createBufferSource();s.buffer=buf;s.loop=true;const gn=ctx.createGain();gn.gain.value=0;s.connect(gn);gn.connect(filtro);s.start(t0);fuentes.push(s);nodos[k]=gn;}
+  // roce del fonendo al moverlo
+  const nr=MOTOR.SR*2,rb=ctx.createBuffer(1,nr,MOTOR.SR),rd=rb.getChannelData(0);let y=0;for(let i=0;i<nr;i++){y=0.92*y+0.08*(Math.random()*2-1);rd[i]=y*3;}
+  const rs=ctx.createBufferSource();rs.buffer=rb;rs.loop=true;const rg=ctx.createGain();rg.gain.value=0;rs.connect(rg);rg.connect(filtro);rs.start(t0);fuentes.push(rs);nodos._roce=rg;
+  generando=false;listo=true;$('cargando').classList.add('oculto');actualizarGanancias(true);
+}
+function actualizarGanancias(rapido){if(!ctx||!listo)return;const G=ganancias(pos);const tc=rapido?0.01:0.06;
+  for(const k in nodos){if(k==='_roce')continue;nodos[k].gain.setTargetAtTime(pos?(G[k]||0):0,ctx.currentTime,tc);}
+  if(nodos._roce)nodos._roce.gain.setTargetAtTime(pos?Math.min(0.5,velo*0.05):0,ctx.currentTime,0.03);
+  const z=pos?nombreZona(pos):'';$('zona').textContent=z;$('zona').classList.toggle('oculto',!z);}
+function percutir(){if(!ctx||!pos||!caso)return;const E=geo();const a=[lado==='I'?pos[0]:100-pos[0],pos[1]];let ping=false;const pz=E.ping||(caso.abd&&caso.abd.ping);
+  if(pz&&pz.p[2]===lado&&d(a,pz.p,E.ar)<pz.r)ping=true;
+  if(!dentro(a,E.tronco))return;const b=MOTOR.golpe(ping,MOTOR.rng(Math.floor(Math.random()*1e9)));const buf=ctx.createBuffer(1,b.length,MOTOR.SR);buf.getChannelData(0).set(b);
+  const s=ctx.createBufferSource();s.buffer=buf;const gn=ctx.createGain();gn.gain.value=0.35;s.connect(gn);gn.connect(filtro);s.start();}
+
+// ---------- osciloscopio ----------
+const osc=$('osc'),oc=osc.getContext('2d');let datos=null;
+function dibujar(){requestAnimationFrame(dibujar);const w=osc.width=osc.clientWidth*(window.devicePixelRatio||1),h=osc.height=90*(window.devicePixelRatio||1);
+  oc.fillStyle='#0e1b2b';oc.fillRect(0,0,w,h);oc.strokeStyle='rgba(255,255,255,.08)';oc.lineWidth=1;for(let x=0;x<w;x+=w/12){oc.beginPath();oc.moveTo(x,0);oc.lineTo(x,h);oc.stroke();}
+  oc.beginPath();oc.moveTo(0,h/2);oc.lineTo(w,h/2);oc.stroke();
+  if(!analizador)return;if(!datos)datos=new Float32Array(analizador.fftSize);analizador.getFloatTimeDomainData(datos);
+  oc.strokeStyle='#5ee0a0';oc.lineWidth=1.6*(window.devicePixelRatio||1);oc.beginPath();for(let i=0;i<datos.length;i++){const x=i/datos.length*w,y=h/2-datos[i]*h*3.2;i?oc.lineTo(x,y):oc.moveTo(x,y);}oc.stroke();}
+dibujar();
+
+// ---------- escena ----------
+const esc=$('escena');
+function aPct(ev){const r=$('lienzo').getBoundingClientRect();return[(ev.clientX-r.left)/r.width*100,(ev.clientY-r.top)/r.height*100];}
+let arrastrando=false;
+esc.addEventListener('pointerdown',ev=>{if(ev.target.closest('#zoom'))return;if(!ctx||!listo)return;arrastrando=true;try{esc.setPointerCapture(ev.pointerId);}catch(e){}mover(ev);$('aviso').classList.add('oculto');});
+esc.addEventListener('pointermove',ev=>{if(arrastrando)mover(ev);});
+esc.addEventListener('pointerup',()=>{arrastrando=false;velo=0;actualizarGanancias();});
+esc.addEventListener('pointercancel',()=>{arrastrando=false;velo=0;});
+function mover(ev){const p=aPct(ev);const now=performance.now();if(ultimo){const dt=Math.max(8,now-ultimo.t);velo=Math.hypot(p[0]-ultimo.p[0],p[1]-ultimo.p[1])/dt*100;}ultimo={p,t:now};pos=p;
+  const st=$('steto');st.style.display='block';st.style.transform='scale('+(1/Z.z)+')';st.style.left=p[0]+'%';st.style.top=p[1]+'%';actualizarGanancias();}
+const Z={z:1,x:0,y:0};function aplicarZoom(){Z.z=Math.max(1,Math.min(3,Z.z));const m=1-1/Z.z;Z.x=Math.max(0,Math.min(m,Z.x));Z.y=Math.max(0,Math.min(m,Z.y));$('lienzo').style.transform=`scale(${Z.z}) translate(${-Z.x*100}%,${-Z.y*100}%)`;$('steto').style.transform='scale('+(1/Z.z)+')';}
+document.querySelectorAll('#zoom button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const s=0.12;({mas:()=>{const cx=Z.x+.5/Z.z,cy=Z.y+.5/Z.z;Z.z+=.5;Z.x=cx-.5/Z.z;Z.y=cy-.5/Z.z;},men:()=>{const cx=Z.x+.5/Z.z,cy=Z.y+.5/Z.z;Z.z-=.5;Z.x=cx-.5/Z.z;Z.y=cy-.5/Z.z;},izq:()=>Z.x-=s,der:()=>Z.x+=s,arr:()=>Z.y-=s,aba:()=>Z.y+=s})[b.dataset.z]();aplicarZoom();});
+setInterval(()=>{if(velo>0){velo*=0.6;if(velo<0.05)velo=0;actualizarGanancias();}},80);
+
+function dibujarGuias(){const E=geo(),sv=$('guias'),A=E.ar;sv.setAttribute('viewBox','0 0 100 '+(100*A));if(!guias){sv.innerHTML='';return;}
+  const X=x=>lado==='I'?x:100-x,Y=y=>y*A;let h='';
+  h+=`<polygon points="${E.pulmon.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="rgba(21,101,192,.13)" stroke="rgba(21,101,192,.85)" stroke-width=".35" stroke-dasharray="1.2 .9"/>`;
+  for(const k in E.focos){const f=E.focos[k];if(f[2]!==lado)continue;h+=`<circle cx="${X(f[0])}" cy="${Y(f[1])}" r="1.15" fill="rgba(198,40,40,.92)" stroke="#fff" stroke-width=".3"/><text x="${X(f[0])+1.4}" y="${Y(f[1])-1.1}" font-size="2.6" fill="#fff" stroke="#0b2a4a" stroke-width=".5" paint-order="stroke" style="font-family:system-ui,sans-serif;font-weight:700">${k}</text>`;}
+  const tq=E.traquea;h+=`<circle cx="${X(tq[0])}" cy="${Y(tq[1])}" r="1.4" fill="rgba(178,106,0,.9)" stroke="#fff" stroke-width=".3"/>`;
+  sv.innerHTML=h;}
+
+// ---------- selección ----------
+function llenarEspecies(){$('selEsp').innerHTML=Object.entries(ESP).map(([k,v])=>`<option value="${k}">${v.nombre}</option>`).join('');}
+function llenarCasos(){const l=CASOS.filter(c=>c.e===esp);$('selCaso').innerHTML=l.map((c,i)=>`<option value="${c.id}">${i+1}. ${c.t}</option>`).join('');}
+async function elegirEspecie(k){esp=k;Z.z=1;Z.x=0;Z.y=0;aplicarZoom();$('selEsp').value=k;llenarCasos();await elegirCaso(CASOS.find(c=>c.e===k).id);}
+async function elegirCaso(id){caso=CASOS.find(c=>c.id===id);const gg=geo();$('foto').src=gg.img;$('selCaso').value=id;purrOn=true;$('btnPurr').classList.toggle('oculto',!caso.purr);$('btnPurr').textContent='Detener el ronroneo';
+  $('btnPercutir').classList.toggle('oculto',!(esp==='vaca'||esp==='caballo'));
+  pos=null;$('steto').style.display='none';$('aviso').classList.remove('oculto');dibujarGuias();pintarCaso();if(ctx)await cargarSonido();}
+$('selEsp').onchange=e=>elegirEspecie(e.target.value);
+$('selCaso').onchange=e=>elegirCaso(e.target.value);
+function seg(id,fn){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset.v);});}
+seg('segLado',v=>{lado=v;esc.classList.toggle('der',v==='D');$('lado').textContent=v==='I'?'Lado izquierdo':'Lado derecho';pos=null;$('steto').style.display='none';dibujarGuias();actualizarGanancias();});
+seg('segCab',v=>{cab=v;aplicarCabeza();});
+seg('segGuia',v=>{guias=v==='1';dibujarGuias();actualizarGanancias();});
+$('vol').oninput=e=>{if(master)master.gain.value=e.target.value/100;};
+$('btnPercutir').onclick=percutir;
+$('btnPurr').onclick=()=>{purrOn=!purrOn;$('btnPurr').textContent=purrOn?'Detener el ronroneo':'Dejar que ronronee';actualizarGanancias();};
+$('btnRetirar').onclick=()=>{pos=null;$('steto').style.display='none';actualizarGanancias();};
+$('btnIniciar').onclick=async()=>{asegurarCtx();if(ctx.state==='suspended')await ctx.resume();$('bigplay').remove();await cargarSonido();};
+
+// ---------- preguntas ----------
+const RITMO={sinusal:'Regular',arritmia:'Arritmia sinusal respiratoria',fa:'Irregularmente irregular (sin patrón)',bav2:'Pausas con latidos ausentes',bav3:'Muy lento y regular, con primer ruido de intensidad variable',vpc:'Latidos prematuros seguidos de pausa'};
+function respuestas(c){const s=(c.c.soplos||[])[0];const R=c.resp,A=c.abd||{};
+  const pul=[];if(R.crep)pul.push('Crepitantes');if(R.sib)pul.push('Sibilancias');if(R.est)pul.push('Estridor');if(R.roce)pul.push('Roce pleural');if(R.aus)pul.push('Disminuidos o ausentes en una zona');if(!pul.length)pul.push('Normales');
+  const ab=[];if(A.m==='aumentada')ab.push('Aumentados');if(A.m==='disminuida'||A.m==='ausente'||(A.rumen===0))ab.push('Disminuidos o ausentes');if(A.ping)ab.push('Ping a la percusión');if(A.m==='arena')ab.push('Sonido de arena');if(!ab.length)ab.push('Normales');
+  const otros=[];if((c.c.s3||0)>0.5&&c.e!=='caballo'||(c.c.s4||0)>0.5&&c.e!=='caballo')otros.push('Galope');if(c.c.apagado)otros.push('Ruidos cardiacos apagados');if(c.c.pericardio)otros.push('Chapoteo y roce pericárdico');if(!otros.length)otros.push('Ninguno');
+  return{fc:c.fc,ritmo:RITMO[c.ritmo],soplo:s?{sis:'Sistólico',eye:'Sistólico',dia:'Diastólico',cont:'Continuo'}[s.t]:'Ninguno',foco:s?NOM[s.f]:'—',pul,ab,otros,dx:c.dx[0]};}
+function preguntas(c,seed){const r=respuestas(c);const Q=[
+  {k:'fc',p:'Frecuencia cardiaca (latidos por minuto)',tipo:'num',ok:r.fc},
+  {k:'ritmo',p:'Ritmo cardiaco',ops:Object.values(RITMO),ok:r.ritmo},
+  {k:'otros',p:'Otros hallazgos cardiacos',multi:true,ops:['Ninguno','Galope','Ruidos cardiacos apagados','Chapoteo y roce pericárdico'],ok:r.otros},
+  {k:'soplo',p:'Soplo',ops:['Ninguno','Sistólico','Diastólico','Continuo'],ok:r.soplo},
+  {k:'foco',p:'Foco de máxima intensidad del soplo',ops:['—',...Object.values(NOM)],ok:r.foco},
+  {k:'pul',p:'Ruidos pulmonares',multi:true,ops:['Normales','Crepitantes','Sibilancias','Estridor','Roce pleural','Disminuidos o ausentes en una zona'],ok:r.pul},
+  {k:'ab',p:c.e==='vaca'?'Rumen y abdomen':'Ruidos abdominales',multi:true,ops:['Normales','Aumentados','Disminuidos o ausentes','Ping a la percusión','Sonido de arena'],ok:r.ab},
+  {k:'dx',p:'Diagnóstico más probable',ops:shuffle(c.dx,seed),ok:r.dx}];return Q;}
+function htmlPreg(Q,pref){return Q.map(q=>`<div class="q" data-k="${q.k}"><b>${q.p}${q.multi?' <span class="mini">(puede marcar varias)</span>':''}</b>${q.tipo==='num'?`<input type="number" inputmode="numeric" id="${pref}-${q.k}" placeholder="lpm">`:`<div class="ops">${q.ops.map(o=>`<button class="op" data-v="${o}">${o}</button>`).join('')}</div>`}</div>`).join('');}
+function activarPreg(cont,Q){cont.querySelectorAll('.q').forEach(div=>{const q=Q.find(x=>x.k===div.dataset.k);div.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(div.dataset.fin)return;if(q.multi){b.classList.toggle('on');}else{div.querySelectorAll('.op').forEach(x=>x.classList.toggle('on',x===b));}});});}
+function calificar(cont,Q,pref){let pts=0;const det=[];Q.forEach(q=>{const div=cont.querySelector(`.q[data-k="${q.k}"]`);div.dataset.fin=1;let bien=false;
+  if(q.tipo==='num'){const v=+($(pref+'-'+q.k).value||0);bien=Math.abs(v-q.ok)<=Math.max(6,q.ok*0.12);div.insertAdjacentHTML('beforeend',`<div class="mini" style="margin-top:4px">${bien?'✓':'✗'} Valor del caso: ${q.ok} lpm (se acepta ±${Math.round(Math.max(6,q.ok*0.12))})</div>`);}
+  else{const sel=[...div.querySelectorAll('.op.on')].map(b=>b.dataset.v);const ok=Array.isArray(q.ok)?q.ok:[q.ok];bien=sel.length===ok.length&&sel.every(s=>ok.includes(s));
+    div.querySelectorAll('.op').forEach(b=>{if(ok.includes(b.dataset.v))b.classList.add('bien');else if(b.classList.contains('on'))b.classList.add('mal');});}
+  if(bien)pts++;det.push(bien);});return{pts,total:Q.length,det};}
+
+// ---------- panel del caso (práctica) ----------
+function pintarCaso(){const c=caso,P=$('panelCaso');const seed=[...c.id].reduce((a,x)=>a+x.charCodeAt(0),3);const Q=preguntas(c,seed);
+  P.innerHTML=`<h2>${c.t}</h2><span class="chip">${ESP[c.e].nombre}</span><span class="chip">FR ${c.resp.fr}/min</span><div class="hist">${c.h}</div>
+  <div class="bar"><button class="btn sec" id="btnContar">Contar la frecuencia (15 s)</button><span class="cont" id="cuenta"></span></div>
+  <h3>Sus hallazgos</h3>${htmlPreg(Q,'pr')}<div class="bar" style="margin-top:10px"><button class="btn" id="btnCalif">Revisar mis respuestas</button><button class="btn sec" id="btnVer">Ver la solución</button></div><div id="resCaso"></div>`;
+  activarPreg(P,Q);
+  $('btnCalif').onclick=()=>{const r=calificar(P,Q,'pr');$('btnCalif').disabled=true;$('resCaso').innerHTML=`<div class="res ${r.pts>=Q.length-1?'ok':'no'}"><b>${r.pts} de ${r.total} correctas.</b><br>${c.ex}</div>`;};
+  $('btnVer').onclick=()=>{const r=respuestas(c);$('resCaso').innerHTML=`<div class="res ok"><b>Solución</b><br>FC ${r.fc} lpm · ${r.ritmo}<br>Soplo: ${r.soplo}${r.soplo!=='Ninguno'?' · '+r.foco+' · grado '+c.c.soplos[0].g+'/6':''}<br>Otros: ${r.otros.join(', ')}<br>Pulmón: ${r.pul.join(', ')}<br>Abdomen: ${r.ab.join(', ')}<br><b>${r.dx}</b><br><br>${c.ex}</div>`;};
+  $('btnContar').onclick=()=>{let t=15;$('btnContar').disabled=true;$('cuenta').textContent=t;const iv=setInterval(()=>{t--;$('cuenta').textContent=t>0?t:'Multiplique por 4';if(t<=0){clearInterval(iv);$('btnContar').disabled=false;}},1000);};
+}
+
+// ---------- examen ----------
+let EX=null;
+function pintarInicioExamen(){if(window.__demo){$('panelExamen').innerHTML='<h2>Examen de auscultación</h2><p>El examen de diez casos al azar viene con el acceso completo.</p><button class="btn" id="btnExCompra">Comprar el acceso</button>';$('btnExCompra').onclick=()=>window.__comprar&&window.__comprar();return;}$('panelExamen').innerHTML=`<h2>Examen de auscultación</h2><p>Diez casos al azar. En cada uno ausculte con calma y responda; al final verá su nota. Cada caso vale 10 puntos.</p>
+  <div class="bar"><label>Especie<select id="exEsp"><option value="todas">Todas</option>${Object.entries(ESP).map(([k,v])=>`<option value="${k}">${v.nombre}</option>`).join('')}</select></label><button class="btn" id="btnExIni">Comenzar</button></div>`;
+  $('btnExIni').onclick=()=>{const f=$('exEsp').value;let l=CASOS.filter(c=>f==='todas'||c.e===f);l=shuffle(l).slice(0,10);EX={l,i:0,notas:[]};pasoExamen();};}
+async function pasoExamen(){const c=EX.l[EX.i];
+  irTab('practica');await elegirEspecie(c.e);await elegirCaso(c.id);
+  const P=$('panelCaso');const Q=preguntas(c,EX.i*97+5);
+  P.innerHTML=`<h2>Examen · caso ${EX.i+1} de ${EX.l.length}</h2><span class="chip">${ESP[c.e].nombre}</span><span class="chip">FR ${c.resp.fr}/min</span><div class="hist">${c.h}</div>${htmlPreg(Q,'ex')}<div class="bar" style="margin-top:10px"><button class="btn" id="btnExSig">Responder y seguir</button></div>`;
+  activarPreg(P,Q);$('selCaso').disabled=true;$('selEsp').disabled=true;
+  $('btnExSig').onclick=()=>{const r=calificar(P,Q,'ex');EX.notas.push({c,nota:Math.round(r.pts/r.total*10)});$('btnExSig').disabled=true;
+    P.insertAdjacentHTML('beforeend',`<div class="res ${r.pts>=Q.length-1?'ok':'no'}"><b>${r.pts} de ${r.total}.</b> ${c.ex}</div><div class="bar" style="margin-top:10px"><button class="btn" id="btnExCont">${EX.i+1<EX.l.length?'Siguiente caso':'Ver mi nota'}</button></div>`);
+    $('btnExCont').onclick=()=>{EX.i++;if(EX.i<EX.l.length)pasoExamen();else finExamen();};};}
+function finExamen(){$('selCaso').disabled=false;$('selEsp').disabled=false;const tot=EX.notas.reduce((a,n)=>a+n.nota,0);try{window.__nota&&window.__nota({modo:'examen',titulo:'Examen de auscultación',nota:Math.round(tot*10/EX.notas.length)});}catch(e){}
+  irTab('examen');$('panelExamen').innerHTML=`<h2>Resultado</h2><p class="cont">${tot} / ${EX.notas.length*10}</p><p>${tot>=EX.notas.length*7?'Aprobado. Buen oído clínico.':'Aún no alcanza el 70 %. Repase la guía y practique los casos en los que falló.'}</p>
+  <ul>${EX.notas.map(n=>`<li>${ESP[n.c.e].nombre} · ${n.c.t}: <b>${n.nota}/10</b></li>`).join('')}</ul><button class="btn" id="btnExOtra">Hacer otro examen</button>`;$('btnExOtra').onclick=pintarInicioExamen;
+  pintarCaso();}
+
+// ---------- guía ----------
+function pintarGuia(){const casoBtn=(id,t)=>`<button class="btn sec" style="margin:2px 6px 2px 0;padding:5px 10px" data-caso="${id}">${t}</button>`;
+  $('panelGuia').innerHTML=`<h2>Guía de auscultación</h2>
+  <p>Ausculte siempre en un lugar silencioso, con el animal de pie y tranquilo, primero el lado izquierdo y luego el derecho. Cuente la frecuencia durante 15 segundos y multiplique por 4. Palpe el pulso al mismo tiempo para detectar déficit de pulso.</p>
+  <h3>Frecuencias de referencia en reposo</h3>
+  <table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="text-align:left;border-bottom:1px solid var(--bo)"><th>Especie</th><th>Cardiaca (lpm)</th><th>Respiratoria (rpm)</th></tr>
+  ${Object.values(ESP).map(e=>`<tr style="border-bottom:1px solid var(--bo)"><td>${e.nombre}</td><td>${e.fc[0]}–${e.fc[1]}</td><td>${e.fr[0]}–${e.fr[1]}</td></tr>`).join('')}</table>
+  <p class="mini">Rangos orientativos; varían con la edad, la raza, el tamaño y la excitación.</p>
+  <h3>Focos cardiacos</h3><p><b>Lado izquierdo:</b> pulmonar (P, 3.er espacio intercostal, bajo), aórtico (A, 4.º espacio, debajo de la línea del hombro) y mitral (M, 5.º espacio, a la altura del codo; es el ápex). <b>Lado derecho:</b> tricuspídeo (T, 3.º–4.º espacio en perro y gato; 4.º en grandes especies). En grandes especies hay que meter el fonendo bajo el tríceps, por delante del codo.</p>
+  <h3>Ruidos cardiacos</h3><p><b>S1</b> (cierre de mitral y tricúspide, inicio de la sístole) y <b>S2</b> (cierre de aórtica y pulmonar). <b>S3</b> (llenado rápido) y <b>S4</b> (contracción auricular) se oyen con la campana; en el caballo sano son frecuentes, en el perro y el gato forman un <b>galope</b>, que siempre es anormal.</p><p>${casoBtn('h1','Caballo: cuatro ruidos')}${casoBtn('g2','Gato: galope')}${casoBtn('p3','Perro: galope y FA')}</p>
+  <h3>Soplos</h3><p>Se describen por momento (sistólico, diastólico, continuo), forma (meseta u holosistólico; eyección o en rombo; decreciente), foco de máxima intensidad y grado (1 a 6; desde el 5 hay frémito palpable).</p>
+  <p>${casoBtn('p2','Holosistólico mitral')}${casoBtn('p5','Eyección aórtica')}${casoBtn('p4','Continuo (CAP)')}${casoBtn('h4','Diastólico aórtico')}${casoBtn('p7','Holosistólico derecho')}</p>
+  <h3>Ritmos</h3><p><b>Arritmia sinusal respiratoria:</b> normal en el perro. <b>Bloqueo AV de 2.º grado:</b> normal en el caballo en reposo. <b>Fibrilación auricular:</b> irregular sin ningún patrón. <b>Extrasístoles:</b> latido adelantado y pausa.</p><p>${casoBtn('p1','Arritmia sinusal')}${casoBtn('h2','Bloqueo AV 2.º')}${casoBtn('h3','Fibrilación auricular')}${casoBtn('p17','Extrasístoles')}${casoBtn('p18','Bloqueo AV 3.º')}</p>
+  <h3>Ruidos respiratorios</h3><p>El campo pulmonar es un triángulo: borde craneal en el tríceps, dorsal bajo los músculos de la espalda y caudoventral en una línea oblicua desde el último espacio dorsal hasta el codo. Los ruidos <b>normales</b> son suaves, más fuertes en la inspiración; sobre la tráquea son más fuertes y ásperos. <b>Crepitantes</b>: chasquidos cortos, finos (edema, fibrosis) o gruesos (secreciones). <b>Sibilancias</b>: tonos musicales espiratorios (bronquios estrechos). <b>Estridor</b>: tono agudo inspiratorio de la vía alta. <b>Roce pleural</b>: raspado en ambas fases. <b>Ausencia</b> ventral = líquido; dorsal = aire.</p>
+  <p>${casoBtn('p9','Crepitantes gruesos')}${casoBtn('p12','Crepitantes finos')}${casoBtn('g4','Sibilancias')}${casoBtn('p11','Estridor')}${casoBtn('h10','Roce pleural')}${casoBtn('p14','Efusión')}${casoBtn('p13','Neumotórax')}</p>
+  <h3>Abdomen y rumen</h3><p>En perro y gato: 1 a 5 borborigmos por minuto. En el caballo se auscultan cuatro cuadrantes; en el derecho dorsal se oye la descarga del ciego cada 1–2 minutos. En el bovino, la fosa paralumbar izquierda debe tener 1 a 3 contracciones ruminales por minuto. El <b>ping</b> se busca percutiendo con el dedo mientras se ausculta.</p>
+  <p>${casoBtn('v1','Rumen normal')}${casoBtn('v2','Ping izquierdo')}${casoBtn('v3','Ping derecho')}${casoBtn('h8','Silencio abdominal')}${casoBtn('h11','Arena')}${casoBtn('v4','Reticulopericarditis')}</p>
+  <p class="mini">Textos de apoyo escritos con base en la semiología veterinaria general; las cifras son orientativas.</p>`;
+  $('panelGuia').querySelectorAll('[data-caso]').forEach(b=>b.onclick=async()=>{const c=CASOS.find(x=>x.id===b.dataset.caso);if(!c){window.__comprar&&window.__comprar();return;}irTab('practica');await elegirEspecie(c.e);await elegirCaso(c.id);window.scrollTo({top:0,behavior:'smooth'});});}
+
+// ---------- pestañas ----------
+function irTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['practica','examen','guia','creditos'].forEach(x=>$('t-'+x).classList.toggle('oculto',x!==t));}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{irTab(b.dataset.tab);if(b.dataset.tab==='examen'&&!EX)pintarInicioExamen();});
+
+window.__iniciar=async function(lista){if(lista)CASOS=lista;try{$('credPac').innerHTML=CASOS.filter(c=>window.CREDFOTOS&&CREDFOTOS[c.id]).map(c=>{const f=CREDFOTOS[c.id];return `<li>${ESP[c.e].nombre} · ${c.t}: «${f.t.replace(/\.(jpe?g|tif|png)$/i,'')}», ${f.art}, ${f.lic}.</li>`}).join('');}catch(e){}llenarEspecies();pintarGuia();pintarInicioExamen();await elegirEspecie('perro');};
+function barraDemo(n){const b=document.createElement('div');b.id='demobar';b.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';b.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(b);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():{casos:window.CASOS||[]};window.GEO=d.geo||window.GEO;window.CREDFOTOS=d.cred||window.CREDFOTOS;await window.__iniciar(d.casos||[]);if(window.__demo)barraDemo((d.casos||[]).length+' de '+(d.total||46)+' casos clínicos');})();
+window.__test={ganancias:()=>ganancias(pos),setPos:p=>{pos=p;actualizarGanancias(true);},nodos:()=>Object.keys(nodos),estado:()=>({esp,caso:caso&&caso.id,lado,listo})};
+})();
+</script>
+</body>
+</html>
