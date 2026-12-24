@@ -1,4 +1,6 @@
 [
+  {"id": "esterilizacion", "titulo": "Qué cambia cuando se esteriliza", "tema": "Medicina Preventiva", "texto": "No es solo evitar cachorros.", "dur": "0:32", "img": "/img/ciencia/esterilizacion.jpg", "youtube": "", "mp4": "/videos/esterilizacion.mp4"},
+  {"id": "manos", "titulo": "Qué hace el jabón en las manos", "tema": "Medicina Preventiva", "texto": "Una punta agarra la grasa y la otra el agua.", "dur": "0:31", "img": "/img/ciencia/manos.jpg", "youtube": "", "mp4": "/videos/manos.mp4"},
   {"id": "toxocara", "titulo": "Los gusanos con que nace un cachorro", "tema": "Medicina Preventiva", "texto": "Pasan de la mamá antes del parto.", "dur": "0:32", "img": "/img/ciencia/toxocara.jpg", "youtube": "", "mp4": "/videos/toxocara.mp4"},
   {"id": "pulgas", "titulo": "La mayoría de las pulgas no está en el perro", "tema": "Medicina Preventiva", "texto": "Huevos, larvas y capullos viven en la casa.", "dur": "0:33", "img": "/img/ciencia/pulgas.jpg", "youtube": "", "mp4": "/videos/pulgas.mp4"},
   {"id": "cadena-frio", "titulo": "Una vacuna que se calentó no protege", "tema": "Medicina Preventiva", "texto": "Entre dos y ocho grados, siempre.", "dur": "0:31", "img": "/img/ciencia/cadena-frio.jpg", "youtube": "", "mp4": "/videos/cadena-frio.mp4"},
