@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<meta name="description" content="Laboratorio virtual de PCR: muestra, mezcla de reacción, termociclador, gel y PCR en tiempo real con 33 casos clínicos.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de PCR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--tx:#1b2430;--mu:#5b6675;--bo:#dfe4ea;--bg:#f4f6f9;--ok:#1b8a4c;--er:#c62828;--wa:#b26a00}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--tx);background:var(--bg)}
+button,input,select{font:inherit;color:var(--tx)}
+header{background:#fff;border-bottom:1px solid var(--bo);padding:14px 18px 0}
+.marca{display:flex;align-items:center;gap:12px}
+.marca svg{flex:none}
+.marca h1{margin:0;font-size:20px;color:var(--az)}
+.marca p{margin:2px 0 0;color:var(--mu);font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 0}
+nav button{border:1px solid var(--bo);background:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--az);border-color:var(--az);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.panel{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--az)}
+h3{font-size:15px;margin:14px 0 8px}
+.mu{color:var(--mu);font-size:13px}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.paso{flex:1;min-width:120px;border:1px solid var(--bo);border-radius:10px;padding:8px 10px;background:#fff;font-size:13px;color:var(--mu)}
+.paso b{display:block;color:var(--tx);font-size:14px}
+.paso.on{border-color:var(--ac);background:#eef4fc}
+.paso.ok{border-color:var(--ok)}
+.casos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.caso{border:1px solid var(--bo);border-radius:12px;padding:12px;cursor:pointer;background:#fff;text-align:left}
+.caso:hover,.caso.on{border-color:var(--ac);background:#f2f7fd}
+.caso b{display:block;margin-bottom:4px}
+.caso span{font-size:12px;color:var(--mu)}
+.etq{display:inline-block;font-size:11px;padding:2px 8px;border-radius:10px;background:#e8eef6;color:var(--az);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--bo);padding:7px 6px;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--mu);font-weight:600}
+td input{width:80px;padding:6px;border:1px solid var(--bo);border-radius:8px;text-align:right}
+.fila{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.campo{display:flex;flex-direction:column;gap:4px;min-width:130px}
+.campo label{font-size:12px;color:var(--mu)}
+.campo input,.campo select{padding:8px;border:1px solid var(--bo);border-radius:8px;width:100%}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px}
+.chk input{margin-top:3px;width:18px;height:18px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btn.sec{background:#fff;color:var(--ac);border:1px solid var(--ac)}
+.btn:disabled{opacity:.45;cursor:default}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.aviso{border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.aviso.ok{background:#e8f5ee;color:#135c34}
+.aviso.er{background:#fdecec;color:#8e1c1c}
+.aviso.wa{background:#fff4e0;color:#7a4a00}
+.aviso.in{background:#eef4fc;color:#0d3d75}
+.tot{font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:800px){.grid2{grid-template-columns:1fr}}
+canvas,svg.vis{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--bo);border-radius:10px}
+.tubos{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.tubo{font-size:12px;border:1px solid var(--bo);border-radius:8px;padding:6px 8px;background:#fafbfc}
+.preg{margin-top:12px}
+.op{display:block;width:100%;text-align:left;border:1px solid var(--bo);background:#fff;border-radius:10px;padding:10px 12px;margin:6px 0;cursor:pointer}
+.op.bien{border-color:var(--ok);background:#e8f5ee}
+.op.mal{border-color:var(--er);background:#fdecec}
+.contador{font-size:28px;font-weight:700;color:var(--az)}
+.leyenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:6px}
+.leyenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.informe li{margin:4px 0}
+.oculto{display:none}
+.mini{font-size:12px}
+.nota{font-size:12px;color:var(--mu);margin-top:8px}
+html,body,select,input,option,button,textarea{color-scheme:light only}
+select,input[type=number],input[type=text],input:not([type]),.campo input,.campo select,td input{background:#fff!important;color:#1b2430!important;-webkit-text-fill-color:#1b2430}
+option,optgroup{background:#fff;color:#1b2430}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:20px!important;height:20px!important;border:2px solid #8a95a3;border-radius:5px;background:#fff!important;flex:none;cursor:pointer;position:relative}
+input[type=checkbox]:checked{background:#1565c0!important;border-color:#1565c0}
+input[type=checkbox]:checked::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+</style>
+<style>#cta{border:1px solid #1565c0;background:#fff;color:#1565c0;border-radius:18px;padding:7px 14px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;margin-left:auto}header{position:relative}#cta{position:absolute;top:16px;right:18px}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#1565c0;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}</style>
+</head>
+<body>
+<header id="top">
+ <div class="marca">
+  <svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#0b2a4a" stroke-width="1.8" stroke-linecap="round"><path d="M14 6c8 6 8 10 0 16s-8 10 0 16"/><path d="M30 6c-8 6-8 10 0 16s8 10 0 16"/><path d="M16 11h12M15 17h14M16 27h12M15 33h14"/></svg>
+  <div><h1>Simulador de PCR</h1><p>POLIANDES · Ciencias de la Salud · Biología molecular</p></div>
+ </div>
+ <nav id="tabs">
+  <button data-t="lab" class="on">Laboratorio</button>
+  <button data-t="como">Cómo funciona</button>
+  <button data-t="examen">Examen</button>
+  <button data-t="guia">Guía</button>
+  <button data-t="creditos">Créditos</button>
+ </nav>
+</header>
+<main>
+<!-- LABORATORIO -->
+<section id="t-lab">
+ <div class="pasos" id="pasos"></div>
+ <div id="vista"></div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section id="t-como" class="oculto">
+ <div class="panel">
+  <h2>Un ciclo de PCR, paso a paso</h2>
+  <p class="mu">Cada ciclo tiene tres temperaturas. En cada uno, la cantidad de ADN blanco se duplica.</p>
+  <svg id="anim" class="vis" viewBox="0 0 720 300"></svg>
+  <div class="fila" style="margin-top:10px;justify-content:space-between">
+   <div><div class="mu">Etapa</div><div id="animEtapa" style="font-weight:600">Listo</div></div>
+   <div><div class="mu">Temperatura</div><div id="animTemp" class="contador">25 °C</div></div>
+   <div><div class="mu">Ciclo</div><div id="animCiclo" class="contador">0</div></div>
+   <div><div class="mu">Copias del blanco</div><div id="animCopias" class="contador">1</div></div>
+  </div>
+  <div class="acciones">
+   <button class="btn" id="animPlay">Iniciar ciclo</button>
+   <button class="btn sec" id="animReset">Reiniciar</button>
+  </div>
+  <div class="aviso in" id="animTxt">Pulse «Iniciar ciclo» para ver la desnaturalización, el alineamiento de los cebadores y la extensión.</div>
+ </div>
+ <div class="panel">
+  <h2>¿Cuántas copias después de n ciclos?</h2>
+  <p class="mu">En teoría, copias = copias iniciales × 2<sup>n</sup>. En la práctica la reacción se frena (meseta) cuando se agotan los reactivos.</p>
+  <div class="fila"><div class="campo"><label>Copias iniciales</label><input id="cIni" type="number" value="10" min="1"></div><div class="campo"><label>Ciclos</label><input id="cCic" type="number" value="30" min="1" max="45"></div></div>
+  <div class="aviso in" id="cRes"></div>
+ </div>
+</section>
+
+<!-- EXAMEN -->
+<section id="t-examen" class="oculto"><div class="panel" id="exPanel"></div></section>
+
+<!-- GUIA -->
+<section id="t-guia" class="oculto">
+ <div class="panel">
+  <h2>Cómo se usa</h2>
+  <p><b>1. Elija un caso clínico.</b> Cada caso trae su muestra, el gen que se busca y el tipo de PCR (convencional con gel o en tiempo real).</p>
+  <p><b>2. Muestra y extracción.</b> Escoja la muestra correcta, el tipo de ácido nucleico y las buenas prácticas del laboratorio. Si el blanco es ARN, debe incluir la retrotranscripción.</p>
+  <p><b>3. Mezcla de reacción.</b> Escriba el volumen de cada reactivo para 25 µL. El simulador calcula las concentraciones finales. Si falta algo o una concentración está fuera de rango, la reacción falla como en la vida real.</p>
+  <p><b>4. Termociclador.</b> Programe temperaturas, tiempos y ciclos. Un alineamiento muy bajo da bandas inespecíficas; uno muy alto no amplifica.</p>
+  <p><b>5. Resultado.</b> Lea el gel de agarosa o las curvas de amplificación (Ct), revise los controles e interprete el caso.</p>
+  <p class="mu">Al final recibe un informe con sus errores y la explicación de cada uno.</p>
+ </div>
+ <div class="panel">
+  <h2>Reglas de oro de la interpretación</h2>
+  <ul>
+   <li>El <b>control negativo</b> (sin templado, NTC) siempre debe salir negativo. Si sale positivo hay contaminación: el corrido no sirve.</li>
+   <li>El <b>control positivo</b> siempre debe amplificar. Si no amplifica, la reacción falló: no se puede informar un negativo.</li>
+   <li>El <b>control interno</b> (gen humano como RNasa P o beta-globina) confirma que la muestra era buena y que no había inhibidores.</li>
+   <li>En PCR en tiempo real, un <b>Ct más bajo</b> significa más carga del microorganismo.</li>
+  </ul>
+ </div>
+</section>
+
+<!-- CREDITOS -->
+<section id="t-creditos" class="oculto">
+ <div class="panel">
+  <h2>Créditos</h2>
+  <p>Simulador desarrollado por SkyNet Genesis para POLIANDES.</p>
+  <p class="mu">Los protocolos, tamaños de banda y valores de Ct son didácticos. Se basan en protocolos de uso común (por ejemplo, PCR de dengue de Lanciotti y PCR anidada de malaria de Snounou) y en las recomendaciones generales de la OMS y del INS de Colombia. No reemplazan el inserto de un estuche comercial ni el protocolo validado de cada laboratorio.</p>
+  <p class="mu">Soporte: soporte@skynetgenesis.com</p>
+ </div>
+</section>
+</main>
+
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script src="https://skynetgenesis.com/pago-exterior.js" defer></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ======================= CASOS ======================= */
+let CASOS=[];
+
+/* ======================= ESTADO ======================= */
+let E={};
+function nuevo(c){
+ E={caso:c,paso:c?1:0,muestra:'',acido:'',rt:false,bp:{guantes:false,filtro:false,cambio:false,areas:false},
+  mix:{agua:'',buffer:'',mg:'',dntp:'',pf:'',pr:'',sonda:'',taq:'',rtenz:'',temp:''},
+  prog:{rtT:50,rtM:10,ini:95,iniM:2,den:95,ali:c?c.tm:60,ext:72,extS:c&&c.tipo==='gel'?60:30,cic:c&&c.tipo==='gel'?35:40},
+  errores:[],resp:null};
+}
+nuevo(null);
+
+const REAC=[
+ {k:'agua',n:'Agua libre de nucleasas',st:'',ok:null},
+ {k:'buffer',n:'Buffer de reacción 10X',st:10,fin:'X',lo:0.9,hi:1.1,rec:2.5},
+ {k:'mg',n:'MgCl₂ 25 mM',st:25,fin:'mM',lo:1.5,hi:3.5,rec:1.5},
+ {k:'dntp',n:'dNTPs 10 mM (cada uno)',st:10,fin:'mM',lo:0.1,hi:0.4,rec:0.5},
+ {k:'pf',n:'Cebador directo 10 µM',st:10,fin:'µM',lo:0.2,hi:1,rec:1},
+ {k:'pr',n:'Cebador reverso 10 µM',st:10,fin:'µM',lo:0.2,hi:1,rec:1},
+ {k:'sonda',n:'Sonda fluorescente 10 µM',st:10,fin:'µM',lo:0.1,hi:0.5,rec:0.5,solo:'qpcr'},
+ {k:'rtenz',n:'Transcriptasa reversa',st:'',fin:'',rec:0.5,solo:'ARN'},
+ {k:'taq',n:'ADN polimerasa Taq (5 U/µL)',st:5,fin:'U',lo:0.5,hi:2.5,rec:0.25},
+ {k:'temp',n:'Templado (ácido nucleico extraído)',st:'',fin:'',rec:5}
+];
+function reacDel(c){return REAC.filter(r=>!r.solo||(r.solo==='qpcr'&&c.tipo==='qpcr')||(r.solo==='ARN'&&c.acido==='ARN'))}
+
+/* ======================= NAVEGACIÓN ======================= */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['lab','como','examen','guia','creditos'].forEach(t=>$('#t-'+t).classList.toggle('oculto',t!==b.dataset.t));
+ if(b.dataset.t==='examen'&&!EX.q.length)exIniciar();
+});
+
+const PASOS=['Caso clínico','Muestra y extracción','Mezcla de reacción','Termociclador','Resultado'];
+function pintarPasos(){
+ $('#pasos').innerHTML=PASOS.map((p,i)=>`<div class="paso ${i===E.paso?'on':''} ${i<E.paso?'ok':''}"><span>Paso ${i+1}</span><b>${p}</b></div>`).join('');
+}
+function render(){pintarPasos();[vCaso,vMuestra,vMezcla,vTermo,vResultado][E.paso]();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- Paso 0: casos ---------- */
+let FA='';
+function vCaso(){
+ $('#vista').innerHTML=`<div class="panel"><h2>Escoja un caso clínico</h2><p class="mu">Cada caso es una práctica completa: usted prepara la reacción, programa el equipo e interpreta.</p>
+ <div class="fila" style="margin-bottom:10px"><div class="campo" style="flex:1;min-width:220px"><label>Área</label><select id="fArea"><option value="">Todas las áreas (${CASOS.length} casos)</option>${[...new Set(CASOS.map(c=>c.area))].sort().map(a=>`<option ${FA===a?'selected':''}>${a}</option>`).join('')}</select></div></div>
+ <div class="casos">${CASOS.map((c,i)=>FA&&c.area!==FA?'':`<button class="caso" data-i="${i}"><b>${c.nombre}</b><span>${esc(c.historia)}</span><br><span class="etq">${c.etq}</span> <span class="etq">${c.area}</span></button>`).join('')}</div></div>`;
+ $('#fArea').onchange=e=>{FA=e.target.value;vCaso()};
+ document.querySelectorAll('.caso').forEach(b=>b.onclick=()=>{nuevo(CASOS[+b.dataset.i]);render()});
+}
+
+/* ---------- Paso 1: muestra ---------- */
+function vMuestra(){
+ const c=E.caso;
+ $('#vista').innerHTML=`<div class="panel"><h2>${c.nombre}</h2><p>${esc(c.historia)}</p><p class="mu">Se busca: ${esc(c.blanco)}</p></div>
+ <div class="panel"><h2>Muestra y extracción</h2>
+  <div class="fila">
+   <div class="campo" style="flex:1"><label>Tipo de muestra</label><select id="sMuestra"><option value="">Escoja…</option>${c.muestras.slice().sort().map(m=>`<option ${E.muestra===m?'selected':''}>${m}</option>`).join('')}</select></div>
+   <div class="campo" style="flex:1"><label>Ácido nucleico que se extrae</label><select id="sAcido"><option value="">Escoja…</option><option ${E.acido==='ADN'?'selected':''}>ADN</option><option ${E.acido==='ARN'?'selected':''}>ARN</option></select></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="cRT" ${E.rt?'checked':''}><span><b>Incluir retrotranscripción (RT)</b><br><span class="mu">Convierte el ARN en ADN complementario antes de amplificar.</span></span></label>
+  <h3>Buenas prácticas</h3>
+  <label class="chk"><input type="checkbox" data-bp="guantes" ${E.bp.guantes?'checked':''}><span>Guantes y bata, cambiados al pasar de un área a otra</span></label>
+  <label class="chk"><input type="checkbox" data-bp="filtro" ${E.bp.filtro?'checked':''}><span>Puntas de pipeta con filtro</span></label>
+  <label class="chk"><input type="checkbox" data-bp="cambio" ${E.bp.cambio?'checked':''}><span>Punta nueva para cada tubo y cada reactivo</span></label>
+  <label class="chk"><input type="checkbox" data-bp="areas" ${E.bp.areas?'checked':''}><span>Áreas separadas: preparación de mezcla, extracción y análisis después de la PCR</span></label>
+  <div class="acciones"><button class="btn sec" id="atras">Cambiar caso</button><button class="btn" id="sig">Continuar a la mezcla</button></div>
+  <div id="msg"></div>
+ </div>`;
+ $('#sMuestra').onchange=e=>E.muestra=e.target.value;
+ $('#sAcido').onchange=e=>E.acido=e.target.value;
+ $('#cRT').onchange=e=>E.rt=e.target.checked;
+ document.querySelectorAll('[data-bp]').forEach(x=>x.onchange=()=>E.bp[x.dataset.bp]=x.checked);
+ $('#atras').onclick=()=>{nuevo(null);render()};
+ $('#sig').onclick=()=>{if(!E.muestra||!E.acido){$('#msg').innerHTML='<div class="aviso wa">Escoja la muestra y el ácido nucleico.</div>';return}E.paso=2;render()};
+}
+
+/* ---------- Paso 2: mezcla ---------- */
+function calcMix(){
+ const c=E.caso,rs=reacDel(c);let tot=0;const out={};
+ rs.forEach(r=>{const v=parseFloat(String(E.mix[r.k]).replace(',','.'))||0;tot+=v;out[r.k]=v});
+ const f={};rs.forEach(r=>{if(r.st!==''&&tot>0){f[r.k]=r.k==='taq'?out[r.k]*r.st:out[r.k]*r.st/25}});
+ return{rs,v:out,tot,f};
+}
+function vMezcla(){
+ const c=E.caso;const rs=reacDel(c);
+ $('#vista').innerHTML=`<div class="panel"><h2>Mezcla de reacción (volumen final 25 µL)</h2>
+ <p class="mu">Escriba el volumen de cada reactivo. Las concentraciones finales se calculan solas. El agua completa el volumen.</p>
+ <div style="overflow-x:auto"><table><thead><tr><th>Reactivo</th><th>Volumen (µL)</th><th>Final</th><th>Rango</th></tr></thead><tbody>
+ ${rs.map(r=>`<tr><td>${r.n}</td><td><input inputmode="decimal" data-k="${r.k}" value="${E.mix[r.k]}"></td><td id="f-${r.k}" class="mini"></td><td class="mini mu">${r.lo!=null?`${r.lo}–${r.hi} ${r.fin}`:(r.k==='agua'?'hasta 25 µL':r.k==='temp'?'2–5 µL':'según inserto')}</td></tr>`).join('')}
+ <tr><td class="tot">Total</td><td id="tot" class="tot"></td><td colspan="2"></td></tr></tbody></table></div>
+ <div class="acciones"><button class="btn sec" id="ver">Ver el protocolo</button><button class="btn sec" id="atras">Volver</button><button class="btn" id="sig">Continuar al termociclador</button></div>
+ <div id="proto" class="oculto aviso in"></div><div id="msg"></div>
+ <p class="nota">Tubos que se preparan: control negativo (agua en lugar de templado), control positivo y la muestra del paciente.</p></div>`;
+ const upd=()=>{const m=calcMix();$('#tot').textContent=m.tot.toFixed(2)+' µL';$('#tot').style.color=Math.abs(m.tot-25)<=0.5?'var(--ok)':'var(--er)';
+  m.rs.forEach(r=>{const el=$('#f-'+r.k);if(!el)return;if(m.f[r.k]!=null){const v=m.f[r.k];const okk=v>=r.lo&&v<=r.hi;el.innerHTML=`<span style="color:${okk?'var(--ok)':'var(--er)'}">${v.toFixed(2)} ${r.fin}</span>`}else el.textContent=m.v[r.k]?'añadido':''})};
+ document.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{E.mix[i.dataset.k]=i.value;upd()});upd();
+ $('#ver').onclick=()=>{const p=$('#proto');const sum=rs.filter(r=>r.k!=='agua').reduce((a,r)=>a+r.rec,0);
+  p.innerHTML='<b>Protocolo sugerido (por tubo):</b><br>'+rs.map(r=>`${r.n}: ${r.k==='agua'?(25-sum).toFixed(2):r.rec} µL`).join('<br>');p.classList.toggle('oculto')};
+ $('#atras').onclick=()=>{E.paso=1;render()};
+ $('#sig').onclick=()=>{const m=calcMix();if(Math.abs(m.tot-25)>0.5){$('#msg').innerHTML=`<div class="aviso wa">El volumen total es ${m.tot.toFixed(2)} µL. Ajuste el agua para llegar a 25 µL.</div>`;return}E.paso=3;render()};
+}
+
+/* ---------- Paso 3: termociclador ---------- */
+function vTermo(){
+ const c=E.caso,p=E.prog;
+ const arn=c.acido==='ARN';
+ $('#vista').innerHTML=`<div class="panel"><h2>Programa del termociclador</h2>
+ <p class="mu">Temperatura de fusión (Tm) de los cebadores de este caso: <b>${c.tm+4} °C</b>. El alineamiento suele programarse unos 3 a 5 °C por debajo de la Tm.${c.tipo==='gel'?` Tamaño esperado del producto: hasta ${Math.max(...c.bandasCP)} pb.`:''}</p>
+ <div class="fila">
+  ${E.rt?`<div class="campo"><label>Retrotranscripción °C</label><input id="p-rtT" type="number" value="${p.rtT}"></div><div class="campo"><label>RT minutos</label><input id="p-rtM" type="number" value="${p.rtM}"></div>`:''}
+  <div class="campo"><label>Desnaturalización inicial °C</label><input id="p-ini" type="number" value="${p.ini}"></div>
+  <div class="campo"><label>Inicial minutos</label><input id="p-iniM" type="number" value="${p.iniM}"></div>
+ </div>
+ <h3>Cada ciclo</h3>
+ <div class="fila">
+  <div class="campo"><label>Desnaturalización °C</label><input id="p-den" type="number" value="${p.den}"></div>
+  <div class="campo"><label>Alineamiento °C</label><input id="p-ali" type="number" value="${p.ali}"></div>
+  <div class="campo"><label>Extensión °C</label><input id="p-ext" type="number" value="${p.ext}"></div>
+  <div class="campo"><label>Extensión segundos</label><input id="p-extS" type="number" value="${p.extS}"></div>
+  <div class="campo"><label>Número de ciclos</label><input id="p-cic" type="number" value="${p.cic}"></div>
+ </div>
+ <div class="acciones"><button class="btn sec" id="atras">Volver</button><button class="btn" id="run">Iniciar el termociclador</button></div>
+ <canvas id="cvT" width="900" height="260" style="margin-top:12px"></canvas>
+ <div class="fila" style="justify-content:space-between;margin-top:8px"><div><div class="mu">Etapa</div><b id="tEt">En espera</b></div><div><div class="mu">Temperatura</div><div id="tT" class="contador">25 °C</div></div><div><div class="mu">Ciclo</div><div id="tC" class="contador">0</div></div></div>
+ <div id="msg"></div></div>`;
+ ['rtT','rtM','ini','iniM','den','ali','ext','extS','cic'].forEach(k=>{const i=$('#p-'+k);if(i)i.oninput=()=>p[k]=parseFloat(i.value)});
+ $('#atras').onclick=()=>{E.paso=2;render()};
+ dibujarPerfil(0,-1);
+ $('#run').onclick=()=>{$('#run').disabled=true;correrTermo()};
+}
+function perfil(){
+ const p=E.prog,seg=[];
+ if(E.rt)seg.push({t:p.rtT,d:3,n:'Retrotranscripción'});
+ seg.push({t:p.ini,d:3,n:'Desnaturalización inicial'});
+ for(let i=0;i<Math.min(p.cic,6);i++){seg.push({t:p.den,d:1,n:'Desnaturalización',c:i+1},{t:p.ali,d:1,n:'Alineamiento',c:i+1},{t:p.ext,d:1,n:'Extensión',c:i+1})}
+ seg.push({t:4,d:2,n:'Conservación a 4 °C'});return seg;
+}
+function dibujarPerfil(prog,idx){
+ const cv=$('#cvT');if(!cv)return;const g=cv.getContext('2d'),W=cv.width,H=cv.height;g.clearRect(0,0,W,H);
+ const seg=perfil();const tot=seg.reduce((a,s)=>a+s.d,0);const y=t=>H-24-(t-0)/100*(H-44);
+ g.strokeStyle='#e3e8ee';g.fillStyle='#8a95a3';g.font='12px Inter';
+ [25,50,75,95].forEach(t=>{g.beginPath();g.moveTo(40,y(t));g.lineTo(W-8,y(t));g.stroke();g.fillText(t+'°',6,y(t)+4)});
+ let x=40;const sx=(W-50)/tot;g.lineWidth=3;
+ seg.forEach((s,i)=>{const x2=x+s.d*sx;g.strokeStyle=i<idx?'#1565c0':i===idx?'#ef6c00':'#b0bec5';g.beginPath();g.moveTo(x,y(s.t));g.lineTo(x2,y(s.t));g.stroke();
+  if(i+1<seg.length){g.strokeStyle='#cfd8dc';g.lineWidth=1.5;g.beginPath();g.moveTo(x2,y(s.t));g.lineTo(x2,y(seg[i+1].t));g.stroke();g.lineWidth=3}x=x2});
+ g.fillStyle='#5b6675';g.fillText(E.prog.cic>6?`(se muestran 6 de ${E.prog.cic} ciclos)`:'',W-200,16);
+}
+function correrTermo(){
+ const seg=perfil();let i=0;
+ const step=()=>{if(i>=seg.length){$('#tEt').textContent='Terminado';$('#tC').textContent=E.prog.cic;setTimeout(()=>{E.paso=4;render()},700);return}
+  const s=seg[i];$('#tEt').textContent=s.n;$('#tT').textContent=s.t+' °C';if(s.c)$('#tC').textContent=s.c;dibujarPerfil(0,i);i++;setTimeout(step,s.d*230)};
+ step();
+}
+
+/* ======================= EVALUACIÓN ======================= */
+function evaluar(){
+ const c=E.caso,m=calcMix(),p=E.prog,er=[];let amp=1,ruido=false,contam=false,sinAmp=false,ctShift=0,inesp=false,inhib=false;
+ const add=(t,g,x)=>er.push({t,g,x});
+ if(E.muestra!==c.muestra){add('Muestra equivocada',2,`Para este caso la muestra correcta es: ${c.muestra}. Con otra muestra el microorganismo puede no estar presente y el resultado sale falsamente negativo.`);inhib=true}
+ if(E.acido!==c.acido){add(`Se extrajo ${E.acido} y el blanco es ${c.acido}`,2,c.acido==='ARN'?'El blanco es un virus de ARN o un ARN mensajero: hay que extraer ARN.':'El blanco es ADN: el protocolo de extracción debe recuperar ADN.');sinAmp=true}
+ if(c.acido==='ARN'&&!E.rt){add('Faltó la retrotranscripción',2,'La Taq polimerasa no copia ARN. Sin el paso de RT no hay ADN complementario que amplificar.');sinAmp=true}
+ if(c.acido==='ADN'&&E.rt){add('Retrotranscripción innecesaria',0,'El blanco es ADN; el paso de RT no hace daño, pero alarga la prueba.')}
+ const req={buffer:'buffer',mg:'magnesio',dntp:'dNTPs',pf:'cebador directo',pr:'cebador reverso',taq:'polimerasa',temp:'templado'};
+ if(c.tipo==='qpcr')req.sonda='sonda fluorescente';if(c.acido==='ARN')req.rtenz='transcriptasa reversa';
+ Object.entries(req).forEach(([k,n])=>{if(!m.v[k]){add(`Faltó ${n}`,2,`Sin ${n} no hay amplificación${k==='sonda'?' detectable (no hay señal de fluorescencia)':''}.`);sinAmp=true}});
+ m.rs.forEach(r=>{if(r.lo==null||!m.v[r.k])return;const f=m.f[r.k];
+  if(f<r.lo){add(`${r.n}: concentración baja (${f.toFixed(2)} ${r.fin})`,1,`Rango útil ${r.lo}–${r.hi} ${r.fin}. Por debajo, la reacción es débil.`);amp*=0.45;ctShift+=3}
+  if(f>r.hi){add(`${r.n}: concentración alta (${f.toFixed(2)} ${r.fin})`,1,r.k==='mg'||r.k==='pf'||r.k==='pr'?'El exceso de magnesio o de cebadores favorece uniones inespecíficas y dímeros de cebadores.':'El exceso puede inhibir la reacción o volverla inespecífica.');if(r.k==='mg'||r.k==='pf'||r.k==='pr')inesp=true;else{amp*=0.7}}});
+ if(m.v.temp>5){add('Demasiado templado',1,'Más de 5 µL de extracto arrastra inhibidores de la muestra.');amp*=0.6;ctShift+=2}
+ if(p.den<92||p.ini<92){add('Desnaturalización a temperatura baja',2,'Por debajo de 92–94 °C las dos hebras no se separan bien.');sinAmp=sinAmp||p.den<88;amp*=0.3;ctShift+=4}
+ if(p.den>98){add('Desnaturalización demasiado alta',1,'Por encima de 98 °C la polimerasa pierde actividad más rápido.');amp*=0.7}
+ const tm=c.tm+4;
+ if(p.ali>tm+1){add(`Alineamiento muy alto (${p.ali} °C)`,2,`Por encima de la Tm (${tm} °C) los cebadores no se pegan al templado: no hay producto.`);sinAmp=true}
+ else if(p.ali>tm-2){add(`Alineamiento algo alto (${p.ali} °C)`,1,'Los cebadores se pegan poco: la señal sale débil.');amp*=0.5;ctShift+=3}
+ if(p.ali<tm-12){add(`Alineamiento muy bajo (${p.ali} °C)`,1,'Los cebadores se pegan también a sitios parecidos: aparecen bandas o señales inespecíficas.');inesp=true}
+ if(p.ext<65||p.ext>75){add('Extensión fuera de rango',1,'La Taq trabaja mejor a 72 °C.');amp*=0.6;ctShift+=2}
+ if(c.tipo==='gel'){const need=Math.max(...c.bandasCP)/1000*60;if(p.extS<need*0.6){add('Extensión muy corta para el tamaño del producto',1,`La Taq copia unas 1.000 bases por minuto. Para ${Math.max(...c.bandasCP)} pb conviene al menos ${Math.ceil(need)} s.`);amp*=0.5}}
+ if(p.cic<25){add(`Pocos ciclos (${p.cic})`,1,'Con menos de 25 a 30 ciclos el producto puede no verse.');amp*=0.35;ctShift+=0}
+ if(p.cic>45){add(`Demasiados ciclos (${p.cic})`,1,'Más de 40 a 45 ciclos solo aumentan el ruido y las señales falsas.');ruido=true}
+ if(c.tipo==='qpcr'&&p.cic<38&&p.cic>=25){add('Pocos ciclos para PCR en tiempo real',1,'Las pruebas en tiempo real usan 40 a 45 ciclos para no perder positivos con Ct alto.')}
+ if(!E.bp.filtro||!E.bp.cambio||!E.bp.areas){add('Contaminación por arrastre',2,'Sin puntas con filtro, sin cambiar de punta o sin áreas separadas, el producto amplificado contamina los tubos. El control negativo sale positivo y el corrido se invalida.');contam=true}
+ if(!E.bp.guantes){add('Sin guantes',1,'Las manos aportan nucleasas y ADN humano que degradan o contaminan la muestra.');amp*=0.8}
+ if(c.acido==='ARN'&&!E.bp.guantes){ctShift+=1}
+ return{er,amp:sinAmp?0:Math.max(0,amp),contam,inesp:inesp||ruido,inhib,ctShift};
+}
+
+/* ---------- Paso 4: resultado ---------- */
+function vResultado(){
+ const c=E.caso;const R=evaluar();E.R=R;
+ $('#vista').innerHTML=`<div class="panel"><h2>Resultado: ${c.nombre}</h2><div id="vis"></div><div id="ley" class="leyenda"></div></div>
+ <div class="panel"><h2>Interpretación</h2><p>${c.pregunta}</p><div id="ops"></div><div id="expl"></div></div>
+ <div class="panel"><h2>Informe del laboratorio</h2><div id="inf"></div>
+ <div class="acciones"><button class="btn sec" id="rep">Repetir este caso</button><button class="btn" id="otro">Otro caso</button></div></div>`;
+ if(c.tipo==='gel')dibGel(R);else dibQPCR(R);
+ const valido=!R.contam&&R.amp>0.25;
+ const ord=c.ops.map((o,i)=>i).sort(()=>Math.random()-0.5);$('#ops').innerHTML=ord.map(i=>`<button class="op" data-i="${i}">${c.ops[i]}</button>`).join('')+(valido?'':`<button class="op" data-i="99">El corrido no es válido: hay que repetir la prueba</button>`);
+ document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+  if(E.resp!=null)return;E.resp=+b.dataset.i;const correcta=valido?c.ok:99;
+  b.classList.add(E.resp===correcta?'bien':'mal');document.querySelector(`.op[data-i="${correcta}"]`).classList.add('bien');
+  $('#expl').innerHTML=valido?`<div class="aviso ${E.resp===correcta?'ok':'er'}">${c.exp}</div>`:`<div class="aviso ${E.resp===correcta?'ok':'er'}">Los controles muestran que la reacción no es confiable (${R.contam?'el control negativo amplificó':'el control positivo no amplificó bien'}). Un resultado así no se informa: se corrige el error y se repite. Revise el informe de abajo.</div>`;
+  pintarInforme(R,E.resp===correcta)});
+ pintarInforme(R,null);
+ $('#rep').onclick=()=>{const k=E.caso;nuevo(k);render()};
+ $('#otro').onclick=()=>{nuevo(null);render()};
+}
+function pintarInforme(R,acierto){
+ const graves=R.er.filter(e=>e.g===2).length,leves=R.er.filter(e=>e.g===1).length;
+ let nota=100-graves*20-leves*8;if(acierto===false)nota-=20;nota=Math.max(0,nota);
+ $('#inf').innerHTML=(R.er.length?`<ul class="informe">${R.er.map(e=>`<li><b style="color:${e.g===2?'var(--er)':e.g===1?'var(--wa)':'var(--mu)'}">${e.t}.</b> ${e.x}</li>`).join('')}</ul>`:'<div class="aviso ok">Procedimiento sin errores: muestra, mezcla, programa y buenas prácticas correctos.</div>')+
+ (acierto==null?'<p class="mu">Responda la interpretación para ver su nota.</p>':`<div class="aviso ${nota>=70?'ok':'wa'}"><b>Nota de la práctica: ${nota}/100</b></div>`);
+}
+
+/* ---------- gel ---------- */
+function dibGel(R){
+ const c=E.caso;const W=640,H=420,top=40,bot=H-30;
+ const LAD=[1500,1000,900,800,700,600,500,400,300,200,100];
+ const y=bp=>top+ (Math.log10(1600)-Math.log10(bp))/(Math.log10(1600)-Math.log10(80))*(bot-top);
+ const lanes=['Marcador 100 pb','Control negativo','Control positivo','Paciente'];const lw=W/lanes.length;
+ let s=`<svg class="vis" viewBox="0 0 ${W} ${H}"><rect x="0" y="0" width="${W}" height="${H}" fill="#101418"/>`;
+ lanes.forEach((l,i)=>{const x=i*lw+lw/2;s+=`<rect x="${x-34}" y="${top-14}" width="68" height="8" fill="#2a323b"/><text x="${x}" y="22" fill="#cfd8dc" font-size="12" text-anchor="middle" font-family="Inter">${l}</text>`});
+ const band=(i,bp,a,w=60)=>{const x=i*lw+lw/2;return `<rect x="${x-w/2}" y="${y(bp)-3}" width="${w}" height="6" rx="2" fill="#7cf8a6" opacity="${Math.max(0.08,Math.min(1,a))}" filter="url(#g)"/>`};
+ s+=`<defs><filter id="g"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
+ LAD.forEach(b=>{s+=band(0,b,b===500||b===1000?0.95:0.6);s+=`<text x="10" y="${y(b)+4}" fill="#8fa3b0" font-size="10" font-family="Inter">${b}</text>`});
+ const a=R.amp;
+ if(a>0){c.bandasCP.forEach(b=>s+=band(2,b,a));if(!R.inhib)c.bandasPac.forEach(b=>s+=band(3,b,a*0.9))}
+ if(R.contam&&a>0){c.bandasPac.forEach(b=>s+=band(1,b,0.45))}
+ if(R.inesp&&a>0){[[2,640],[2,170],[3,640],[3,250],[1,60]].forEach(([l,b])=>s+=band(l,b,0.35,48))}
+ if(a>0)[1,2,3].forEach(l=>{s+=`<rect x="${l*lw+lw/2-26}" y="${y(70)}" width="52" height="5" fill="#7cf8a6" opacity=".12"/>`});
+ s+='</svg>';$('#vis').innerHTML=s;
+ $('#ley').innerHTML=`<span>${c.leyendaCP}.</span><span>La banda tenue de abajo, en todos los carriles, son dímeros de cebadores.</span>`;
+}
+
+/* ---------- qPCR ---------- */
+function curva(ct,fmax,cic){const k=1.6,c50=ct+k*Math.log(9);const pts=[];for(let x=0;x<=cic;x+=0.25)pts.push([x,fmax/(1+Math.exp(-(x-c50)/k))]);return pts}
+function dibQPCR(R){
+ const c=E.caso,cic=Math.min(Math.max(E.prog.cic,25),50);const W=900,H=440,L=64,B=H-52,T=20,Rr=W-16;
+ const X=x=>L+x/cic*(Rr-L),Y=v=>B-v*(B-T);const a=R.amp,fm=0.85*Math.max(a,0.15);const th=0.1*fm+0.012;
+ let s=`<svg class="vis" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>`;
+ for(let x=0;x<=cic;x+=5){s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="#eef1f5"/><text x="${X(x)}" y="${B+24}" font-size="17" text-anchor="middle" fill="#5b6675" font-family="Inter">${x}</text>`}
+ s+=`<text x="${(L+Rr)/2}" y="${H-6}" font-size="18" text-anchor="middle" fill="#5b6675" font-family="Inter">Ciclo</text><text x="20" y="${(T+B)/2}" font-size="18" fill="#5b6675" transform="rotate(-90 20 ${(T+B)/2})" text-anchor="middle" font-family="Inter">Fluorescencia</text>`;
+ s+=`<line x1="${L}" y1="${Y(th)}" x2="${Rr}" y2="${Y(th)}" stroke="#e53935" stroke-dasharray="6 4"/><text x="${Rr-4}" y="${Y(th)-5}" font-size="17" text-anchor="end" fill="#e53935" font-family="Inter">Umbral</text>`;
+ const filas=[];
+ const pinta=(ct,fm,col,dash)=>{const p=curva(ct,fm,cic);s+=`<polyline fill="none" stroke="${col}" stroke-width="2.2" ${dash?'stroke-dasharray="5 4"':''} points="${p.map(q=>X(q[0]).toFixed(1)+','+Y(q[1]+0.012).toFixed(1)).join(' ')}"/>`};
+ const flat=(col)=>{let pts=[];for(let x=0;x<=cic;x+=1)pts.push(X(x).toFixed(1)+','+Y(0.012+Math.sin(x*1.7+col.length)*0.004).toFixed(1));s+=`<polyline fill="none" stroke="${col}" stroke-width="1.6" opacity=".7" points="${pts.join(' ')}"/>`};
+ c.canales.forEach(ch=>{
+  let ct=ch.ct;
+  if(ct!=null&&a>0&&!(R.inhib&&!ch.std&&!ch.interno)){ct+=R.ctShift;if(ct<cic){pinta(ct,ch.interno?fm*0.6:fm,ch.c);filas.push([ch.n,ch.c,ct.toFixed(1)])}else{flat(ch.c);filas.push([ch.n,ch.c,'No detectado'])}}
+  else if(R.inhib&&ch.interno&&a>0){pinta(ch.ct+2,fm*0.6,ch.c);filas.push([ch.n,ch.c,(ch.ct+2).toFixed(1)])}
+  else{flat(ch.c);filas.push([ch.n,ch.c,'No detectado'])}
+ });
+ // controles
+ const cpCt=a>0?(c.cuant?20+R.ctShift:22+R.ctShift):null;
+ if(cpCt&&cpCt<cic){pinta(cpCt,fm,'#37474f',true);filas.push(['Control positivo','#37474f',cpCt.toFixed(1)])}else{flat('#37474f');filas.push(['Control positivo','#37474f','No detectado'])}
+ if(R.contam&&a>0){const nc=Math.min(cic-2,33);pinta(nc,fm*0.7,'#9e9e9e',true);filas.push(['Control negativo (NTC)','#9e9e9e',nc.toFixed(1)])}
+ else if(R.inesp&&a>0&&cic>36){pinta(cic-3,fm*0.25,'#9e9e9e',true);filas.push(['Control negativo (NTC)','#9e9e9e',(cic-3).toFixed(1)+' (inespecífico)'])}
+ else{flat('#9e9e9e');filas.push(['Control negativo (NTC)','#9e9e9e','No detectado'])}
+ s+='</svg>';
+ let tabla=`<div style="overflow-x:auto;margin-top:10px"><table><thead><tr><th>Canal</th><th>Ct</th></tr></thead><tbody>${filas.map(f=>`<tr><td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${f[1]};margin-right:6px;vertical-align:-2px"></span>${f[0]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table></div>`;
+ if(c.cuant&&a>0)tabla+=curvaEstandar(R);
+ $('#vis').innerHTML=s+tabla;
+ $('#ley').innerHTML='<span>Ct = ciclo en que la curva cruza el umbral. Línea punteada: controles.</span>';
+}
+function curvaEstandar(R){
+ const c=E.caso,st=c.canales.filter(x=>x.std),pac=c.canales.find(x=>!x.std);
+ const W=520,H=260,L=50,B=H-34,T=16,Rr=W-14;const X=l=>L+(l-2.5)/(6.5-2.5)*(Rr-L),Y=ct=>B-(ct-15)/(32-15)*(B-T);
+ let s=`<h3>Curva estándar</h3><svg class="vis" viewBox="0 0 ${W} ${H}" style="max-width:560px"><rect width="${W}" height="${H}" fill="#fff"/>`;
+ [3,4,5,6].forEach(l=>s+=`<text x="${X(l)}" y="${B+16}" font-size="11" text-anchor="middle" fill="#5b6675" font-family="Inter">10${['³','⁴','⁵','⁶'][l-3]}</text>`);
+ [18,22,26,30].forEach(t=>s+=`<text x="${L-8}" y="${Y(t)+4}" font-size="11" text-anchor="end" fill="#5b6675" font-family="Inter">${t}</text>`);
+ s+=`<line x1="${X(2.7)}" y1="${Y(38-3.32*2.7+R.ctShift)}" x2="${X(6.3)}" y2="${Y(38-3.32*6.3+R.ctShift)}" stroke="#90a4ae"/>`;
+ st.forEach(x=>s+=`<circle cx="${X(x.std)}" cy="${Y(x.ct+R.ctShift)}" r="5" fill="#607d8b"/>`);
+ const lg=(38-(pac.ct))/3.32;s+=`<circle cx="${X(lg)}" cy="${Y(pac.ct+R.ctShift)}" r="6" fill="#c62828"/><text x="${X(lg)+10}" y="${Y(pac.ct+R.ctShift)-8}" font-size="12" fill="#c62828" font-family="Inter">Paciente</text>`;
+ s+=`<text x="${(L+Rr)/2}" y="${H-4}" font-size="11" text-anchor="middle" fill="#5b6675" font-family="Inter">Copias/mL (escala logarítmica)</text></svg><p class="mu">Pendiente −3,32 (eficiencia cercana al 100 %). Se lee el Ct del paciente sobre la recta para obtener sus copias.</p>`;
+ return s;
+}
+
+/* ======================= ANIMACIÓN ======================= */
+const AN={ciclo:0,copias:1,corriendo:false};
+function dibAnim(fase,t){
+ const sv=$('#anim');const W=720;let s='';
+ const y1=110,y2=170;const sep=fase==='den'?40*t:fase==='ali'||fase==='ext'?40:0;
+ s+=`<text x="20" y="28" font-size="13" fill="#5b6675" font-family="Inter">Hebra molde (ADN de doble cadena)</text>`;
+ s+=`<line x1="60" y1="${y1-sep}" x2="660" y2="${y1-sep}" stroke="#1565c0" stroke-width="6" stroke-linecap="round"/>`;
+ s+=`<line x1="60" y1="${y2+sep}" x2="660" y2="${y2+sep}" stroke="#0b2a4a" stroke-width="6" stroke-linecap="round"/>`;
+ if(sep<10)for(let x=70;x<660;x+=18)s+=`<line x1="${x}" y1="${y1-sep+4}" x2="${x}" y2="${y2+sep-4}" stroke="#b0bec5" stroke-width="2"/>`;
+ s+=`<rect x="200" y="${y1-sep-16}" width="0" height="0"/>`;
+ if(fase==='ali'||fase==='ext'){
+  const ap=fase==='ali'?t:1;
+  s+=`<line x1="${520}" y1="${y1-sep+14+ (1-ap)*40}" x2="${600}" y2="${y1-sep+14+(1-ap)*40}" stroke="#ef6c00" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<line x1="${120}" y1="${y2+sep-14-(1-ap)*40}" x2="${200}" y2="${y2+sep-14-(1-ap)*40}" stroke="#ef6c00" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<text x="530" y="${y1-sep+44}" font-size="12" fill="#ef6c00" font-family="Inter">cebador</text><text x="130" y="${y2+sep-30}" font-size="12" fill="#ef6c00" font-family="Inter">cebador</text>`;
+ }
+ if(fase==='ext'){
+  const e=t;s+=`<line x1="${520}" y1="${y1-sep+14}" x2="${520-440*e}" y2="${y1-sep+14}" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<line x1="${200}" y1="${y2+sep-14}" x2="${200+440*e}" y2="${y2+sep-14}" stroke="#2e7d32" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<circle cx="${520-440*e}" cy="${y1-sep+14}" r="11" fill="#7b1fa2" opacity=".85"/><circle cx="${200+440*e}" cy="${y2+sep-14}" r="11" fill="#7b1fa2" opacity=".85"/>`;
+ }
+ s+=`<g font-size="12" font-family="Inter" fill="#5b6675"><rect x="20" y="262" width="14" height="6" fill="#1565c0"/><text x="40" y="269">hebra molde</text><rect x="140" y="262" width="14" height="6" fill="#ef6c00"/><text x="160" y="269">cebadores</text><rect x="250" y="262" width="14" height="6" fill="#2e7d32"/><text x="270" y="269">hebra nueva</text><circle cx="377" cy="265" r="6" fill="#7b1fa2"/><text x="390" y="269">polimerasa Taq</text></g>`;
+ sv.innerHTML=s;
+}
+const FASES=[['den','Desnaturalización',95,'A 95 °C se rompen los puentes de hidrógeno y las dos hebras se separan.'],['ali','Alineamiento',58,'A 55–65 °C los cebadores se pegan a sus secuencias complementarias en cada hebra.'],['ext','Extensión',72,'A 72 °C la Taq polimerasa agrega nucleótidos desde cada cebador y copia la hebra.']];
+function animCiclo(){
+ if(AN.corriendo)return;AN.corriendo=true;$('#animPlay').disabled=true;let f=0,t=0;
+ const tick=()=>{const F=FASES[f];t+=0.025;dibAnim(F[0],Math.min(t,1));$('#animEtapa').textContent=F[1];$('#animTemp').textContent=F[2]+' °C';$('#animTxt').textContent=F[3];
+  if(t>=1.25){f++;t=0;if(f>=FASES.length){AN.ciclo++;AN.copias*=2;$('#animCiclo').textContent=AN.ciclo;$('#animCopias').textContent=AN.copias.toLocaleString('es-CO');$('#animTxt').textContent=`Fin del ciclo ${AN.ciclo}: ahora hay ${AN.copias.toLocaleString('es-CO')} copias del fragmento. Pulse de nuevo para otro ciclo.`;AN.corriendo=false;$('#animPlay').disabled=false;$('#animPlay').textContent='Otro ciclo';return}}
+  requestAnimationFrame(tick)};tick();
+}
+$('#animPlay').onclick=animCiclo;
+$('#animReset').onclick=()=>{AN.ciclo=0;AN.copias=1;$('#animCiclo').textContent='0';$('#animCopias').textContent='1';$('#animTemp').textContent='25 °C';$('#animEtapa').textContent='Listo';$('#animPlay').textContent='Iniciar ciclo';dibAnim('',0)};
+dibAnim('',0);
+const calcC=()=>{const i=Math.max(1,+$('#cIni').value||1),n=Math.min(45,Math.max(1,+$('#cCic').value||1));const v=i*Math.pow(2,n);$('#cRes').innerHTML=`Teórico: ${i} × 2<sup>${n}</sup> = <b>${v>=1e6?v.toExponential(2).replace('e+',' × 10^'):v.toLocaleString('es-CO')}</b> copias.`};
+$('#cIni').oninput=calcC;$('#cCic').oninput=calcC;calcC();
+
+/* ======================= EXAMEN ======================= */
+const BANCO=[
+ ['¿Qué enzima copia el ADN durante la PCR?',['ADN polimerasa termoestable (Taq)','Transcriptasa reversa','Ligasa','Helicasa'],0,'La Taq viene de Thermus aquaticus y resiste los 95 °C de cada ciclo.'],
+ ['¿Para qué sirve la retrotranscripción (RT)?',['Para convertir ARN en ADN complementario','Para cortar el ADN','Para marcar con fluorescencia','Para separar las hebras'],0,'La Taq no copia ARN; por eso los virus de ARN necesitan RT-PCR.'],
+ ['El control negativo (NTC) sale positivo. ¿Qué significa?',['Hay contaminación y el corrido no es válido','La prueba es más sensible','El paciente es positivo','Faltó magnesio'],0,'El NTC no lleva templado: cualquier señal es contaminación.'],
+ ['En PCR en tiempo real, ¿qué indica un Ct de 18 frente a uno de 34?',['Más carga del microorganismo en la muestra de Ct 18','Menos carga en la de Ct 18','Ambas tienen la misma carga','El Ct 18 es un falso positivo'],0,'Cuantos menos ciclos se necesitan para cruzar el umbral, más copias había al inicio.'],
+ ['¿Qué pasa si la temperatura de alineamiento es muy baja?',['Aparecen productos inespecíficos','No se separan las hebras','La Taq se inactiva','No pasa nada'],0,'Los cebadores se pegan también a secuencias parecidas.'],
+ ['¿Para qué sirve el control interno (por ejemplo, RNasa P o beta-globina)?',['Confirma que la muestra y la extracción fueron adecuadas y que no hay inhibidores','Mide la carga viral','Reemplaza al control positivo','Detecta resistencia'],0,'Si el control interno no amplifica, un negativo no es confiable.'],
+ ['¿A qué temperatura ocurre la extensión?',['72 °C','95 °C','55 °C','37 °C'],0,'Es la temperatura óptima de actividad de la Taq.'],
+ ['Después de 10 ciclos con eficiencia ideal, ¿cuántas copias hay a partir de 1?',['1.024','100','20','512'],0,'2¹⁰ = 1.024.'],
+ ['¿Por qué se usan puntas con filtro y áreas separadas?',['Para evitar la contaminación con producto amplificado','Para que la reacción sea más rápida','Para ahorrar reactivos','Para medir el Ct'],0,'Los amplicones son millones de copias y contaminan fácilmente.'],
+ ['En el gel, el paciente muestra una banda de 119 pb igual a DENV-2 del control. ¿Qué informa?',['Dengue serotipo 2','Dengue serotipo 1','Negativo','Chikunguña'],0,'El tamaño de la banda identifica el serotipo en el protocolo de Lanciotti.'],
+ ['En una prueba tipo GeneXpert, la sonda E no amplifica y las demás sí. ¿Qué significa?',['Mutación en rpoB: resistencia a rifampicina','Muestra mal tomada','Tuberculosis sensible','Contaminación'],0,'La falta de una sonda indica una mutación en la región que cubre.'],
+ ['Un paciente en tratamiento para VIH tiene 10.000 copias/mL. ¿Qué indica?',['Falla virológica','Supresión viral','Infección curada','Resultado normal'],0,'Más de 1.000 copias/mL en tratamiento es falla virológica.'],
+ ['¿Qué componente aporta los «ladrillos» para la nueva hebra?',['Los dNTPs','El magnesio','El buffer','Los cebadores'],0,'Los desoxinucleótidos trifosfato son los que la polimerasa incorpora.'],
+ ['¿Qué función tiene el magnesio (MgCl₂)?',['Es cofactor de la polimerasa','Separa las hebras','Da color al gel','Es el templado'],0,'Sin Mg²⁺ la Taq no funciona; en exceso vuelve inespecífica la reacción.']
+];
+const EX={q:[],i:0,p:0};
+function exIniciar(){EX.q=BANCO.slice().sort(()=>Math.random()-0.5).slice(0,10).map(q=>{const ops=q[1].map((o,i)=>({o,ok:i===q[2]})).sort(()=>Math.random()-0.5);return{t:q[0],ops,exp:q[3]}});EX.i=0;EX.p=0;exPintar()}
+function exPintar(){
+ const P=$('#exPanel');if(EX.i>=EX.q.length){P.innerHTML=`<h2>Resultado del examen</h2><div class="contador">${EX.p} / ${EX.q.length}</div><p>${EX.p>=7?'Aprobado.':'Repase el módulo «Cómo funciona» y vuelva a intentarlo.'}</p><button class="btn" id="exRe">Hacer otro examen</button>`;$('#exRe').onclick=exIniciar;return}
+ const q=EX.q[EX.i];P.innerHTML=`<h2>Pregunta ${EX.i+1} de ${EX.q.length}</h2><p>${q.t}</p>${q.ops.map((o,i)=>`<button class="op" data-i="${i}">${o.o}</button>`).join('')}<div id="exE"></div>`;
+ let r=false;P.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(r)return;r=true;const o=q.ops[+b.dataset.i];if(o.ok)EX.p++;b.classList.add(o.ok?'bien':'mal');P.querySelectorAll('.op').forEach((x,i)=>{if(q.ops[i].ok)x.classList.add('bien')});
+  $('#exE').innerHTML=`<div class="aviso ${o.ok?'ok':'er'}">${q.exp}</div><div class="acciones"><button class="btn" id="exS">Siguiente</button></div>`;$('#exS').onclick=()=>{EX.i++;exPintar()}});
+}
+
+function barraDemo(n){if(!window.__demo)return;const b=document.createElement('div');b.id='demobar';b.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';b.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(b);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():{casos:[]};CASOS=d.casos||[];if(window.__demo)barraDemo(CASOS.length+' de '+(d.total||CASOS.length)+' casos clínicos');render();})();
+</script>
+</body>
+</html>

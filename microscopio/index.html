@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<meta name="description" content="Microscopio virtual con láminas reales de veterinaria: sangre, parásitos, bacterias, hongos, orina, citología e histopatología, con su interpretación.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Microscopio Virtual Veterinario · POLIANDES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--su:#f4f6f9;--bo:#e2e7ee;--tx:#1d2733;--mu:#5d6b7a;--ok:#2e7d32;--er:#c62828}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#fff;color:var(--tx);min-height:100vh}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--bo)}
+header h1{font-size:17px;font-weight:700;color:var(--az)}
+header small{color:var(--mu);font-size:12px;display:block;font-weight:500}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{border:1px solid var(--bo);background:#fff;border-radius:20px;padding:7px 14px;font:500 13px Inter;cursor:pointer;color:var(--tx)}
+.tab.on{background:var(--az);color:#fff;border-color:var(--az)}
+main{display:grid;grid-template-columns:270px 1fr 300px;gap:0;height:calc(100vh - 62px)}
+aside{border-right:1px solid var(--bo);overflow:auto;padding:14px}
+aside.der{border-right:0;border-left:1px solid var(--bo)}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 0 8px;font-weight:600}
+h3:first-child{margin-top:0}
+.cat{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.cat button{color:var(--tx);border:1px solid var(--bo);background:#fff;border-radius:16px;padding:5px 10px;font:500 12px Inter;cursor:pointer}
+.cat button.on{background:#e8f0fb;border-color:var(--ac);color:var(--ac)}
+.lam{display:flex;gap:9px;align-items:center;padding:7px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.lam:hover{background:var(--su)}
+.lam.on{border-color:var(--ac);background:#f2f7fe}
+.lam .vid{width:46px;height:30px;border-radius:4px;background:linear-gradient(90deg,#dfe6ee 0 18%,#f7f9fb 18% 100%);position:relative;flex:none;border:1px solid #cfd8e3}
+.lam .vid i{position:absolute;left:22px;top:6px;width:16px;height:16px;border-radius:50%;opacity:.85}
+.lam b{font-size:13px;font-weight:600;display:block;line-height:1.25}
+.lam span{font-size:11px;color:var(--mu)}
+.centro{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px;background:var(--su);overflow:auto}
+.selector{display:flex;gap:6px;align-items:flex-end;flex-wrap:nowrap;justify-content:center;margin-bottom:14px;width:100%;max-width:640px}
+.selector label{display:flex;flex-direction:column;font-size:11px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;gap:4px;flex:1;min-width:0}
+.selector select{font:500 14px Inter;padding:9px 10px;border:1px solid var(--bo);border-radius:10px;background:#fff;color:var(--tx);text-transform:none;letter-spacing:0}
+.ocular{position:relative;width:min(62vh,100%);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 0 0 10px #263240,0 0 0 13px #11181f,0 18px 40px rgba(0,0,0,.25);flex:none}
+#visor{position:absolute;inset:0;transition:filter .15s}
+.ocular .vineta{position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 60px 25px rgba(0,0,0,.55)}
+.ocular .puntero{position:absolute;left:50%;top:50%;width:34%;height:2px;background:#111;transform-origin:0 50%;transform:rotate(-35deg);pointer-events:none;opacity:.8}
+.aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border-radius:12px;padding:12px 16px;font-size:13px;text-align:center;max-width:70%;pointer-events:none;display:none}
+.lectura{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chip{background:#fff;border:1px solid var(--bo);border-radius:16px;padding:5px 11px;font-size:12px;color:var(--mu)}
+.chip b{color:var(--tx)}
+.revolver{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.obj{color:var(--tx);border:1px solid var(--bo);border-radius:10px;background:#fff;padding:8px 0;font:600 14px Inter;cursor:pointer;position:relative}
+.obj small{display:block;font-size:9.5px;font-weight:500;color:var(--mu)}
+.obj.on{border-color:var(--ac);background:var(--ac);color:#fff}
+.obj.on small{color:#dbe7f7}
+.obj::before{content:"";position:absolute;left:8px;right:8px;top:3px;height:3px;border-radius:2px}
+.o4::before{background:#d32f2f}.o10::before{background:#f9a825}.o40::before{background:#1e88e5}.o100::before{background:#eee;border:1px solid #999}
+.fila{display:flex;align-items:center;gap:8px;margin:8px 0}
+.fila label{font-size:12.5px;width:86px;color:var(--mu)}
+.fila input[type=range]{flex:1;accent-color:var(--ac)}
+.perilla{display:flex;gap:6px}
+.btn{border:1px solid var(--bo);background:#fff;border-radius:9px;padding:8px 10px;font:500 13px Inter;cursor:pointer;color:var(--tx)}
+.btn:active{background:var(--su)}
+.btn.pri{background:var(--az);color:#fff;border-color:var(--az)}
+.btn.ancho{width:100%}
+.platina{display:grid;grid-template-columns:repeat(3,40px);gap:4px;justify-content:center}
+.platina .btn{padding:8px 0}
+.ficha{background:var(--su);border-radius:12px;padding:12px;font-size:13px;line-height:1.5}
+.ficha p{margin-top:6px}
+.ficha .et{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em;font-weight:600;margin-top:10px}
+.cred{font-size:11px;color:var(--mu);margin-top:10px;line-height:1.4}
+.cred a{color:var(--ac)}
+.toggle{display:flex;align-items:center;gap:8px;font-size:13px;margin:8px 0;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--ac)}
+.conteo{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.conteo button{color:var(--tx);border:1px solid var(--bo);background:#fff;border-radius:10px;padding:8px 6px;font:500 12px Inter;cursor:pointer;text-align:left}
+.conteo button b{float:right;color:var(--ac)}
+.barra{height:8px;background:var(--bo);border-radius:4px;overflow:hidden;margin:10px 0 4px}
+.barra i{display:block;height:100%;background:var(--ac);width:0}
+.pantalla{display:none}
+.pantalla.on{display:grid}
+#examen,#creditos,#ayuda{grid-template-columns:1fr;height:calc(100vh - 62px);overflow:auto;background:var(--su)}
+.caja{max-width:860px;margin:24px auto;background:#fff;border:1px solid var(--bo);border-radius:16px;padding:22px;width:calc(100% - 32px)}
+.caja h2{font-size:19px;color:var(--az);margin-bottom:8px}
+.caja p{font-size:14px;line-height:1.55;color:var(--tx);margin:6px 0}
+.exgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;align-items:start}
+.foto{width:100%;aspect-ratio:1;border-radius:50%;background:#000 center/cover;box-shadow:0 0 0 8px #263240}
+.opc{display:flex;flex-direction:column;gap:8px}
+.opc button{color:var(--tx);text-align:left;border:1px solid var(--bo);background:#fff;border-radius:10px;padding:11px 12px;font:500 14px Inter;cursor:pointer}
+.opc button.bien{border-color:var(--ok);background:#e8f5e9}
+.opc button.mal{border-color:var(--er);background:#ffebee}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+td,th{border-bottom:1px solid var(--bo);padding:7px 6px;text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600}
+footer{font-size:11.5px;color:var(--mu);text-align:center;padding:10px}
+.movil{display:none}
+@media(max-width:900px){
+ main{grid-template-columns:1fr;height:auto}
+ aside{border:0;border-bottom:1px solid var(--bo)}
+ aside.izq{order:3;max-height:none}
+ .centro{order:1;padding:12px}
+ aside.der{order:2}
+ .ocular{width:min(92vw,520px)}
+ header{flex-wrap:wrap}
+ .tabs{margin-left:0;width:100%;overflow:auto}
+ .exgrid{grid-template-columns:1fr}
+ .movil{display:block}
+}
+button,select,option{color:var(--tx)}
+.tab.on,.obj.on,.btn.pri{color:#fff}
+.cat button.on{color:var(--ac)}
+.mando{width:100%;max-width:640px;margin-top:12px;background:#fff;border:1px solid var(--bo);border-radius:14px;padding:10px}
+.enfoque{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:8px;flex-wrap:wrap}
+.enfoque div{display:flex;align-items:center;gap:5px}
+.enfoque span{font-size:12px;color:var(--mu);font-weight:600}
+.enfoque .btn{width:40px;height:38px;padding:0;font-size:18px}
+.enfoque .toggle{margin:0}
+@media(max-width:900px){.ocular{width:min(86vw,52vh)!important}.centro{padding:10px}.lectura{margin-top:10px}}
+.interp{background:#fff7e6;border:1px solid #f3d9a4;border-radius:10px;padding:10px;margin-top:10px}
+.interp .et{color:#8a5a00}
+</style>
+<style>#cta{border:1px solid #1565c0;background:#fff;color:#1565c0;border-radius:18px;padding:7px 14px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;cursor:pointer;margin-left:auto}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#1565c0;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}</style>
+</head>
+<body>
+<header id="top">
+ <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b2a4a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg>
+ <div><h1>Microscopio Virtual Veterinario</h1><small>POLIANDES · Laboratorio de Veterinaria</small></div>
+ <nav class="tabs">
+  <button class="tab on" data-p="lab">Microscopio</button>
+  <button class="tab" data-p="examen">Examen</button>
+  <button class="tab" data-p="ayuda">Cómo se usa</button>
+  <button class="tab" data-p="creditos">Créditos</button>
+ </nav>
+</header>
+
+<main id="lab" class="pantalla on">
+ <aside class="izq">
+  <h3>Caja de láminas <span id="nlam" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h3>
+  <div class="cat" id="cats"></div>
+  <div id="lista"></div>
+ </aside>
+ <section class="centro">
+  <div class="selector">
+   <label>Caja<select id="selCaja"></select></label>
+   <label>Lámina<select id="selLam"></select></label>
+   <button class="btn" id="antL" title="Lámina anterior">‹</button><button class="btn" id="sigL" title="Lámina siguiente">›</button>
+  </div>
+  <div class="ocular" id="ocular">
+   <div id="visor"></div>
+   <div class="vineta"></div>
+   <div class="puntero" id="puntero"></div>
+   <div class="aviso" id="aviso"></div>
+  </div>
+  <div class="lectura">
+   <span class="chip">Aumento total <b id="aum">40x</b></span>
+   <span class="chip">Foco <b id="foc">—</b></span>
+   <span class="chip">Luz <b id="luzv">70 %</b></span>
+  </div>
+  <div class="mando">
+   <div class="revolver">
+    <button class="obj o4" data-o="4">4x<small>panorámico</small></button>
+    <button class="obj o10" data-o="10">10x<small>bajo</small></button>
+    <button class="obj o40" data-o="40">40x<small>alto</small></button>
+    <button class="obj o100" data-o="100">100x<small>inmersión</small></button>
+   </div>
+   <div class="enfoque">
+    <div><span>Macro</span><button class="btn" data-f="-6">−</button><button class="btn" data-f="6">+</button></div>
+    <div><span>Micro</span><button class="btn" data-f="-1">−</button><button class="btn" data-f="1">+</button></div>
+    <label class="toggle"><input type="checkbox" id="aceite"> Aceite</label>
+   </div>
+  </div>
+  <p class="movil cred" style="text-align:center">Arrastre con el dedo para mover la lámina.</p>
+ </section>
+ <aside class="der">
+  <h3>Iluminación</h3>
+  <div class="fila"><label>Luz</label><input type="range" id="luz" min="0" max="100" value="70"></div>
+  <div class="fila"><label>Diafragma</label><input type="range" id="diaf" min="0" max="100" value="50"></div>
+  <label class="toggle"><input type="checkbox" id="punt" checked> Puntero del ocular</label>
+
+  <h3>Platina</h3>
+  <div class="platina">
+   <span></span><button class="btn" data-m="0,-1">▲</button><span></span>
+   <button class="btn" data-m="-1,0">◀</button><button class="btn" data-m="c">●</button><button class="btn" data-m="1,0">▶</button>
+   <span></span><button class="btn" data-m="0,1">▼</button><span></span>
+  </div>
+
+  <h3>Ficha de la lámina</h3>
+  <div class="ficha" id="ficha"></div>
+
+  <div id="cajaConteo">
+   <h3>Recuento diferencial</h3>
+   <p class="cred" style="margin:0 0 8px">Recorra el frotis y toque el tipo de cada leucocito que vea. Al llegar a 100 células se calcula la fórmula leucocitaria.</p>
+   <div class="conteo" id="conteo"></div>
+   <div class="barra"><i id="barra"></i></div>
+   <div class="fila" style="justify-content:space-between"><span class="cred" id="total" style="margin:0">0 / 100 células</span><button class="btn" id="borrar">Reiniciar</button></div>
+  </div>
+ </aside>
+</main>
+
+<section id="examen" class="pantalla">
+ <div class="caja" id="exCaja"></div>
+</section>
+
+<section id="ayuda" class="pantalla">
+ <div class="caja">
+  <h2>Cómo se usa el microscopio</h2>
+  <p><b>1. Escoja una lámina</b> con los menús «Caja» y «Lámina» que están encima del ocular, o con las flechas ‹ › para pasar a la siguiente. Están ordenadas por área: línea roja, línea blanca, plaquetas, hemoparásitos, parasitología, bacterias, hongos, urianálisis, citología, semen, histología normal e histopatología.</p>
+  <p><b>2. Empiece siempre con poco aumento.</b> Ponga el objetivo de 4x o 10x y enfoque con el tornillo macrométrico hasta ver nítido.</p>
+  <p><b>3. Suba de aumento.</b> Con 40x y 100x use solo el micrométrico: el macrométrico mueve demasiado el foco a esos aumentos.</p>
+  <p><b>4. El objetivo de 100x necesita aceite.</b> Sin la gota de aceite de inmersión la imagen se ve borrosa y oscura, igual que en un microscopio real.</p>
+  <p><b>5. Ajuste la luz y el diafragma.</b> Cerrar el diafragma aumenta el contraste; abrirlo da más luz.</p>
+  <p><b>6. Mueva la platina</b> con las flechas o arrastrando la imagen, para recorrer el campo.</p>
+  <p><b>7. Lea la ficha</b>: dice qué es la lámina, la tinción y qué debe buscar.</p>
+  <p><b>8. Recuento diferencial:</b> en las láminas de sangre puede practicar la fórmula leucocitaria tocando cada célula que identifique.</p>
+  <p><b>9. Examen:</b> la pestaña Examen le muestra 10 láminas al azar para que las identifique.</p>
+  <p class="cred">Las imágenes son fotografías reales de microscopía con licencia libre. Las fotos se tomaron a un aumento fijo; el simulador amplía la foto para reproducir el cambio de objetivo.</p>
+ </div>
+</section>
+
+<section id="creditos" class="pantalla">
+ <div class="caja">
+  <h2>Créditos de las imágenes</h2>
+  <p>Todas las láminas son fotografías reales publicadas con licencia libre en Wikimedia Commons. Algunas muestras humanas se usan como referencia morfológica y así se indica en su ficha. Se usan respetando cada licencia y citando a su autor.</p>
+  <table id="tcred"><tr><th>Lámina</th><th>Autor</th><th>Licencia</th></tr></table>
+  <p class="cred">Simulador desarrollado por SkyNet Genesis para POLIANDES. Soporte: soporte@skynetgenesis.com</p>
+ </div>
+</section>
+
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script src="https://skynetgenesis.com/pago-exterior.js" defer></script>
+<script>
+/* Visor propio: imagen con zoom y arrastre (sirve en PC y celular) */
+class Visor{
+ constructor(el){this.el=el;el.style.overflow='hidden';el.style.touchAction='none';el.style.background='#f4f1ea';
+  this.img=document.createElement('img');this.img.draggable=false;
+  this.img.style.cssText='position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-drag:none;max-width:none;transition:transform .35s ease';
+  el.appendChild(this.img);this.k=1;this.cx=.5;this.cy=.5;this.w=1;this.h=1;
+  this.img.onload=()=>{this.w=this.img.naturalWidth;this.h=this.img.naturalHeight;this.cx=.5;this.cy=.5;this.pintar(true)};
+  let p=null;
+  el.addEventListener('pointerdown',e=>{p={x:e.clientX,y:e.clientY};el.setPointerCapture(e.pointerId);this.img.style.transition='none'});
+  el.addEventListener('pointermove',e=>{if(!p)return;const s=this.escala();this.cx-=(e.clientX-p.x)/s/this.w;this.cy-=(e.clientY-p.y)/s/this.h;p={x:e.clientX,y:e.clientY};this.pintar()});
+  const fin=()=>{p=null;this.img.style.transition='transform .35s ease'};
+  el.addEventListener('pointerup',fin);el.addEventListener('pointercancel',fin);
+  addEventListener('resize',()=>this.pintar(true));
+ }
+ open(url){this.img.style.opacity=0;this.img.src=url;this.img.onload2=null;this.img.addEventListener('load',()=>{this.img.style.opacity=1},{once:true})}
+ base(){const W=this.el.clientWidth,H=this.el.clientHeight;return Math.max(W/this.w,H/this.h)}
+ contener(){const W=this.el.clientWidth,H=this.el.clientHeight;return Math.min(W/this.w,H/this.h)}
+ escala(){const c=this.base();return Math.min(Math.max(c*1.15*this.k,this.contener()*0.3),c*4)}
+ zoom(k,inst){this.k=k;if(inst)this.img.style.transition='none';this.pintar();if(inst)requestAnimationFrame(()=>this.img.style.transition='transform .35s ease')}
+ centrar(){this.cx=.5;this.cy=.5;this.pintar()}
+ mover(dx,dy){const s=this.escala();this.cx+=dx*.18*this.el.clientWidth/s/this.w;this.cy+=dy*.18*this.el.clientHeight/s/this.h;this.pintar()}
+ pintar(inst){if(inst)this.img.style.transition='none';
+  const W=this.el.clientWidth,H=this.el.clientHeight,s=this.escala();
+  const hx=W/2/s/this.w,hy=H/2/s/this.h;
+  this.cx=Math.min(Math.max(this.cx,Math.min(hx,.5)),Math.max(1-hx,.5));this.cy=Math.min(Math.max(this.cy,Math.min(hy,.5)),Math.max(1-hy,.5));
+  const tx=W/2-this.cx*this.w*s,ty=H/2-this.cy*this.h*s;
+  this.img.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;
+  if(inst)requestAnimationFrame(()=>this.img.style.transition='transform .35s ease')}
+}
+const CATS={roja:'Línea roja',blanca:'Línea blanca',plaq:'Plaquetas',sangre:'Hemoparásitos',paras:'Parasitología',micro:'Bacterias',hongos:'Hongos',orina:'Urianálisis',cito:'Citología',semen:'Semen',histo:'Histología normal',histopat:'Histopatología'};
+const COL={roja:'#d0546a',blanca:'#8a5ab8',plaq:'#b07ac8',sangre:'#b05aa8',paras:'#c9a25a',micro:'#7a5ab0',hongos:'#4f86c6',orina:'#d8b84a',cito:'#9b6fc4',semen:'#8a9aa8',histo:'#e07aa8',histopat:'#c0507a'};
+const ZOOM={4:1,10:1.6,40:2.6,100:3.8};
+let L=[],cat='roja',cur=null,obj=10,foco=0,viewer=null;
+const $=s=>document.querySelector(s);
+
+function barraDemo(n){if(!window.__demo)return;const b=document.createElement('div');b.id='demobar';b.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';b.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(b);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():await (await fetch('laminas.json')).json();L=d.laminas||d;if(window.__demo)barraDemo(L.length+' de '+(d.total||L.length)+' láminas, dos por caja');iniciar()})();
+
+function iniciar(){
+ $('#cats').innerHTML=Object.entries(CATS).map(([k,v])=>`<button data-c="${k}">${v}</button>`).join('');
+ document.querySelectorAll('#cats button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;lista();abrir(L.find(l=>l.cat===cat))});
+ $('#sigL').onclick=()=>mover(1);$('#antL').onclick=()=>mover(-1);
+ viewer=new Visor($('#visor'));
+ lista();abrir(L.find(l=>l.cat===cat));document.getElementById('nlam').textContent='· '+L.length+' láminas';
+ const t=$('#tcred');L.forEach(l=>{t.insertAdjacentHTML('beforeend',`<tr><td><a href="${l.fuente}" target="_blank" rel="noopener">${l.t}</a></td><td>${esc(l.autor)}</td><td>${l.lic}</td></tr>`)});
+ conteo();
+}
+function esc(s){return String(s).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}
+function lista(){
+ const sc=$('#selCaja');if(!sc.options.length){sc.innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v} (${L.filter(l=>l.cat===k).length})</option>`).join('');sc.onchange=()=>{cat=sc.value;lista();abrir(L.find(l=>l.cat===cat))};}
+ sc.value=cat;
+ const sl=$('#selLam');sl.innerHTML=L.filter(l=>l.cat===cat).map(l=>`<option value="${l.id}">${l.t}</option>`).join('');if(cur&&cur.cat===cat)sl.value=cur.id;sl.onchange=()=>abrir(L.find(l=>l.id===sl.value));
+ document.querySelectorAll('#cats button').forEach(b=>b.classList.toggle('on',b.dataset.c===cat));
+ $('#lista').innerHTML=L.filter(l=>l.cat===cat).map(l=>`<div class="lam${cur&&cur.id===l.id?' on':''}" data-id="${l.id}"><div class="vid"><i style="background:${COL[l.cat]}"></i></div><div><b>${l.t}</b><span>${l.esp} · ${l.tin}</span></div></div>`).join('');
+ document.querySelectorAll('.lam').forEach(e=>e.onclick=()=>{abrir(L.find(l=>l.id===e.dataset.id));if(innerWidth<900)scrollTo({top:0,behavior:'smooth'})});
+}
+function abrir(l){
+ cur=l;cat=l.cat;foco=desenfoque();viewer.k=kObj(obj,l.obj);viewer.open(l.img);lista();
+ $('#ficha').innerHTML=`<b style="font-size:14px">${l.t}</b>
+ <div class="et">Muestra</div>${l.esp}<div class="et">Tinción</div>${l.tin}
+ <div class="et">Descripción</div>${l.desc}<div class="et">Qué observar</div>${l.obs}
+ <div class="interp"><div class="et" style="margin-top:0">Qué significa</div>${l.sig}<div class="et">Orienta a · siguiente paso</div>${l.dx}<p class="cred" style="margin-top:6px">Consulta: ${l.ref}</p></div>
+ <div class="et">Aumento sugerido</div>${l.obj}x${l.obj===100?' con aceite de inmersión':''}
+ <p class="cred">Foto: ${esc(l.autor)} · ${l.lic} · <a href="${l.fuente}" target="_blank" rel="noopener">fuente</a></p>`;
+ $('#cajaConteo').style.display=['roja','blanca','plaq','sangre'].includes(l.cat)?'':'none';
+ actualizar();
+}
+function mover(d){const a=L.filter(l=>l.cat===cat);let i=a.indexOf(cur)+d;if(i<0)i=a.length-1;if(i>=a.length)i=0;abrir(a[i])}
+function desenfoque(){const v=3+Math.floor(Math.random()*4);return Math.random()<.5?v:-v}
+const OBJS=[4,10,40,100];function kObj(o,n){o=o||obj;n=n||(cur?cur.obj:obj);return Math.pow(1.7,OBJS.indexOf(o)-OBJS.indexOf(n))}
+function aplicarZoom(inst){viewer.zoom(kObj(),inst)}
+function actualizar(){
+ document.querySelectorAll('.obj').forEach(b=>b.classList.toggle('on',+b.dataset.o===obj));
+ const luz=+$('#luz').value,dia=+$('#diaf').value,oil=$('#aceite').checked;
+ let blur=Math.abs(foco)*(obj>=40?0.9:0.55);
+ let bri=0.35+luz/100*1.1,con=0.75+(100-dia)/100*0.6;
+ let msg='';
+ if(obj===100&&!oil){blur+=7;bri*=.7;msg='El objetivo de 100x necesita una gota de aceite de inmersión.'}
+ if(luz<12)msg='Muy poca luz: suba la iluminación.';
+ bri*= (1-dia/100*0.35);
+ $('#visor').style.filter=`blur(${blur.toFixed(1)}px) brightness(${bri.toFixed(2)}) contrast(${con.toFixed(2)})`;
+ const a=$('#aviso');a.textContent=msg;a.style.display=msg?'block':'none';
+ $('#aum').textContent=(obj*10)+'x';
+ $('#foc').textContent=foco===0?'nítido':Math.abs(foco)<=2?'casi nítido':'desenfocado';
+ $('#luzv').textContent=luz+' %';
+ $('#puntero').style.display=$('#punt').checked?'':'none';
+}
+document.querySelectorAll('.obj').forEach(b=>b.onclick=()=>{
+ const n=+b.dataset.o;if(n===obj)return;
+ foco+= (n>obj? (Math.random()<.5?2:-2) : 0);
+ if(n===100)$('#aceite').checked=$('#aceite').checked; obj=n;aplicarZoom(false);actualizar();
+});
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{
+ let d=+b.dataset.f;
+ if(Math.abs(d)>1&&obj>=40){foco+=d>0?4:-4;avisar('A 40x y 100x use el tornillo micrométrico: el macrométrico mueve demasiado.')}
+ else foco+=d;
+ actualizar();
+});
+function avisar(t){const a=$('#aviso');a.textContent=t;a.style.display='block';clearTimeout(avisar.t);avisar.t=setTimeout(actualizar,2200)}
+['#luz','#diaf','#aceite','#punt'].forEach(s=>$(s).oninput=actualizar);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+ if(b.dataset.m==='c'){viewer.centrar();return}
+ const [x,y]=b.dataset.m.split(',').map(Number);viewer.mover(x,y);
+});
+/* Recuento diferencial */
+const TIPOS=['Neutrófilo segmentado','Neutrófilo en banda','Linfocito','Monocito','Eosinófilo','Basófilo'];
+let C=TIPOS.map(()=>0);
+function conteo(){
+ const t=C.reduce((a,b)=>a+b,0);
+ $('#conteo').innerHTML=TIPOS.map((n,i)=>`<button data-i="${i}">${n}<b>${t>=100?Math.round(C[i]/t*100)+' %':C[i]}</b></button>`).join('');
+ document.querySelectorAll('#conteo button').forEach(b=>b.onclick=()=>{if(C.reduce((a,b)=>a+b,0)>=100)return;C[+b.dataset.i]++;bip();conteo()});
+ $('#barra').style.width=Math.min(t,100)+'%';
+ $('#total').textContent=t>=100?'Recuento completo: fórmula en porcentaje':t+' / 100 células';
+}
+$('#borrar').onclick=()=>{C=TIPOS.map(()=>0);conteo()};
+let ac=null;function bip(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.05;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.05)}catch(e){}}
+/* Pestañas */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+ document.querySelectorAll('.pantalla').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p));
+ if(t.dataset.p==='examen')examen();
+});
+/* Examen */
+let EX=null;
+function examen(){
+ const orden=[...L].sort(()=>Math.random()-.5).slice(0,10);
+ EX={q:orden,i:0,bien:0};pregunta();
+}
+function pregunta(){
+ const c=$('#exCaja');
+ if(EX.i>=EX.q.length){
+  const n=EX.bien;c.innerHTML=`<h2>Resultado: ${n} de 10</h2><p>${n>=8?'Excelente trabajo de identificación.':n>=6?'Buen resultado. Repase las láminas que falló.':'Practique más en el microscopio y vuelva a intentarlo.'}</p><button class="btn pri" onclick="examen()">Repetir examen</button>`;return}
+ const l=EX.q[EX.i];
+ let otras=L.filter(x=>x.cat===l.cat&&x.id!==l.id&&x.t.split(' (')[0]!==l.t.split(' (')[0]).sort(()=>Math.random()-.5).slice(0,3);
+ if(otras.length<3)otras=otras.concat(L.filter(x=>x.cat!==l.cat).sort(()=>Math.random()-.5).slice(0,3-otras.length));
+ const ops=[l,...otras].sort(()=>Math.random()-.5);
+ c.innerHTML=`<h2>Pregunta ${EX.i+1} de 10</h2><p>${CATS[l.cat]} · muestra: ${l.esp} · tinción: ${l.tin}. ¿Qué observa?</p>
+ <div class="exgrid"><div class="foto" style="background-image:url('${l.img}');background-size:${l.obj>=40?'160%':'110%'}"></div>
+ <div class="opc">${ops.map(o=>`<button data-id="${o.id}">${o.t}</button>`).join('')}<p id="exFb" class="cred"></p></div></div>`;
+ c.querySelectorAll('.opc button').forEach(b=>b.onclick=()=>{
+  if(c.dataset.r==='1')return;c.dataset.r='1';
+  const ok=b.dataset.id===l.id;if(ok)EX.bien++;
+  c.querySelectorAll('.opc button').forEach(x=>x.classList.add(x.dataset.id===l.id?'bien':(x===b?'mal':'x')));
+  $('#exFb').innerHTML=(ok?'<b style="color:#2e7d32">Correcto.</b> ':'<b style="color:#c62828">No es correcto.</b> ')+l.obs+'<br><br><b>Qué significa:</b> '+l.sig+'<br><b>Orienta a:</b> '+l.dx+
+   `<br><br><button class="btn pri" id="sig">Siguiente</button>`;
+  $('#sig').onclick=()=>{c.dataset.r='';EX.i++;pregunta()};
+ });
+}
+</script>
+<footer>Soporte: soporte@skynetgenesis.com</footer>
+</body>
+</html>
