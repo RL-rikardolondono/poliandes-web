@@ -37,5 +37,17 @@
     "1F:81:D4:FE:64:A0:18:01:90:BB:48:70:ED:3B:FA:28:BE:20:AB:03:C4:1A:D7:A9:A5:B5:36:66:2F:C7:FA:19"
    ]
   }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.skynetgenesis.anatomia",
+   "sha256_cert_fingerprints": [
+    "65:C5:57:88:36:67:38:52:ED:D3:78:FC:C5:8A:E7:FE:95:18:E6:5D:E0:FA:0E:A9:FC:C5:97:62:FD:6F:60:1E"
+   ]
+  }
  }
 ]
