@@ -142,7 +142,11 @@ function cuadro(dt) {
   const W = AW, H = AH, uw = W - 2 * Math.abs(off[0]), uh = H - 2 * Math.abs(off[1]), a = uw / uh; e3.setFromVector3(v3.subVectors(vista.p, vista.t)); e3.theta += vista.gx; e3.phi = Math.max(.35, Math.min(1.5, e3.phi - vista.gy)); e3.radius *= H / uh * .82 * (a < 1.25 ? Math.min(1.7, 1.25 / a) ** .8 : 1); cam.position.setFromSpherical(e3).add(vista.t); cam.lookAt(vista.t); cam.setViewOffset(W, H, -off[0], -off[1], W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   R.render(S, cam); for (const f of alPintar) f(dt);
 }
-let cn = 0, ct = 0, niv = 0; function calidad(dt) { cn++; ct += dt; if (ct < 2.5) return; const f = cn / ct; cn = ct = 0; if (f < 27 && niv < 3) { niv++; if (niv === 1) R.setPixelRatio(Math.min(devicePixelRatio, 1.2)); if (niv === 2) { sol.shadow.mapSize.set(1024, 1024); sol.shadow.map?.dispose(); sol.shadow.map = null; R.setPixelRatio(1); } if (niv === 3) R.setPixelRatio(.8); mide(); } }
+const NIV = [1.75, 1.35, 1.05, .85]; let cn = 0, ct = 0, niv = 0, gr = 0, buenas = 0; const malos = {};
+function calidad(dt) { // baja la nitidez si va lento y la recupera cuando alcanza
+  cn++; ct += dt; if (ct < 2.5) return; const f = cn / ct; cn = ct = 0; if (gr++ < 2) return; let q = niv;
+  if (f < 26 && niv < 3) { malos[niv] = (malos[niv] || 0) + 1; q++; buenas = 0; } else if (f > 48 && niv > 0 && (malos[niv - 1] || 0) < 2) { if (++buenas > 1) { q--; buenas = 0; } } else buenas = 0;
+  if (q === niv) return; niv = q; R.setPixelRatio(Math.min(devicePixelRatio, NIV[niv])); const m = niv > 1 ? 1024 : 2048; if (sol.shadow.mapSize.x !== m) { sol.shadow.mapSize.set(m, m); sol.shadow.map?.dispose(); sol.shadow.map = null; } mide(); }
 export const api = { pausa: false, lento: false };
 let u = 0; export const arranca = () => { mide(); addEventListener('resize', mide); const b = t => { requestAnimationFrame(b); if (window.__manual || api.pausa || document.hidden) { u = t; return; } const lento = api.lento && !T.size && !ar; if (lento && t - u < 45) return; const dt = Math.min(.05, (t - u) / 1000); u = t; cuadro(dt); if (!lento) calidad(dt); }; requestAnimationFrame(b); }; window.__cuadro = cuadro;
 

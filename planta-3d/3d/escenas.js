@@ -1,5 +1,5 @@
 // Qué pasa en la fábrica en cada ejercicio: dónde se trabaja, quién atiende y qué se mueve al acertar. Las cuentas y la nota las lleva app.js con el servidor.
-import * as F from './fabrica.js';
+import * as F from './fabrica.js?v=2';
 const { anda, pausa, mira, vista, monta, camion, sierra, linea, Pila, Tarima, V3, cam, ritmo } = F;
 const pesos = n => '$' + Math.round(n).toLocaleString('es-CO');
 const LG = {
