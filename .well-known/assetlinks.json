@@ -24,5 +24,17 @@
     "B9:F0:B5:48:DE:79:78:C2:93:AD:B9:83:3E:0D:20:9E:9C:F7:1F:FF:76:5F:69:24:C9:5A:6E:AE:08:29:D0:86"
    ]
   }
+ },
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "com.skynetgenesis.anatomiavet",
+   "sha256_cert_fingerprints": [
+    "FD:49:FD:6B:DA:31:93:ED:B7:CB:80:67:FE:44:04:2D:B6:90:D5:D3:ED:68:B3:6D:69:C5:BF:11:BA:27:F2:48"
+   ]
+  }
  }
 ]
