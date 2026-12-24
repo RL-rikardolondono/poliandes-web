@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Selección de Personal · Simulador Profesional de Recursos Humanos</title>
+<meta name="description" content="Lleve una vacante completa en una oficina 3D: perfil del cargo, hojas de vida, pruebas, entrevistas con voz y decisión final. Demostración gratis.">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=1"></head><body>
+<header class="barra"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1866B0"/><circle cx="27" cy="22" r="9" fill="none" stroke="#fff" stroke-width="4"/><path d="M11 51c1-10 7-15.500 16-15.500 3.500 0 6.500.8 9 2.400" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M37 46l6 6 11-12" fill="none" stroke="#A9D0F5" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div class="tt"><h1>Selección de Personal</h1><small>Simulador de recursos humanos</small></div>
+<nav class="nav" id="nav" aria-label="Secciones"></nav><button id="inst" type="button">Instalar</button></header>
+<canvas id="v3" aria-label="La oficina en 3D. Arrastre para mirar alrededor."></canvas><div id="ets"></div>
+<div id="hud" hidden><button type="button" id="hl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b id="ht"></b><small id="hs"></small></span></button><button type="button" id="hv">Ver la oficina</button><button type="button" id="ha" hidden>Saltar</button><button type="button" id="hm"></button></div>
+<button type="button" id="alt" aria-label="Agrandar o reducir el ejercicio"><i></i></button>
+<div class="marco"><aside class="lat" id="lat" aria-label="Etapas"></aside><main id="m" tabindex="-1"></main></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="3d/escenas.js?v=1"></script>
+<script src="app.js?v=1"></script><script src="cuenta.js?v=1"></script><script src="salida-doble.js?v=1"></script>
+</body></html>
