@@ -30,7 +30,8 @@ $('alt').onclick = () => document.body.classList.toggle('alto');
 /* ---------- arranque ---------- */
 window.__inicia = async () => {
   $('m').innerHTML = '<div class="abre"><b>Abriendo la fábrica</b><i></i></div>';
-  if (!F3 && !mem.get('pp-sin3d')) { const ok = await Promise.race([window.F3?.listo || new Promise(r => { const t0 = Date.now(), t = setInterval(() => { if (window.F3) { clearInterval(t); window.F3.listo.then(r); } else if (Date.now() - t0 > 20000) { clearInterval(t); r(false); } }, 80); }), new Promise(r => setTimeout(() => r(false), 40000))]); if (ok) { F3 = window.F3; document.body.classList.add('tres'); } }
+  const con = (() => { try { const c = document.createElement('canvas').getContext('webgl2'); c?.getExtension('WEBGL_lose_context')?.loseContext(); return !!c; } catch (e) { return false; } })();
+  if (con && !F3 && !mem.get('pp-sin3d')) { const ok = await Promise.race([window.F3?.listo || new Promise(r => { const t0 = Date.now(), t = setInterval(() => { if (window.F3) { clearInterval(t); window.F3.listo.then(r); } else if (Date.now() - t0 > 20000) { clearInterval(t); r(false); } }, 80); }), new Promise(r => setTimeout(() => r(false), 40000))]); if (ok) { F3 = window.F3; document.body.classList.add('tres'); } }
   if (mem.get('pp-sin3d')) F3 = null;
   try {
     const demo = !!window.__demo, r = await api('GET', demo ? '/demo' : '/estado');
