@@ -1,53 +1,54 @@
 [
- {
-  "relation": [
-   "delegate_permission/common.handle_all_urls"
-  ],
-  "target": {
-   "namespace": "android_app",
-   "package_name": "com.skynetgenesis.montacargas",
-   "sha256_cert_fingerprints": [
-    "DF:6B:87:BE:4B:AB:33:CA:4A:8F:D2:9A:33:3B:C0:BE:BA:C0:15:6E:65:8D:D2:E3:A1:6F:1C:50:9D:34:99:A3",
-    "69:B1:DE:D3:53:6D:2B:8D:FC:FF:5B:E8:60:BE:D4:91:52:EC:80:59:4A:1B:3A:44:15:DA:66:65:3F:39:60:AF"
-   ]
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.skynetgenesis.montacargas",
+      "sha256_cert_fingerprints": [
+        "DF:6B:87:BE:4B:AB:33:CA:4A:8F:D2:9A:33:3B:C0:BE:BA:C0:15:6E:65:8D:D2:E3:A1:6F:1C:50:9D:34:99:A3",
+        "69:B1:DE:D3:53:6D:2B:8D:FC:FF:5B:E8:60:BE:D4:91:52:EC:80:59:4A:1B:3A:44:15:DA:66:65:3F:39:60:AF"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.skynetgenesis.osteologia",
+      "sha256_cert_fingerprints": [
+        "C9:55:4D:59:7B:01:50:63:6C:1B:72:80:75:E2:41:8D:DB:E3:56:12:23:A7:1E:82:D5:41:B0:FB:28:21:16:91",
+        "B9:F0:B5:48:DE:79:78:C2:93:AD:B9:83:3E:0D:20:9E:9C:F7:1F:FF:76:5F:69:24:C9:5A:6E:AE:08:29:D0:86"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.skynetgenesis.anatomiavet",
+      "sha256_cert_fingerprints": [
+        "FD:49:FD:6B:DA:31:93:ED:B7:CB:80:67:FE:44:04:2D:B6:90:D5:D3:ED:68:B3:6D:69:C5:BF:11:BA:27:F2:48",
+        "1F:81:D4:FE:64:A0:18:01:90:BB:48:70:ED:3B:FA:28:BE:20:AB:03:C4:1A:D7:A9:A5:B5:36:66:2F:C7:FA:19"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.skynetgenesis.anatomia",
+      "sha256_cert_fingerprints": [
+        "65:C5:57:88:36:67:38:52:ED:D3:78:FC:C5:8A:E7:FE:95:18:E6:5D:E0:FA:0E:A9:FC:C5:97:62:FD:6F:60:1E",
+        "A7:8E:85:EA:BD:F3:90:B9:83:05:91:5C:AC:EA:E3:42:C6:C2:75:53:78:AC:BD:66:D8:DA:E4:71:21:64:AD:0F"
+      ]
+    }
   }
- },
- {
-  "relation": [
-   "delegate_permission/common.handle_all_urls"
-  ],
-  "target": {
-   "namespace": "android_app",
-   "package_name": "com.skynetgenesis.osteologia",
-   "sha256_cert_fingerprints": [
-    "C9:55:4D:59:7B:01:50:63:6C:1B:72:80:75:E2:41:8D:DB:E3:56:12:23:A7:1E:82:D5:41:B0:FB:28:21:16:91",
-    "B9:F0:B5:48:DE:79:78:C2:93:AD:B9:83:3E:0D:20:9E:9C:F7:1F:FF:76:5F:69:24:C9:5A:6E:AE:08:29:D0:86"
-   ]
-  }
- },
- {
-  "relation": [
-   "delegate_permission/common.handle_all_urls"
-  ],
-  "target": {
-   "namespace": "android_app",
-   "package_name": "com.skynetgenesis.anatomiavet",
-   "sha256_cert_fingerprints": [
-    "FD:49:FD:6B:DA:31:93:ED:B7:CB:80:67:FE:44:04:2D:B6:90:D5:D3:ED:68:B3:6D:69:C5:BF:11:BA:27:F2:48",
-    "1F:81:D4:FE:64:A0:18:01:90:BB:48:70:ED:3B:FA:28:BE:20:AB:03:C4:1A:D7:A9:A5:B5:36:66:2F:C7:FA:19"
-   ]
-  }
- },
- {
-  "relation": [
-   "delegate_permission/common.handle_all_urls"
-  ],
-  "target": {
-   "namespace": "android_app",
-   "package_name": "com.skynetgenesis.anatomia",
-   "sha256_cert_fingerprints": [
-    "65:C5:57:88:36:67:38:52:ED:D3:78:FC:C5:8A:E7:FE:95:18:E6:5D:E0:FA:0E:A9:FC:C5:97:62:FD:6F:60:1E"
-   ]
-  }
- }
 ]
