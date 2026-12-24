@@ -1,4 +1,6 @@
 [
+  {"id": "curva-bacteriana", "titulo": "Cómo una bacteria se vuelve millones", "tema": "Microbiología", "texto": "Se duplica cada veinte minutos mientras haya comida.", "dur": "0:30", "img": "/img/ciencia/curva-bacteriana.jpg", "youtube": "", "mp4": "/videos/curva-bacteriana.mp4"},
+  {"id": "espora", "titulo": "La bacteria que sobrevive al alcohol", "tema": "Microbiología", "texto": "Una cápsula que resiste calor, sequedad y desinfectantes.", "dur": "0:31", "img": "/img/ciencia/espora.jpg", "youtube": "", "mp4": "/videos/espora.mp4"},
   {"id": "virus-replica", "titulo": "Cómo se copia un virus", "tema": "Microbiología", "texto": "Entra, toma la fábrica de la célula y sale multiplicado.", "dur": "0:30", "img": "/img/ciencia/virus-replica.jpg", "youtube": "", "mp4": "/videos/virus-replica.mp4"},
   {"id": "anticuerpo", "titulo": "Cómo reconoce un anticuerpo a su enemigo", "tema": "Microbiología", "texto": "Una pieza con forma de Y que encaja en un solo blanco.", "dur": "0:33", "img": "/img/ciencia/anticuerpo.jpg", "youtube": "", "mp4": "/videos/anticuerpo.mp4"},
   {"id": "fagocitosis", "titulo": "Cómo se come un neutrófilo a una bacteria", "tema": "Microbiología", "texto": "Rodearla, encerrarla y destruirla.", "dur": "0:28", "img": "/img/ciencia/fagocitosis.jpg", "youtube": "", "mp4": "/videos/fagocitosis.mp4"},
