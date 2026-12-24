@@ -1,4 +1,7 @@
 [
+  {"id": "fagocitosis", "titulo": "Cómo se come un neutrófilo a una bacteria", "tema": "Microbiología", "texto": "Rodearla, encerrarla y destruirla.", "dur": "0:28", "img": "/img/ciencia/fagocitosis.jpg", "youtube": "", "mp4": "/videos/fagocitosis.mp4"},
+  {"id": "tetanos", "titulo": "Cómo endurece los músculos el tétanos", "tema": "Microbiología", "texto": "Una toxina apaga el freno de los músculos.", "dur": "0:32", "img": "/img/ciencia/tetanos.jpg", "youtube": "", "mp4": "/videos/tetanos.mp4"},
+  {"id": "rabia", "titulo": "El viaje del virus de la rabia", "tema": "Microbiología", "texto": "De la mordida al cerebro, por dentro de los nervios.", "dur": "0:32", "img": "/img/ciencia/rabia.jpg", "youtube": "", "mp4": "/videos/rabia.mp4"},
   {"id": "gram", "titulo": "Por qué unas bacterias se ven moradas y otras rosadas", "tema": "Microbiología", "texto": "La tinción de Gram revela cómo es la pared.", "dur": "0:32", "img": "/img/ciencia/gram.jpg", "youtube": "", "mp4": "/videos/gram.mp4"},
   {"id": "biofilm", "titulo": "Por qué un biofilm resiste al antibiótico", "tema": "Microbiología", "texto": "Bacterias que construyen una ciudad y se esconden dentro.", "dur": "0:33", "img": "/img/ciencia/biofilm.jpg", "youtube": "", "mp4": "/videos/biofilm.mp4"},
   {"id": "reflejo-pupilar", "titulo": "Por qué se cierran las dos pupilas", "tema": "Semiología", "texto": "Se ilumina un ojo y responden los dos.", "dur": "0:34", "img": "/img/ciencia/reflejo-pupilar.jpg", "youtube": "", "mp4": "/videos/reflejo-pupilar.mp4"},
