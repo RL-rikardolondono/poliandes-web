@@ -4,12 +4,12 @@ const pideCompra=()=>{window.__comprar?window.__comprar():0};
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {MeshoptDecoder as REF} from './decodificador.js?v=29';
-import {musculo,MF} from './musculos.js?v=29';
-import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=29';
-import {Rig} from './articula.js?v=29';
-import {piel} from './piel.js?v=29';
-import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=29';
+import {MeshoptDecoder as REF} from './decodificador.js?v=30';
+import {musculo,MF} from './musculos.js?v=30';
+import {PAT,nervio,clinica,CASOS,ART,EJER,RN} from './clinica.js?v=30';
+import {Rig} from './articula.js?v=30';
+import {piel} from './piel.js?v=30';
+import {CAPAS,SIS,FICHAS,HUESOS,MUSC,TEJ,ORGS,COLO,CORR,HUE_Q,ORG_Q,VAS_Q,NER_Q} from './datos.js?v=30';
 const $=i=>document.getElementById(i),show=(e,v=true)=>(typeof e==='string'?$(e):e).classList.toggle('hid',!v),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),sinT=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),baraja=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 
 const PED=(u,o)=>window.__pide?window.__pide(u,o):fetch(u,o);
