@@ -139,13 +139,14 @@ function cuadro(dt) {
   for (const f of antes) f(dt); for (const p of gente) { const x = p.g.position.x; if (p.oculto || Math.abs(x - vista.t.x) > 15) { if (!p.enM) p.g.visible = false; if (p.tabla) p.tabla.visible = false; } else { p.g.visible = true; p.paso(dt); } } { const qx = Math.round(vista.t.x), qz = Math.round(vista.t.z); if (sol.qx !== qx || sol.qz !== qz) { sol.qx = qx; sol.qz = qz; sol.position.set(qx - 9, 20, qz + 13); sol.target.position.set(qx, 0, qz); } } if (!ar) { vista.gx *= 1 - dt * .5; vista.gy *= 1 - dt * .5; }
   const [ox, oy] = vista.off; off[0] += (ox - off[0]) * Math.min(1, dt * 5); off[1] += (oy - off[1]) * Math.min(1, dt * 5);
   const W = AW, H = AH, uw = W - 2 * Math.abs(off[0]), uh = H - 2 * Math.abs(off[1]), a = uw / uh; e3.setFromVector3(v3.subVectors(vista.p, vista.t)); e3.theta += vista.gx; e3.phi = Math.max(.35, Math.min(1.5, e3.phi - vista.gy)); e3.radius *= H / uh * .82 * (a < 1.25 ? Math.min(1.7, 1.25 / a) ** .8 : 1); cam.position.setFromSpherical(e3).add(vista.t); cam.lookAt(vista.t); cam.setViewOffset(W, H, -off[0], -off[1], W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  if (niv > 2 && !window.__manual) { R.shadowMap.autoUpdate = false; if (++sq >= (niv > 3 ? 4 : 2) || sol.qx !== sq0 || sol.qz !== sq1) { sq = 0; sq0 = sol.qx; sq1 = sol.qz; R.shadowMap.needsUpdate = true; } } else R.shadowMap.autoUpdate = true; // en equipos lentos la sombra se recalcula menos veces
   R.render(S, cam); for (const f of alPintar) f(dt);
 }
-const NIV = [1.75, 1.35, 1.05, .8, .62]; let cn = 0, c0 = 0, niv = 2, gr = 0, buenas = 0; const malos = {};
+const NIV = [1.75, 1.35, 1.05, .8, .62]; let sq = 0, sq0, sq1, cn = 0, c0 = 0, niv = 2, gr = 0, buenas = 0; const malos = {};
 function calidad(t) { // mide el tiempo real: baja la nitidez enseguida si va lento y la sube poco a poco si sobra
   if (!c0 || t - c0 > 4000 && cn < 2) { c0 = t; cn = 0; return; } cn++; const s = (t - c0) / 1000; if (s < .9 || cn < 5) return; const f = cn / s; cn = 0; c0 = t; if (!gr++) return; let q = niv;
   if (f < 25 && niv < 4) { malos[niv] = (malos[niv] || 0) + 1; q = Math.min(4, niv + (f < 13 ? 2 : 1)); buenas = 0; } else if (f > 50 && niv > 0 && (malos[niv - 1] || 0) < 2) { if (++buenas > 3) { q--; buenas = 0; } } else buenas = 0;
-  if (q === niv) return; niv = q; R.setPixelRatio(Math.min(devicePixelRatio, NIV[niv])); const m = niv > 2 ? 1024 : 2048; if (sol.shadow.mapSize.x !== m) { sol.shadow.mapSize.set(m, m); sol.shadow.map?.dispose(); sol.shadow.map = null; } mide(); }
+  if (q === niv) return; niv = q; R.setPixelRatio(Math.min(devicePixelRatio, NIV[niv])); R.shadowMap.needsUpdate = true; const m = niv > 2 ? 1024 : 2048; if (sol.shadow.mapSize.x !== m) { sol.shadow.mapSize.set(m, m); sol.shadow.map?.dispose(); sol.shadow.map = null; } mide(); }
 export const api = { pausa: false, lento: false };
 let u = 0; export const arranca = () => { mide(); addEventListener('resize', mide); const b = t => { requestAnimationFrame(b); if (window.__manual || api.pausa || document.hidden) { u = t; c0 = 0; return; } const lento = api.lento && !T.size && !ar; if (lento && t - u < 45) return; const dt = Math.min(.05, (t - u) / 1000); u = t; cuadro(dt); if (lento) c0 = 0; else calidad(t); }; requestAnimationFrame(b); }; window.__cuadro = cuadro;
 
