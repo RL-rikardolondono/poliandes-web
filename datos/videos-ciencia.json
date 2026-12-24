@@ -1,4 +1,6 @@
 [
+  {"id": "toxocara", "titulo": "Los gusanos con que nace un cachorro", "tema": "Medicina Preventiva", "texto": "Pasan de la mamá antes del parto.", "dur": "0:32", "img": "/img/ciencia/toxocara.jpg", "youtube": "", "mp4": "/videos/toxocara.mp4"},
+  {"id": "pulgas", "titulo": "La mayoría de las pulgas no está en el perro", "tema": "Medicina Preventiva", "texto": "Huevos, larvas y capullos viven en la casa.", "dur": "0:33", "img": "/img/ciencia/pulgas.jpg", "youtube": "", "mp4": "/videos/pulgas.mp4"},
   {"id": "cadena-frio", "titulo": "Una vacuna que se calentó no protege", "tema": "Medicina Preventiva", "texto": "Entre dos y ocho grados, siempre.", "dur": "0:31", "img": "/img/ciencia/cadena-frio.jpg", "youtube": "", "mp4": "/videos/cadena-frio.mp4"},
   {"id": "calostro", "titulo": "Las primeras horas de un ternero", "tema": "Medicina Preventiva", "texto": "El intestino deja pasar los anticuerpos solo por un rato.", "dur": "0:32", "img": "/img/ciencia/calostro.jpg", "youtube": "", "mp4": "/videos/calostro.mp4"},
   {"id": "ventana-cachorro", "titulo": "Por qué un cachorro necesita varias dosis", "tema": "Medicina Preventiva", "texto": "Las defensas de la mamá protegen, pero también bloquean la vacuna.", "dur": "0:31", "img": "/img/ciencia/ventana-cachorro.jpg", "youtube": "", "mp4": "/videos/ventana-cachorro.mp4"},
