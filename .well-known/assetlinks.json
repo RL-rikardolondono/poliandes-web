@@ -33,7 +33,8 @@
    "namespace": "android_app",
    "package_name": "com.skynetgenesis.anatomiavet",
    "sha256_cert_fingerprints": [
-    "FD:49:FD:6B:DA:31:93:ED:B7:CB:80:67:FE:44:04:2D:B6:90:D5:D3:ED:68:B3:6D:69:C5:BF:11:BA:27:F2:48"
+    "FD:49:FD:6B:DA:31:93:ED:B7:CB:80:67:FE:44:04:2D:B6:90:D5:D3:ED:68:B3:6D:69:C5:BF:11:BA:27:F2:48",
+    "1F:81:D4:FE:64:A0:18:01:90:BB:48:70:ED:3B:FA:28:BE:20:AB:03:C4:1A:D7:A9:A5:B5:36:66:2F:C7:FA:19"
    ]
   }
  }
