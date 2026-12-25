@@ -1,5 +1,5 @@
 // Qué pasa en la empresa con cada documento: dónde se atiende, quién llega y qué se mueve al registrarlo bien. Las cuentas y la nota las lleva app.js con el servidor.
-import * as F from './local.js?v=4';
+import * as F from './local.js?v=5';
 const { anda, pausa, mira, vista, monta, camion, Tarima, V3, cam, ritmo } = F;
 const pesos = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CO');
 const LG = {
@@ -98,4 +98,4 @@ const F3 = window.F3 = {
   salta() { ritmo.k = 14; }, foco() {},
   margen(x, y) { vista.off = [x, y]; F.api.lento = !!(x || y); }, pausa(b) { F.api.pausa = b; if (!b) F.mide(); }, mide: F.mide, mal() { nota(190, .3, .18, 0, 'triangle'); }, get mudo() { return mudo; }, sonido() { mudo = !mudo; if (g0) g0.gain.value = mudo ? 0 : .45; try { localStorage.setItem('ev-mudo', mudo ? '1' : ''); } catch (e) {} return mudo; }, E, LG, F
 };
-(async () => { try { P = await F.carga(() => {}); T = BOD.map(p => new Tarima(...p)); ex = new Tarima(10, -20); est.tipo = 'escritorios'; for (const k in ROT) { ofs[k] = et(ROT[k][2], '', { fija: 1, cl: 'op3' }); ofs[k].no = 1; } F.panta.pon('Enero de 2027', [['Ventas', 3, '#1866B0'], ['Costos', 1.9, '#4A9BE8'], ['Gastos', 1.2, '#E8762C']]); coloca(); mira(...LG.general, 0); F.arranca(); F3.activo = true; listo(true); } catch (e) { console.warn('3D', e); listo(false); } })();
+(async () => { try { P = await F.carga(() => {}); T = BOD.map(p => new Tarima(...p)); ex = new Tarima(10, -20); est.tipo = 'escritorios'; for (const k in ROT) { ofs[k] = et(ROT[k][2], '', { fija: 1, cl: 'op3' }); ofs[k].no = 1; } F.panta.pon('Enero de 2027', [['Ventas', 3, '#1866B0'], ['Costos', 1.9, '#4A9BE8'], ['Gastos', 1.2, '#E8762C']]); coloca(); mira(...LG.general, 0); await F.prepara(); F.arranca(); F3.activo = true; listo(true); } catch (e) { console.warn('3D', e); listo(false); } })();
