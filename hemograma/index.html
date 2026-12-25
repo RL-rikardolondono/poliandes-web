@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<meta name="description" content="Simulador de hemograma veterinario: perro, gato, caballo y bovino, con 49 casos clínicos, conteo diferencial e interpretación.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hemograma Virtual</title>
+<meta name="color-scheme" content="light only">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--tx:#1b2430;--mu:#5b6675;--bo:#dfe4ea;--bg:#f4f6f9;--ok:#1b8a4c;--er:#c62828;--wa:#b26a00;--alto:#c62828;--bajo:#1565c0}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:var(--tx)}
+header{background:var(--az);color:#fff;padding:14px 18px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;position:relative}
+header .marca{display:flex;align-items:center;gap:12px;flex:1 1 auto}
+header h1{margin:0;font-size:20px;font-weight:650}
+header .sub{opacity:.75;font-size:13px;margin-top:2px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;width:100%}
+nav.tabs button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;color:var(--az);border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--az)}
+h3{font-size:15px;margin:16px 0 8px;color:var(--az)}
+.oculto{display:none!important}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.campo{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.campo label{font-size:13px;color:var(--mu)}
+select,input[type=number]{border:1px solid #c9d1e0;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
+.btn.sec{background:#fff;color:var(--ac);border:1px solid #c3cce0}
+.btn:disabled{opacity:.5;cursor:default}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.pasos button{border:1px solid var(--bo);background:#fff;border-radius:20px;padding:7px 12px;cursor:pointer;font-size:14px;color:var(--mu)}
+.pasos button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.pasos button.ok::after{content:" ✓";color:var(--ok)}
+.pasos button.on.ok::after{color:#9fe3b9}
+.hist{background:#f7f9fc;border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;line-height:1.5}
+.chip{display:inline-block;background:#eef3fb;color:var(--az);border-radius:14px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bo);text-align:left}
+th{color:var(--mu);font-weight:600;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.A{color:var(--alto);font-weight:700}.B{color:var(--bajo);font-weight:700}
+.tag{font-size:12px;border-radius:8px;padding:2px 7px;margin-left:6px}
+.tag.A{background:#fdecea}.tag.B{background:#e8f0fc}
+.tbl{overflow-x:auto}
+.msg{border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.45}
+.msg.ok{background:#eaf7ef;color:#145c37}.msg.er{background:#fdf0ed;color:#8c2513}.msg.in{background:#eef3fb;color:var(--az)}
+/* microscopio */
+.micro{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.micro{grid-template-columns:1fr;gap:8px}}
+.ocular{position:relative;width:100%;max-width:min(100%,56vh);margin:0 auto;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#111;box-shadow:0 0 0 8px #1d2530,0 0 0 9px #3a4554,inset 0 0 40px rgba(0,0,0,.6)}
+#celImg{position:absolute;inset:0;background-repeat:no-repeat;transition:transform .15s}
+.ocular::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 60px 18px rgba(0,0,0,.55);pointer-events:none}
+.zoom{display:flex;gap:6px;justify-content:center;margin-top:14px}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid #c3cce0;background:#fff;cursor:pointer;font-size:18px}
+.cont{font-size:34px;font-weight:700;color:var(--az);font-variant-numeric:tabular-nums}
+.teclas{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.teclas button{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #c9d1e0;background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:50px;text-align:left}
+.teclas button:hover{border-color:var(--ac)}
+.teclas button b{font-variant-numeric:tabular-nums;color:var(--az);font-size:17px}
+.teclas button small{color:var(--mu);font-size:12px}
+.teclas button.flash{background:#eaf7ef;border-color:var(--ok)}
+.teclas button.flashm{background:#fdf0ed;border-color:var(--er)}
+.barra{height:8px;background:#e6ebf2;border-radius:6px;overflow:hidden;margin:8px 0}
+.barra i{display:block;height:100%;background:var(--ac);width:0}
+.morf{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.morf figure{margin:0;border:1px solid var(--bo);border-radius:12px;overflow:hidden;background:#fff;cursor:zoom-in}
+.morf img{width:100%;height:180px;object-fit:cover;display:block}
+.morf figcaption{padding:8px 10px;font-size:13.5px}
+.preg{border:1px solid var(--bo);border-radius:12px;padding:12px 14px;margin:10px 0}
+.preg p{margin:0 0 8px;font-weight:600}
+.preg label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;line-height:1.35}
+.preg label:hover{background:#f4f7fb}
+.preg input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ac)}
+.preg label.bien{background:#eaf7ef}.preg label.malr{background:#fdf0ed}
+.nota{font-size:40px;font-weight:700;color:var(--az)}
+.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.ind .campo{min-width:0}
+.formula{font-size:13px;color:var(--mu)}
+#lupa{position:fixed;inset:0;background:rgba(10,15,25,.92);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px;flex-direction:column;gap:10px}
+#lupa img{max-width:100%;max-height:82vh;border-radius:10px}
+#lupa p{color:#fff;margin:0;text-align:center}
+.guia h3{margin-top:20px}
+.guia p,.guia li{line-height:1.55}
+.guia table{font-size:13.5px}
+footer{color:var(--mu);font-size:12.5px;text-align:center;padding:18px}
+.kbd{display:inline-block;border:1px solid #c9d1e0;border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:12px;color:var(--mu);background:#fafbfd}
+@media(max-width:560px){.teclas{grid-template-columns:1fr 1fr}.teclas button{padding:8px 10px}.teclas small{display:none}main{padding:10px}}
+@media(max-width:760px){.ocular{max-width:min(72vw,36vh)}.zoom{margin-top:8px}.zoom button{width:40px;height:40px}}
+.pac{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}.pac img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:1px solid var(--bo)}@media(max-width:600px){.pac{grid-template-columns:1fr}.pac img{max-height:200px}}
+#cta{margin-left:auto;border:1px solid #fff;background:#fff;color:#0b2a4a;border-radius:18px;padding:7px 14px;font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#0b2a4a;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="marca">
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><path d="M24 5c6 9 12 16 12 23a12 12 0 0 1-24 0c0-7 6-14 12-23z"/><circle cx="20" cy="29" r="3"/><circle cx="28" cy="33" r="2.2"/><circle cx="27" cy="25" r="1.6"/></svg>
+    <div><h1>Hemograma Virtual</h1><div class="sub">Perro, gato, caballo y bovino</div></div>
+  </div>
+  <nav class="tabs"><button data-tab="practica" class="on">Práctica</button><button data-tab="examen">Examen</button><button data-tab="guia">Guía</button><button data-tab="creditos">Créditos</button></nav>
+</header>
+<main>
+<section id="t-practica">
+  <div class="card">
+    <div class="fila">
+      <div class="campo"><label for="selEsp">Especie</label><select id="selEsp"></select></div>
+      <div class="campo" style="flex:1;min-width:220px"><label for="selCaso">Caso clínico</label><select id="selCaso"></select></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="pasos" id="pasos"><button data-p="0" class="on">1. Paciente</button><button data-p="1">2. Índices</button><button data-p="2">3. Frotis</button><button data-p="3">4. Interpretación</button></div>
+    <div id="paso0"></div><div id="paso1" class="oculto"></div><div id="paso2" class="oculto"></div><div id="paso3" class="oculto"></div>
+  </div>
+</section>
+<section id="t-examen" class="oculto"><div class="card" id="panelExamen"></div></section>
+<section id="t-guia" class="oculto"><div class="card guia" id="panelGuia"></div></section>
+<section id="t-creditos" class="oculto"><div class="card guia" id="panelCred"></div></section>
+</main>
+<footer>Material de entrenamiento con casos clínicos simulados. No reemplaza el criterio del médico veterinario ni la práctica de laboratorio supervisada.</footer>
+<div id="lupa" class="oculto" role="dialog" aria-label="Imagen ampliada"><img alt=""><p></p><button class="btn sec" id="lupaX">Cerrar</button></div>
+<script src="datos.js?v=1"></script>
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=window.HEMO;let CASOS=[];const REF=H.ref,REGEN=H.regen;
+const ESP={perro:'Perro',gato:'Gato',caballo:'Caballo',vaca:'Bovino'};
+const TIPOS=[['neu','Neutrófilo segmentado','1'],['ban','Neutrófilo en banda','2'],['lin','Linfocito','3'],['mon','Monocito','4'],['eos','Eosinófilo','5'],['bas','Basófilo','6'],['met','Metamielocito o mielocito','7'],['nrbc','Eritrocito nucleado','8']];
+const NOMT=Object.fromEntries(TIPOS.map(t=>[t[0],t[1]]));
+const fmt=(x,d=1)=>x==null?'—':Number(x).toLocaleString('es-CO',{minimumFractionDigits:d,maximumFractionDigits:d});
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mezclar(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const flag=(e,k,x)=>{const r=REF[e][k];if(!r||x==null)return'';return x<r[0]?'B':x>r[1]?'A':'N';};
+const rango=(e,k,d=1)=>{const r=REF[e][k];return r?fmt(r[0],d)+' – '+fmt(r[1],d):'—';};
+function indices(c){const v=c.v;return{mcv:v.hct*10/v.rbc,mch:v.hgb*10/v.rbc,mchc:v.hgb*100/v.hct};}
+function absolutos(c){const o={};for(const k of ['neu','ban','lin','mon','eos','bas','met'])o[k]=(c.d[k]||0)*c.v.wbc/100;return o;}
+function morfologia(c){const i=indices(c),e=c.e;const t=flag(e,'mcv',i.mcv),h=flag(e,'mchc',i.mchc);return (t==='A'?'macrocítica':t==='B'?'microcítica':'normocítica')+' '+(h==='B'?'hipocrómica':'normocrómica');}
+let esp='perro',caso=null,estado={};
+// ---------- selección ----------
+function llenarEspecies(){$('selEsp').innerHTML=Object.entries(ESP).filter(([k])=>CASOS.some(c=>c.e===k)).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');$('selEsp').value=esp;}
+function llenarCasos(){const l=CASOS.filter(c=>c.e===esp);$('selCaso').innerHTML=l.map((c,i)=>`<option value="${c.id}">${i+1}. ${esc(c.t)}</option>`).join('');}
+$('selEsp').onchange=()=>{esp=$('selEsp').value;llenarCasos();elegir(CASOS.find(c=>c.e===esp).id);};
+$('selCaso').onchange=()=>elegir($('selCaso').value);
+function elegir(id){caso=CASOS.find(c=>c.id===id);$('selCaso').value=id;estado={paso:0,hechos:{},seed:Math.floor(Math.random()*1e9)};pintarPasos();pinta0();pinta1();pinta2();pinta3();irPaso(0);}
+function pintarPasos(){document.querySelectorAll('#pasos button').forEach(b=>{b.classList.toggle('on',+b.dataset.p===estado.paso);b.classList.toggle('ok',!!estado.hechos[b.dataset.p]);});}
+function irPaso(p){estado.paso=p;for(let i=0;i<4;i++)$('paso'+i).classList.toggle('oculto',i!==p);pintarPasos();}
+document.querySelectorAll('#pasos button').forEach(b=>b.onclick=()=>irPaso(+b.dataset.p));
+// ---------- paso 1: paciente y analizador ----------
+function filaV(e,n,k,x,u,d=1){const f=flag(e,k,x);return `<tr><td>${n}</td><td class="n ${f==='N'?'':f}">${fmt(x,d)}${f&&f!=='N'?`<span class="tag ${f}">${f==='A'?'alto':'bajo'}</span>`:''}</td><td>${u}</td><td class="n">${rango(e,k,d)}</td></tr>`;}
+function tablaAnalizador(c){const e=c.e,v=c.v;let h=`<div class="tbl"><table><thead><tr><th>Prueba</th><th style="text-align:right">Resultado</th><th>Unidad</th><th style="text-align:right">Referencia</th></tr></thead><tbody>`;
+ h+=filaV(e,'Glóbulos rojos (GR)','rbc',v.rbc,'×10⁶/µL',2)+filaV(e,'Hemoglobina (Hb)','hgb',v.hgb,'g/dL')+filaV(e,'Hematocrito (Hto)','hct',v.hct,'%',0);
+ if(v.ret!=null&&e!=='caballo')h+=`<tr><td>Reticulocitos${e==='gato'?' (agregados)':''}</td><td class="n">${fmt(v.ret*1000,0)}</td><td>/µL</td><td class="n">${e==='vaca'?'0 (raros)':fmt(REF[e].ret[0]*1000,0)+' – '+fmt(REF[e].ret[1]*1000,0)}</td></tr>`;
+ h+=filaV(e,'Leucocitos totales','wbc',v.wbc,'×10³/µL')+filaV(e,'Plaquetas','plt',v.plt,'×10³/µL',0)+filaV(e,'Proteínas plasmáticas','pt',v.pt,'g/dL');
+ if(v.fib!=null)h+=filaV(e,'Fibrinógeno','fib',v.fib,'mg/dL',0);
+ return h+'</tbody></table></div>';}
+function pinta0(){const c=caso;$('paso0').innerHTML=`<div class="pac">${c.foto?`<img src="pac/${c.foto}.jpg" alt="Paciente">`:''}<div><span class="chip">${ESP[c.e]}</span><h2 style="margin-top:6px">${esc(c.t)}</h2><div class="hist">${esc(c.h)}</div></div></div><h3>Resultados del analizador</h3>${tablaAnalizador(c)}<p class="formula">Valores de referencia de adultos sanos. Rojo: por encima; azul: por debajo.</p><button class="btn" id="ir1">Seguir: calcular los índices</button>`;$('ir1').onclick=()=>{estado.hechos[0]=1;irPaso(1);};}
+// ---------- paso 2: índices ----------
+function pinta1(){const c=caso,i=indices(c);$('paso1').innerHTML=`<h2>Índices eritrocitarios</h2><p>Con los datos del analizador calcule los tres índices. Use un decimal.</p>
+ <div class="ind"><div class="campo"><label for="iV">VCM (fL)</label><input type="number" step="0.1" inputmode="decimal" id="iV"><span class="formula">VCM = Hto × 10 ÷ GR</span></div>
+ <div class="campo"><label for="iH">HCM (pg)</label><input type="number" step="0.1" inputmode="decimal" id="iH"><span class="formula">HCM = Hb × 10 ÷ GR</span></div>
+ <div class="campo"><label for="iC">CHCM (g/dL)</label><input type="number" step="0.1" inputmode="decimal" id="iC"><span class="formula">CHCM = Hb × 100 ÷ Hto</span></div></div>
+ <p class="formula" style="margin-top:10px">Datos: GR ${fmt(c.v.rbc,2)} ×10⁶/µL · Hb ${fmt(c.v.hgb)} g/dL · Hto ${fmt(c.v.hct,0)} %</p>
+ <div class="fila" style="margin-top:6px"><button class="btn" id="chkI">Revisar</button><button class="btn sec" id="verI">Ver la respuesta</button></div><div id="resI"></div>`;
+ const rev=mostrar=>{const r=[['iV','VCM','mcv',i.mcv,'fL'],['iH','HCM','mch',i.mch,'pg'],['iC','CHCM','mchc',i.mchc,'g/dL']];let ok=0;const L=r.map(([id,n,k,x,u])=>{const y=parseFloat(String($(id).value).replace(',','.'));const b=Math.abs(y-x)<=Math.max(.6,x*.015);if(b)ok++;const f=flag(c.e,k,x);return `<li>${n}: ${mostrar||b?`<b>${fmt(x)}</b> ${u} <span class="${f==='N'?'':f}">${f==='A'?'(alto)':f==='B'?'(bajo)':'(normal)'}</span>`:'revise el cálculo'} ${b?'✓':''}</li>`;});
+  estado.ind=Math.max(estado.ind||0,mostrar?0:ok);
+  $('resI').innerHTML=`<div class="msg ${ok===3?'ok':'in'}"><ul style="margin:0;padding-left:18px">${L.join('')}</ul>${ok===3||mostrar?`<p style="margin:8px 0 0">El eritrograma es <b>${morfologia(c)}</b> (referencia del ${ESP[c.e].toLowerCase()}: VCM ${rango(c.e,'mcv')} fL, CHCM ${rango(c.e,'mchc')} g/dL).</p><button class="btn" id="ir2" style="margin-top:10px">Seguir: contar el frotis</button>`:''}</div>`;
+  if($('ir2'))$('ir2').onclick=()=>{estado.hechos[1]=1;irPaso(2);};};
+ $('chkI').onclick=()=>rev(false);$('verI').onclick=()=>rev(true);}
+// ---------- paso 3: frotis ----------
+function secuencia(c,n,seed){const r=rng(seed);let l=[];for(const[k,p]of Object.entries(c.d))for(let i=0;i<Math.round(p*n/100);i++)l.push(k);while(l.length<n)l.push('neu');l=l.slice(0,n);l=mezclar(l,r);const nr=Math.round((c.nrbc||0)*n/100);for(let i=0;i<nr;i++)l.splice(Math.floor(r()*(l.length+1)),0,'nrbc');return l.map(k=>{const L=H.cel[k];return{k,f:Math.floor(r()*L[0]),rot:[0,90,180,270][Math.floor(r()*4)],fl:r()<.5};});}
+const Z={z:1,x:0,y:0};
+function aplicaZ(){const im=$('celImg');if(im)im.style.transform=`translate(${Z.x}%,${Z.y}%) scale(${Z.z}) rotate(${estado.cel?estado.cel.rot:0}deg) scaleX(${estado.cel&&estado.cel.fl?-1:1})`;}
+function zoomHTML(){return `<div class="zoom"><button data-z="izq" aria-label="Mover a la izquierda">‹</button><button data-z="der" aria-label="Mover a la derecha">›</button><button data-z="arr" aria-label="Mover arriba">˄</button><button data-z="aba" aria-label="Mover abajo">˅</button><button data-z="mas" aria-label="Ampliar">+</button><button data-z="men" aria-label="Reducir">−</button></div>`;}
+function zoomEventos(raiz){raiz.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const a=b.dataset.z;if(a==='mas')Z.z=Math.min(2.6,Z.z+.3);if(a==='men')Z.z=Math.max(1,Z.z-.3);if(a==='izq')Z.x+=6;if(a==='der')Z.x-=6;if(a==='arr')Z.y+=6;if(a==='aba')Z.y-=6;const m=(Z.z-1)*50;Z.x=Math.max(-m,Math.min(m,Z.x));Z.y=Math.max(-m,Math.min(m,Z.y));aplicaZ();});}
+function pinta2(){const c=caso;estado.seq=secuencia(c,100,estado.seed);estado.i=0;estado.cuenta={};estado.bien=0;estado.leu=0;Z.z=1;Z.x=0;Z.y=0;
+ $('paso2').innerHTML=`<h2>Conteo diferencial de leucocitos</h2><p>Identifique cada célula que aparece en el campo. Al llegar a 100 leucocitos el conteo termina. Los eritrocitos nucleados se anotan aparte y no cuentan dentro de los 100.</p>
+ <div class="micro"><div><div class="ocular"><div id="celImg" role="img" aria-label="Célula en el frotis"></div></div>${zoomHTML()}</div>
+ <div><div class="fila" style="justify-content:space-between;align-items:center"><div><div class="formula">Leucocitos contados</div><div class="cont"><span id="nLeu">0</span> / 100</div></div><div style="text-align:right"><div class="formula">Eritrocitos nucleados</div><div class="cont" style="font-size:24px" id="nNr">0</div></div></div>
+ <div class="barra"><i id="barra"></i></div>
+ <div class="teclas">${TIPOS.map(([k,n,t])=>`<button data-k="${k}"><span>${n}<br><small><span class="kbd">${t}</span></small></span><b id="c_${k}">0</b></button>`).join('')}</div>
+ <div id="fbCel" class="formula" style="min-height:22px;margin-top:8px"></div>
+ <div class="fila" style="margin-top:8px"><button class="btn sec" id="reiniciar">Empezar de nuevo</button></div></div></div><div id="resF"></div>
+ ${c.morf.length?`<h3>Hallazgos en el frotis</h3><p>Imágenes reales de lo que se observa en este paciente. Toque una para ampliarla.</p><div class="morf">${c.morf.map(([id,t])=>`<figure data-img="morf/${id}.jpg" data-t="${esc(t)}"><img src="morf/${id}.jpg" alt="${esc(t)}" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join('')}</div>`:''}`;
+ zoomEventos($('paso2'));$('paso2').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>marcar(b.dataset.k));$('reiniciar').onclick=()=>{estado.seed++;pinta2();};
+ $('paso2').querySelectorAll('figure[data-img]').forEach(f=>f.onclick=()=>lupa(f.dataset.img,f.dataset.t));mostrarCel();}
+function ponCel(s){const im=$('celImg'),[n,c,r]=H.cel[s.k];im.style.backgroundImage=`url(cel_${s.k}.jpg)`;im.style.backgroundSize=`${c*100}% ${r*100}%`;im.style.backgroundPosition=`${c>1?(s.f%c)/(c-1)*100:0}% ${r>1?Math.floor(s.f/c)/(r-1)*100:0}%`;aplicaZ();}
+function mostrarCel(){const s=estado.seq[estado.i];estado.cel=s;if(!s)return;ponCel(s);}
+function marcar(k){if(estado.leu>=100||!estado.seq[estado.i])return;const s=estado.seq[estado.i],ok=s.k===k;estado.cuenta[k]=(estado.cuenta[k]||0)+1;if(ok)estado.bien++;if(k!=='nrbc')estado.leu++;
+ const b=$('paso2').querySelector(`[data-k="${k}"]`);b.classList.add(ok?'flash':'flashm');setTimeout(()=>b.classList.remove('flash','flashm'),260);
+ $('fbCel').innerHTML=ok?'<span style="color:var(--ok)">Correcto.</span>':`<span style="color:var(--er)">Era: ${NOMT[s.k]}.</span>`;
+ $('c_'+k).textContent=estado.cuenta[k];$('nLeu').textContent=estado.leu;$('nNr').textContent=estado.cuenta.nrbc||0;$('barra').style.width=estado.leu+'%';
+ estado.i++;while(estado.leu<100&&estado.seq[estado.i]==null)estado.seq.push(...secuencia(caso,10,estado.seed+estado.i).filter(x=>x.k!=='nrbc'));
+ if(estado.leu>=100)finConteo();else mostrarCel();}
+function finConteo(){const c=caso,e=c.e,n=estado.i,acc=Math.round(estado.bien*100/n);estado.acc=acc;const nr=estado.cuenta.nrbc||0;let wbc=c.v.wbc,corr='';
+ if(nr>=5){const w=wbc*100/(100+nr);corr=`<p class="msg in">Contó ${nr} eritrocitos nucleados por cada 100 leucocitos. El analizador los cuenta como leucocitos, así que se corrige: leucocitos corregidos = ${fmt(wbc)} × 100 ÷ (100 + ${nr}) = <b>${fmt(w)}</b> ×10³/µL.</p>`;wbc=w;}
+ const filas=['neu','ban','lin','mon','eos','bas','met'].map(k=>{const p=estado.cuenta[k]||0,ab=p*wbc/100,real=(c.d[k]||0),f=k==='met'?(real?'A':'N'):flag(e,k,ab);return `<tr><td>${NOMT[k]}</td><td class="n">${p}</td><td class="n ${f==='N'?'':f}">${fmt(ab,2)}${f&&f!=='N'?`<span class="tag ${f}">${f==='A'?'alto':'bajo'}</span>`:''}</td><td class="n">${k==='met'?'0':rango(e,k,2)}</td><td class="n">${real}</td></tr>`;}).join('');
+ $('resF').innerHTML=`<div class="msg ${acc>=85?'ok':'in'}" style="margin-top:14px">Identificó bien <b>${acc} %</b> de las células (${estado.bien} de ${n}).</div>
+ ${corr}<div class="tbl"><table><thead><tr><th>Célula</th><th style="text-align:right">Su conteo (%)</th><th style="text-align:right">Absoluto (×10³/µL)</th><th style="text-align:right">Referencia</th><th style="text-align:right">Conteo del laboratorio (%)</th></tr></thead><tbody>${filas}</tbody></table></div>
+ <p class="formula">Valor absoluto = porcentaje × leucocitos totales ÷ 100. Interprete siempre los valores absolutos, no los porcentajes.</p><button class="btn" id="ir3">Seguir: interpretar</button>`;
+ $('ir3').onclick=()=>{estado.hechos[2]=1;irPaso(3);};estado.hechos[2]=1;pintarPasos();}
+// ---------- paso 4: interpretación ----------
+function preguntas(c,seed){const r=rng(seed);const P=[];
+ const aneOpc=c.e==='caballo'?['no','equino','alto','regen']:['no','regen','noregen','preregen','alto'];
+ let a=mezclar(aneOpc.filter(x=>x!==c.ane),r).slice(0,3).concat(c.ane);P.push({id:'ane',p:'¿Cómo está el eritrograma?',o:mezclar(a,r).map(k=>[k,H.ane[k]]),ok:c.ane});
+ if(['regen','noregen','preregen','equino'].includes(c.ane)){const m=morfologia(c);const M0=['normocítica normocrómica','normocítica hipocrómica','macrocítica hipocrómica','microcítica hipocrómica','macrocítica normocrómica'];const M=mezclar(M0.filter(x=>x!==m),r).slice(0,3).concat(m);P.push({id:'mor',p:'Por los índices, la anemia es:',o:mezclar(M,r).map(k=>[k,k[0].toUpperCase()+k.slice(1)]),ok:m});}
+ const L=mezclar(Object.keys(H.leu).filter(x=>x!==c.leu),r).slice(0,3).concat(c.leu);P.push({id:'leu',p:'¿Qué patrón muestra el leucograma?',o:mezclar(L,r).map(k=>[k,H.leu[k]]),ok:c.leu});
+ P.push({id:'plq',p:'Las plaquetas están:',o:['normal','baja','alta'].map(k=>[k,H.plq[k]]),ok:c.plq});
+ if(c.hal&&H.hal[c.hal]){const X=mezclar(Object.keys(H.hal).filter(x=>x!==c.hal),r).slice(0,3).concat(c.hal);P.push({id:'hal',p:'¿Qué se ve en el frotis?',o:mezclar(X,r).map(k=>[k,H.hal[k]]),ok:c.hal});}
+ P.push({id:'dx',p:'¿Cuál es el diagnóstico más probable?',o:mezclar([c.dx,...c.op],r).map(k=>[k,k]),ok:c.dx});return P;}
+function htmlPreg(P,pre){return P.map((q,i)=>`<div class="preg" data-q="${q.id}"><p>${i+1}. ${q.p}</p>${q.o.map(([k,t])=>`<label><input type="radio" name="${pre}_${q.id}" value="${esc(k)}"><span>${esc(t)}</span></label>`).join('')}</div>`).join('');}
+function calificar(P,pre,raiz){let ok=0;P.forEach(q=>{const sel=raiz.querySelector(`input[name="${pre}_${q.id}"]:checked`);raiz.querySelectorAll(`input[name="${pre}_${q.id}"]`).forEach(inp=>{const l=inp.closest('label');l.classList.toggle('bien',inp.value===q.ok);l.classList.toggle('malr',inp.checked&&inp.value!==q.ok);inp.disabled=true;});if(sel&&sel.value===q.ok)ok++;});return ok;}
+function pinta3(){const c=caso,P=preguntas(c,estado.seed+7);estado.P=P;$('paso3').innerHTML=`<h2>Interpretación</h2><p>Responda con lo que encontró en los pasos anteriores.</p>${htmlPreg(P,'pr')}<button class="btn" id="calif">Calificar</button><div id="resP"></div>`;
+ $('calif').onclick=()=>{const raiz=$('paso3');const faltan=P.filter(q=>!raiz.querySelector(`input[name="pr_${q.id}"]:checked`)).length;if(faltan){$('resP').innerHTML=`<div class="msg er">Le falta${faltan>1?'n':''} ${faltan} pregunta${faltan>1?'s':''}.</div>`;return;}
+  const ok=calificar(P,'pr',raiz);const pi=ok*60/P.length,pc=estado.acc!=null?estado.acc*.3:0,px=(estado.ind||0)/3*10;const nota=Math.round(pi+pc+px);
+  $('calif').disabled=true;estado.hechos[3]=1;pintarPasos();
+  $('resP').innerHTML=`<div class="card" style="margin-top:14px;background:#f7f9fc"><div class="formula">Nota del caso</div><div class="nota">${nota} / 100</div><p class="formula">Interpretación ${ok} de ${P.length} (60 %) · conteo del frotis ${estado.acc!=null?estado.acc+' %':'sin hacer'} (30 %) · índices ${estado.ind||0} de 3 (10 %)</p><h3>Explicación</h3><p style="line-height:1.55">${esc(c.ex)}</p><button class="btn sec" id="otro">Siguiente caso</button></div>`;
+  try{window.__nota&&window.__nota({modo:'practica',titulo:c.t,nota});}catch(e){}
+  $('otro').onclick=()=>{const l=CASOS.filter(x=>x.e===esp),i=l.indexOf(c);elegir(l[(i+1)%l.length].id);window.scrollTo({top:0,behavior:'smooth'});};};}
+// ---------- examen ----------
+let EX=null;
+function inicioExamen(){if(window.__demo){$('panelExamen').innerHTML='<h2>Examen</h2><p>El examen viene con el acceso completo.</p><button class="btn" id="exCompra">Comprar el acceso</button>';$('exCompra').onclick=()=>window.__comprar&&window.__comprar();return;}
+ $('panelExamen').innerHTML=`<h2>Examen de hemograma</h2><p>Dos partes: <b>identificar 20 células</b> del frotis y <b>interpretar 5 casos</b> al azar (en el examen el conteo diferencial ya viene hecho). La nota final va de 0 a 100: células 30 % y casos 70 %.</p>
+ <div class="fila"><div class="campo"><label for="exEsp">Especie</label><select id="exEsp"><option value="todas">Todas</option>${Object.entries(ESP).map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></div><button class="btn" id="exIni">Empezar</button></div>`;
+ $('exIni').onclick=()=>{const f=$('exEsp').value,s=Math.floor(Math.random()*1e9),r=rng(s);const l=mezclar(CASOS.filter(c=>f==='todas'||c.e===f),r).slice(0,5);
+  const cel=[];const tipos=['neu','neu','neu','lin','lin','mon','mon','eos','eos','bas','ban','ban','met','nrbc'];for(let i=0;i<20;i++){const k=tipos[Math.floor(r()*tipos.length)],L=H.cel[k];cel.push({k,f:Math.floor(r()*L[0]),rot:[0,90,180,270][Math.floor(r()*4)],fl:r()<.5});}
+  EX={l,cel,i:0,ci:0,bien:0,notas:[],s};exCelula();};}
+function exCelula(){const P=$('panelExamen'),s=EX.cel[EX.ci];estado.cel=s;Z.z=1;Z.x=0;Z.y=0;
+ P.innerHTML=`<h2>Parte 1 · célula ${EX.ci+1} de 20</h2><div class="micro"><div><div class="ocular"><div id="celImg" role="img" aria-label="Célula"></div></div>${zoomHTML()}</div><div><p>¿Qué célula es?</p><div class="teclas">${TIPOS.map(([k,n,t])=>`<button data-k="${k}"><span>${n}<br><small><span class="kbd">${t}</span></small></span></button>`).join('')}</div></div></div>`;
+ ponCel(s);zoomEventos(P);P.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{if(b.dataset.k===s.k)EX.bien++;EX.ci++;EX.ci<20?exCelula():exCaso();});}
+function exCaso(){const c=EX.l[EX.i],P=$('panelExamen'),Q=preguntas(c,EX.s+EX.i);const ab=absolutos(c);
+ P.innerHTML=`<h2>Parte 2 · caso ${EX.i+1} de ${EX.l.length}</h2><div class="pac">${c.foto?`<img src="pac/${c.foto}.jpg" alt="Paciente">`:''}<div><span class="chip">${ESP[c.e]}</span><div class="hist">${esc(c.h)}</div></div></div><h3>Analizador</h3>${tablaAnalizador(c)}
+ <h3>Diferencial del laboratorio</h3><div class="tbl"><table><thead><tr><th>Célula</th><th style="text-align:right">%</th><th style="text-align:right">×10³/µL</th><th style="text-align:right">Referencia</th></tr></thead><tbody>${['neu','ban','lin','mon','eos','bas','met'].filter(k=>c.d[k]||k!=='met').map(k=>{const f=k==='met'?'A':flag(c.e,k,ab[k]);return `<tr><td>${NOMT[k]}</td><td class="n">${c.d[k]||0}</td><td class="n ${f==='N'?'':f}">${fmt(ab[k],2)}</td><td class="n">${k==='met'?'0':rango(c.e,k,2)}</td></tr>`;}).join('')}</tbody></table></div>
+ ${c.nrbc?`<p class="formula">Eritrocitos nucleados: ${c.nrbc} por cada 100 leucocitos.</p>`:''}<p class="formula">Índices: VCM ${fmt(indices(c).mcv)} fL · CHCM ${fmt(indices(c).mchc)} g/dL</p>${htmlPreg(Q,'ex')}<button class="btn" id="exSig">Responder y seguir</button>`;
+ $('exSig').onclick=()=>{const falt=Q.some(q=>!P.querySelector(`input[name="ex_${q.id}"]:checked`));if(falt){alertaEx();return;}const ok=calificar(Q,'ex',P);EX.notas.push({c,ok,n:Q.length});EX.i++;$('exSig').textContent=EX.i<EX.l.length?'Siguiente caso':'Ver la nota';$('exSig').onclick=()=>{EX.i<EX.l.length?exCaso():finExamen();window.scrollTo({top:0,behavior:'smooth'});};};}
+function alertaEx(){let m=$('panelExamen').querySelector('.msg.er');if(!m){m=document.createElement('div');m.className='msg er';$('exSig').before(m);}m.textContent='Responda todas las preguntas.';}
+function finExamen(){const pc=EX.bien/20*30,pk=EX.notas.reduce((a,n)=>a+n.ok/n.n,0)/EX.notas.length*70,nota=Math.round(pc+pk);
+ $('panelExamen').innerHTML=`<h2>Resultado</h2><div class="nota">${nota} / 100</div><p>${nota>=70?'Aprobado.':'Aún no alcanza el 70. Repase la guía y practique los casos en que falló.'}</p><p>Células: ${EX.bien} de 20 bien identificadas.</p><ul>${EX.notas.map(n=>`<li>${ESP[n.c.e]} · ${esc(n.c.t)}: ${n.ok} de ${n.n}</li>`).join('')}</ul><button class="btn" id="exOtra">Hacer otro examen</button>`;
+ try{window.__nota&&window.__nota({modo:'examen',titulo:'Examen de hemograma',nota});}catch(e){}$('exOtra').onclick=inicioExamen;}
+// ---------- guía ----------
+function pintarGuia(){const R=REF,K=[['Hematocrito','hct','%',0],['Hemoglobina','hgb','g/dL',1],['Glóbulos rojos','rbc','×10⁶/µL',1],['VCM','mcv','fL',0],['CHCM','mchc','g/dL',1],['Leucocitos','wbc','×10³/µL',1],['Neutrófilos','neu','×10³/µL',2],['Linfocitos','lin','×10³/µL',1],['Monocitos','mon','×10³/µL',2],['Eosinófilos','eos','×10³/µL',2],['Plaquetas','plt','×10³/µL',0],['Proteínas plasmáticas','pt','g/dL',1],['Fibrinógeno','fib','mg/dL',0]];
+ const casoBtn=id=>{const c=CASOS.find(x=>x.id===id);return c?`<button class="btn sec" style="margin:2px 6px 2px 0;padding:5px 10px;min-height:0" data-caso="${id}">${esc(c.t)}</button>`:'';};
+ $('panelGuia').innerHTML=`<h2>Guía del hemograma</h2>
+ <h3>1. Orden de lectura</h3><ol><li>Hematocrito, hemoglobina y glóbulos rojos: ¿hay anemia o hemoconcentración? Mire las proteínas plasmáticas al mismo tiempo.</li><li>Índices: VCM (tamaño) y CHCM (color) clasifican la anemia.</li><li>Reticulocitos: dicen si la médula responde.</li><li>Leucocitos totales y diferencial en valores ABSOLUTOS.</li><li>Plaquetas y frotis: forma de las células y parásitos.</li></ol>
+ <h3>2. Fórmulas</h3><ul><li>VCM (fL) = Hto (%) × 10 ÷ GR (×10⁶/µL)</li><li>HCM (pg) = Hb (g/dL) × 10 ÷ GR</li><li>CHCM (g/dL) = Hb × 100 ÷ Hto</li><li>Valor absoluto de cada leucocito = % × leucocitos totales ÷ 100</li><li>Con 5 o más eritrocitos nucleados por cada 100 leucocitos: leucocitos corregidos = leucocitos × 100 ÷ (100 + eritrocitos nucleados)</li></ul>
+ <h3>3. Valores de referencia (adultos)</h3><div class="tbl"><table><thead><tr><th>Prueba</th><th>Unidad</th>${Object.values(ESP).map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${K.map(([n,k,u,d])=>`<tr><td>${n}</td><td>${u}</td>${Object.keys(ESP).map(e=>`<td>${rango(e,k,d)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+ <p class="formula">Fuente: UC Davis VMTH, intervalos de referencia de hematología. Cada laboratorio debe usar los suyos, porque dependen del equipo y del método.</p>
+ <h3>4. ¿La anemia es regenerativa?</h3><ul><li>Perro: más de 60 000 reticulocitos/µL. Gato: más de 50 000 reticulocitos agregados/µL.</li><li>La respuesta tarda de 3 a 5 días: una hemorragia o hemólisis de horas todavía no la muestra. ${casoBtn('g10')}</li><li>Bovino: en el animal sano no se ven reticulocitos; su aparición indica regeneración. ${casoBtn('v4')}</li><li>Caballo: no libera reticulocitos a la sangre, ni siquiera cuando regenera. Se evalúa con el VCM, el hematocrito seriado o la médula ósea. ${casoBtn('h5')}</li><li>Anemia microcítica e hipocrómica: falta de hierro por pérdida crónica de sangre. ${casoBtn('p8')}</li></ul>
+ <h3>5. Patrones del leucograma</h3><ul>
+ <li><b>Inflamación aguda:</b> neutrofilia con bandas; si los segmentados superan a los inmaduros, la desviación es regenerativa. ${casoBtn('p2')}</li>
+ <li><b>Desviación degenerativa:</b> los inmaduros superan a los segmentados, con conteo normal o bajo. Mal pronóstico. ${casoBtn('p3')}</li>
+ <li><b>Estrés (corticoides):</b> neutrofilia madura, linfopenia, eosinopenia y, en el perro, monocitosis. ${casoBtn('p4')}</li>
+ <li><b>Excitación (adrenalina):</b> neutrofilia madura con linfocitosis; muy común en gatos y caballos jóvenes. ${casoBtn('g2')}</li>
+ <li><b>Eosinofilia:</b> parásitos o alergia. ${casoBtn('p16')}</li>
+ <li><b>Linfocitosis persistente:</b> leucemia linfoide o, en bovinos, virus de la leucosis. ${casoBtn('v6')}</li>
+ <li><b>Leucopenia por neutropenia:</b> consumo masivo o daño de la médula (parvovirus). ${casoBtn('p11')}</li></ul>
+ <h3>6. Diferencias por especie</h3><ul><li><b>Bovino:</b> predominan los linfocitos sobre los neutrófilos. Tiene poca reserva de neutrófilos: en una inflamación aguda grave primero cae el conteo. ${casoBtn('v2')} El fibrinógeno es un buen marcador de inflamación.</li><li><b>Caballo:</b> su bazo guarda muchos eritrocitos; la excitación sube el hematocrito. El fibrinógeno sube con la inflamación. ${casoBtn('h2')}</li><li><b>Gato:</b> eritrocitos pequeños, con poca palidez central; la excitación produce linfocitosis. Se cuentan solo los reticulocitos agregados.</li><li><b>Perro:</b> eritrocitos grandes con palidez central clara; esferocitos fáciles de reconocer. ${casoBtn('p6')}</li></ul>
+ <h3>7. Cómo reconocer las células</h3><ul><li><b>Neutrófilo segmentado:</b> núcleo con 3 a 5 lóbulos y citoplasma pálido.</li><li><b>Banda:</b> núcleo en forma de herradura o de S, sin estrechamientos.</li><li><b>Metamielocito o mielocito:</b> núcleo arriñonado o redondo, célula más grande; indica desviación marcada.</li><li><b>Linfocito:</b> pequeño, núcleo redondo que ocupa casi toda la célula, borde fino de citoplasma azul.</li><li><b>Monocito:</b> el más grande, núcleo de formas variadas y citoplasma gris azulado, a veces con vacuolas.</li><li><b>Eosinófilo:</b> gránulos anaranjados o rosados. En el caballo son enormes; en el gato tienen forma de bastón.</li><li><b>Basófilo:</b> gránulos morados oscuros que tapan el núcleo.</li><li><b>Eritrocito nucleado:</b> núcleo pequeño, redondo y muy oscuro, con citoplasma rosado como el de un eritrocito.</li></ul>`;
+ $('panelGuia').querySelectorAll('[data-caso]').forEach(b=>b.onclick=()=>{const c=CASOS.find(x=>x.id===b.dataset.caso);if(!c){window.__comprar&&window.__comprar();return;}irTab('practica');esp=c.e;$('selEsp').value=esp;llenarCasos();elegir(c.id);window.scrollTo({top:0,behavior:'smooth'});});}
+function pintarCred(){const M=H.morfcred;$('panelCred').innerHTML=`<h2>Créditos</h2>
+ <h3>Fotografías de las células del conteo</h3><p>Las células del conteo diferencial son fotografías reales de frotis de sangre periférica teñidos con May-Grünwald Giemsa, tomadas con un CellaVision DM96 en el Hospital Clínic de Barcelona: Acevedo A., Merino A., Alférez S., Molina Á., Boldú L., Rodellar J. (2020). <i>A dataset of microscopic peripheral blood cell images for development of automatic recognition systems.</i> Data in Brief 30: 105474. Mendeley Data, DOI 10.17632/snkd93bnjr.1. Licencia CC BY 4.0. Son células de sangre humana: la forma de los leucocitos teñidos es la misma en los mamíferos domésticos. Las diferencias de cada especie se explican en la Guía. Las imágenes se recortaron, se redujeron y se giran al azar.</p>
+ <h3>Imágenes de hallazgos en el frotis</h3><ul>${Object.values(M).map(m=>`<li>${esc(m.t)}: ${esc(m.a)}, ${esc(m.l)}, <a href="${esc(m.f)}" target="_blank" rel="noopener">Wikimedia Commons</a>.</li>`).join('')}</ul>
+ <h3>Fotos de los pacientes</h3><ul>${Object.entries(H.pacred||{}).map(([k,v])=>`<li>${esc(v[0].replace(/\.jpe?g$/i,''))}: ${esc(v[1])}, ${esc(v[2])}, Wikimedia Commons.</li>`).join('')}</ul>
+ <h3>Valores de referencia</h3><ul><li>UC Davis Veterinary Medical Teaching Hospital. Hematology Reference Intervals (adultos; revisión 2011).</li><li>MSD Veterinary Manual. Assessment of Regeneration in Anemia; Overview of Anemia in Animals.</li></ul>
+ <h3>Casos clínicos</h3><p>Los ${CASOS.length} casos son simulados, escritos para la enseñanza por SkyNet Genesis S.A.S. para POLIANDES. Cada caso se revisó uno por uno contra fuentes publicadas (UC Davis, eClinPath de la Universidad de Cornell, Manual Merck y artículos científicos); 19 se corrigieron en esa revisión. Los valores cuadran con los intervalos de referencia citados.</p>`;}
+// ---------- general ----------
+function lupa(src,t){$('lupa').classList.remove('oculto');$('lupa').querySelector('img').src=src;$('lupa').querySelector('p').textContent=t;}
+$('lupaX').onclick=()=>$('lupa').classList.add('oculto');$('lupa').onclick=e=>{if(e.target.id==='lupa')$('lupa').classList.add('oculto');};
+function irTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['practica','examen','guia','creditos'].forEach(x=>$('t-'+x).classList.toggle('oculto',x!==t));}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>{irTab(b.dataset.tab);if(b.dataset.tab==='examen'&&!EX)inicioExamen();});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const t=TIPOS.find(x=>x[2]===e.key);if(!t)return;const raiz=!$('t-examen').classList.contains('oculto')?$('panelExamen'):(!$('paso2').classList.contains('oculto')?$('paso2'):null);const b=raiz&&raiz.querySelector(`[data-k="${t[0]}"]`);if(b){e.preventDefault();b.click();}});
+window.__iniciar=function(d){CASOS=(d&&d.casos)||H.casos||[];if(d&&d.total)window.__total=d.total;llenarEspecies();llenarCasos();pintarGuia();pintarCred();inicioExamen();elegir(CASOS.find(c=>c.e===esp).id);};
+function barraDemo(n){const d=document.createElement('div');d.id='demobar';d.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';d.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(d);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():null;window.__iniciar(d);if(window.__demo&&d)barraDemo(d.casos.length+' de '+(d.total||49)+' casos clínicos');})();
+window.__test={estado:()=>({caso:caso&&caso.id,paso:estado.paso,leu:estado.leu,acc:estado.acc}),seq:()=>estado.seq.map(s=>s.k)};
+})();
+</script>
+</body>
+</html>
