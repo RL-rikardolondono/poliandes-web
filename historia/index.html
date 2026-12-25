@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Consultorio Veterinario Virtual</title>
+<meta name="color-scheme" content="light only">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--tx:#1b2430;--mu:#5b6675;--bo:#dfe4ea;--bg:#f4f6f9;--ok:#1b8a4c;--er:#c62828;--wa:#9a5b00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:var(--tx)}
+header{background:var(--az);color:#fff;padding:14px 18px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header .marca{display:flex;align-items:center;gap:12px;flex:1 1 auto}
+header h1{margin:0;font-size:20px;font-weight:650}
+header .sub{opacity:.75;font-size:13px;margin-top:2px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;width:100%}
+nav.tabs button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;color:var(--az);border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--az)}
+h3{font-size:15px;margin:16px 0 8px;color:var(--az)}
+.oculto{display:none!important}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.campo{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.campo label{font-size:13px;color:var(--mu)}
+select{border:1px solid #c9d1e0;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px;max-width:100%}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
+.btn.sec{background:#fff;color:var(--ac);border:1px solid #c3cce0}
+.btn:disabled{opacity:.5;cursor:default}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.pasos span{border:1px solid var(--bo);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;color:var(--mu)}
+.pasos span.on{background:var(--az);color:#fff;border-color:var(--az)}
+.pasos span.ok::after{content:" ✓";color:var(--ok)}
+.pasos span.on.ok::after{color:#9fe3b9}
+.hist{background:#f7f9fc;border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;line-height:1.5;margin-bottom:8px}
+.hist b{color:var(--az)}
+.chip{display:inline-block;background:#eef3fb;color:var(--az);border-radius:14px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0}
+.msg{border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.45}
+.msg.ok{background:#eaf7ef;color:#145c37}.msg.er{background:#fdf0ed;color:#8c2513}.msg.in{background:#eef3fb;color:var(--az)}.msg.wa{background:#fff6e5;color:#6b4200}
+.preg{border:1px solid var(--bo);border-radius:12px;padding:12px 14px;margin:10px 0}
+.preg>p{margin:0 0 8px;font-weight:600}
+.preg label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;line-height:1.38}
+.preg label:hover{background:#f4f7fb}
+.preg input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ac)}
+.preg label.bien{background:#eaf7ef}.preg label.malr{background:#fdf0ed}.preg label.falta{background:#fff6e5}
+.visor{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.visor{grid-template-columns:1fr}}
+.foto{position:relative;width:100%;aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden;touch-action:none}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .15s;transform-origin:center;user-select:none;-webkit-user-drag:none}
+.zoom{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid #c3cce0;background:#fff;cursor:pointer;font-size:18px}
+.miniat{display:flex;gap:8px;margin-top:10px}
+.miniat button{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:72px;height:54px;overflow:hidden}
+.miniat button.on{border-color:var(--ac)}
+.miniat img{width:100%;height:100%;object-fit:cover;display:block}
+.pie{font-size:12px;color:var(--mu);margin-top:6px}
+.sinfoto{background:#fff6e5;border:1px dashed #e0b15a;border-radius:12px;padding:22px;text-align:center;color:#6b4200;line-height:1.5}
+.nota{font-size:40px;font-weight:700;color:var(--az)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bo);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:13px}
+.guia p,.guia li{line-height:1.55}
+.guia ol,.guia ul{padding-left:22px}
+footer{color:var(--mu);font-size:12.5px;text-align:center;padding:18px}
+#lupa{position:fixed;inset:0;background:rgba(10,15,25,.94);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;flex-direction:column;gap:10px}
+#lupa .foto{max-width:1000px;aspect-ratio:auto;height:min(78vh,900px);background:transparent}
+#lupa .zoom button{background:#fff}
+.creds li{margin-bottom:6px;font-size:14px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+.res div{border:1px solid var(--bo);border-radius:10px;padding:8px 10px;font-size:14px}
+.res b{display:block;font-size:20px;color:var(--az)}
+.inv td.n,.inv th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mat{border-collapse:collapse;width:100%;font-size:14px}.mat th,.mat td{border-bottom:1px solid var(--bo);padding:8px;text-align:center}.mat td:first-child,.mat th:first-child{text-align:left}
+.mat input{width:22px;height:22px;accent-color:var(--ac)}.mat td.bien{background:#eaf7ef}.mat td.malr{background:#fdf0ed}.mat td.falta{background:#fff6e5}
+.num{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.num label{display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:220px;flex:1}
+.num input{border:1px solid #c9d1e0;border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;max-width:200px}
+.num input.bien{border-color:var(--ok);background:#eaf7ef}.num input.malr{border-color:var(--er);background:#fdf0ed}
+.zona{display:inline-block;background:#fff6e5;color:#6b4200;border-radius:14px;padding:4px 10px;font-size:13px;margin:4px 0 8px}
+.qfoto{max-width:360px;width:100%;border-radius:10px;border:1px solid var(--bo);display:block;margin:4px 0 8px;cursor:zoom-in}
+.orden{background:#eef4ff;border:1px solid #cfdcf5;border-radius:10px;padding:10px 14px;margin:8px 0}.orden b{display:block;font-size:13px;color:#33507a;margin-bottom:2px}
+.cons{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:8px 0}.cons div{background:#f6f8fb;border-radius:10px;padding:8px 10px;font-size:14px}.cons b{display:block;font-size:12px;color:#5a6b85}.cons small{display:block;color:#7a879b;font-size:12px}
+.resp{background:#eef7f1;border-left:3px solid var(--ok);padding:6px 10px;margin:4px 0 10px 32px;font-size:14px;border-radius:6px}.cnt{font-size:13px;color:#5a6b85}
+#cta{margin-left:auto;border:1px solid #fff;background:#fff;color:#0b2a4a;border-radius:18px;padding:7px 14px;font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#0b2a4a;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="marca">
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="11" y="8" width="26" height="34" rx="3"/><path d="M19 8V5h10v3"/><path d="M24 18v10M19 23h10"/><path d="M17 34h14"/></svg>
+    <div><h1>Consultorio Veterinario Virtual</h1><div class="sub">Historia clínica: anamnesis, examen, diagnóstico y plan</div></div>
+  </div>
+  <nav class="tabs"><button data-tab="practica" class="on">Consulta</button><button data-tab="examen">Examen</button><button data-tab="guia">Guía</button><button data-tab="creditos">Créditos</button></nav>
+</header>
+<main>
+<section id="t-practica">
+  <div class="card"><div class="fila">
+    <div class="campo"><label for="selEsp">Especie</label><select id="selEsp"></select></div>
+    <div class="campo" style="flex:1;min-width:220px"><label for="selCaso">Paciente</label><select id="selCaso"></select></div>
+  </div></div>
+  <div class="card" id="panelCaso"></div>
+</section>
+<section id="t-examen" class="oculto"><div class="card" id="panelExamen"></div></section>
+<section id="t-guia" class="oculto"><div class="card guia" id="panelGuia"></div></section>
+<section id="t-creditos" class="oculto"><div class="card guia" id="panelCred"></div></section>
+</main>
+<footer>Pacientes simulados con fotos reales. Material de estudio: no reemplaza la consulta con un médico veterinario.</footer>
+<div id="lupa" class="oculto" role="dialog" aria-label="Foto ampliada"><div class="foto" id="lupaFoto"><img alt=""></div><div class="zoom" id="lupaZoom"></div><button class="btn sec" id="lupaX">Cerrar</button></div>
+<script src="datos.js?v=1"></script>
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=window.HC,CRED=D.cred,REF=D.refs;let CASOS=[];
+const ESP={perro:'Perros',gato:'Gatos',vaca:'Bovinos',caballo:'Caballos'};
+const NORM={perro:{T:'37,5–39,2 °C',FC:'70–120 lpm',FR:'18–34 rpm'},gato:{T:'38,1–39,2 °C',FC:'120–140 lpm',FR:'16–40 rpm'},vaca:{T:'38,0–39,3 °C',FC:'48–84 lpm',FR:'26–50 rpm'},caballo:{T:'37,3–38,2 °C',FC:'28–40 lpm',FR:'10–14 rpm'}};
+const MAXP=5,MAXE=4,MAXT=3,PTS={an:15,ex:15,dd:15,pr:15,dx:25,pl:15};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mezclar(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const fot=n=>`f/${n}.jpg`,pie=n=>{const k=CRED[n];return k?`Foto: ${esc(k.a)} · ${esc(k.lic)} · Wikimedia Commons`:'';};
+function zoomCtl(cont,img){const Z={z:1,x:0,y:0};const ap=()=>{const m=(Z.z-1)*50;Z.x=Math.max(-m,Math.min(m,Z.x));Z.y=Math.max(-m,Math.min(m,Z.y));img.style.transform=`translate(${Z.x}%,${Z.y}%) scale(${Z.z})`;};
+ cont.innerHTML=['izq|‹|Mover a la izquierda','der|›|Mover a la derecha','arr|˄|Mover arriba','aba|˅|Mover abajo','mas|+|Ampliar','men|−|Reducir','ini|⟲|Ver completa'].map(s=>{const[a,t,l]=s.split('|');return `<button data-z="${a}" aria-label="${l}" title="${l}">${t}</button>`;}).join('');
+ cont.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const a=b.dataset.z;if(a==='mas')Z.z=Math.min(4,Z.z+.4);if(a==='men')Z.z=Math.max(1,Z.z-.4);if(a==='izq')Z.x+=8;if(a==='der')Z.x-=8;if(a==='arr')Z.y+=8;if(a==='aba')Z.y-=8;if(a==='ini'){Z.z=1;Z.x=0;Z.y=0;}ap();});}
+function lupa(src){$('lupa').classList.remove('oculto');const im=$('lupaFoto').querySelector('img');im.src=src;zoomCtl($('lupaZoom'),im);}
+$('lupaX').onclick=()=>$('lupa').classList.add('oculto');addEventListener('keydown',e=>{if(e.key==='Escape')$('lupa').classList.add('oculto');});
+/* ---------- partida ---------- */
+function armar(c,seed){const r=rng(seed);return {c,preg:mezclar(c.preg.map((x,i)=>({...x,i})),r),exam:mezclar(c.exam.map((x,i)=>({...x,i})),r),ddx:mezclar(c.ddx.map((t,i)=>({t,i})),r),pru:mezclar(c.pru.map((x,i)=>({...x,i})),r),plan:mezclar(c.plan.map(([t,ok],i)=>({t,ok,i})),r),sel:{},pts:{}};}
+const PASOS=[['an','Anamnesis'],['ex','Examen físico'],['dd','Diferenciales'],['pr','Pruebas'],['dx','Diagnóstico'],['pl','Plan']];
+function cab(P){const c=P.c;return `<span class="chip">${esc(ESP[c.e])}</span><h2 style="margin-top:4px">${esc(c.t)}</h2><div class="visor"><div><div class="orden"><b>Paciente</b>${esc(c.pac)}</div><div class="orden"><b>Motivo de consulta</b>${esc(c.motivo)}</div></div><div><div class="foto" id="fvF"><img id="fvI" alt="Foto del paciente" src="${fot(c.foto)}"></div><div class="zoom" id="fvZ"></div><div class="pie">${pie(c.foto)}</div></div></div>`;}
+function montar(){const i=$('fvI');if(!i)return;zoomCtl($('fvZ'),i);i.ondblclick=()=>lupa(i.src);}
+function constantes(c){const N=NORM[c.e],K=c.cons;return `<h3>Constantes</h3><div class="cons"><div><b>Temperatura</b>${esc(K.T)}<small>Normal: ${N.T}</small></div><div><b>Frecuencia cardiaca</b>${esc(K.FC)}<small>Normal: ${N.FC}</small></div><div><b>Frecuencia respiratoria</b>${esc(K.FR)}<small>Normal: ${N.FR}</small></div><div><b>Mucosas</b>${esc(K.muc)}</div><div><b>Llenado capilar</b>${esc(K.tllc)}<small>Normal: menos de 2 s</small></div><div><b>Hidratación</b>${esc(K.hid)}</div></div>`;}
+function htmlPaso(P,k,pre){const c=P.c;
+ if(k==='an')return `<h3>Anamnesis</h3><p>Escoja hasta ${MAXP} preguntas para el propietario. <span class="cnt" id="${pre}cnt"></span></p><div class="preg">${P.preg.map(x=>`<label><input type="checkbox" name="${pre}_an" value="${x.i}"><span>${esc(x.q)}</span></label><div class="resp oculto" id="${pre}_anr_${x.i}">${esc(x.a)}</div>`).join('')}</div>`;
+ if(k==='ex')return constantes(c)+`<h3>Examen por sistemas</h3><p>Escoja hasta ${MAXE} sistemas para examinar.</p><div class="preg">${P.exam.map(x=>`<label><input type="checkbox" name="${pre}_ex" value="${x.i}"><span>${esc(x.s)}</span></label><div class="resp oculto" id="${pre}_exr_${x.i}">${esc(x.a)}</div>`).join('')}</div>`;
+ if(k==='dd')return `<h3>Diagnósticos diferenciales</h3><p>Con lo que sabe, escoja los 3 más probables.</p><div class="preg">${P.ddx.map(x=>`<label><input type="checkbox" name="${pre}_dd" value="${x.i}"><span>${esc(x.t)}</span></label>`).join('')}</div>`;
+ if(k==='pr')return `<h3>Pruebas diagnósticas</h3><p>Escoja hasta ${MAXT} pruebas.</p><div class="preg">${P.pru.map(x=>`<label><input type="checkbox" name="${pre}_pr" value="${x.i}"><span>${esc(x.n)}</span></label><div class="resp oculto" id="${pre}_prr_${x.i}">${esc(x.a)}</div>`).join('')}</div>`;
+ if(k==='dx')return `<h3>Diagnóstico</h3><p>¿Cuál es el diagnóstico definitivo?</p><div class="preg">${P.ddx.map(x=>`<label><input type="radio" name="${pre}_dx" value="${x.i}"><span>${esc(x.t)}</span></label>`).join('')}</div>`;
+ if(k==='pl')return `<h3>Plan</h3><p>Marque todo lo que corresponde.</p><div class="preg">${P.plan.map(x=>`<label><input type="checkbox" name="${pre}_pl" value="${x.i}"><span>${esc(x.t)}</span></label>`).join('')}</div>`;}
+const sel=(R,n)=>[...R.querySelectorAll(`input[name="${n}"]:checked`)].map(i=>+i.value);
+function limitar(R,pre,k,max){const L=[...R.querySelectorAll(`input[name="${pre}_${k}"]`)];const up=()=>{const n=L.filter(i=>i.checked).length;L.forEach(i=>{if(!i.checked)i.disabled=n>=max;});const ct=$(pre+'cnt');if(ct&&k==='an')ct.textContent=`(${n} de ${max})`;};L.forEach(i=>i.onchange=up);up();}
+function valido(P,k,s){if(k==='dd')return s.length===3;if(k==='dx')return s.length===1;return s.length>0;}
+function calificar(P,k,s){const c=P.c;
+ if(k==='an'||k==='ex'||k==='pr'){const L=k==='an'?c.preg:k==='ex'?c.exam:c.pru;const rel=L.map((x,i)=>x.rel?i:-1).filter(i=>i>=0);const lim=k==='an'?MAXP:k==='ex'?MAXE:MAXT;const meta=Math.min(rel.length,lim);return Math.min(1,s.filter(i=>rel.includes(i)).length/meta)*PTS[k];}
+ if(k==='dd')return s.filter(i=>c.ddxok.includes(i)).length/3*PTS.dd;
+ if(k==='dx')return s[0]===c.dx?PTS.dx:0;
+ if(k==='pl'){const ok=c.plan.map((x,i)=>x[1]?i:-1).filter(i=>i>=0);const a=s.filter(i=>ok.includes(i)).length,e=s.length-a;return Math.max(0,(a-e)/ok.length)*PTS.pl;}}
+function revelar(P,k,s,R,pre,marca){const c=P.c;
+ if(k==='an'||k==='ex'||k==='pr')s.forEach(i=>R.querySelector(`#${pre}_${k}r_${i}`).classList.remove('oculto'));
+ R.querySelectorAll(`input[name="${pre}_${k}"]`).forEach(inp=>{inp.disabled=true;if(!marca)return;const v=+inp.value,l=inp.closest('label');let good;
+  if(k==='an')good=c.preg[v].rel;else if(k==='ex')good=c.exam[v].rel;else if(k==='pr')good=c.pru[v].rel;else if(k==='dd')good=c.ddxok.includes(v);else if(k==='dx')good=v===c.dx;else good=c.plan[v][1];
+  l.classList.toggle('bien',inp.checked&&good);l.classList.toggle('malr',inp.checked&&!good);if(['dd','dx','pl'].includes(k))l.classList.toggle('falta',!inp.checked&&good);});}
+const PISTA={an:'Las preguntas útiles eran las que orientan al problema.',ex:'Los sistemas útiles eran los relacionados con el motivo de consulta.',dd:'En verde los diferenciales razonables; en amarillo los que faltaron.',pr:'Las pruebas útiles eran las que confirman o descartan sus diferenciales.',dx:'',pl:''};
+/* ---------- consulta ---------- */
+let esp='perro',P=null,st=null;
+function llenarEsp(){$('selEsp').innerHTML=Object.entries(ESP).filter(([k])=>CASOS.some(c=>c.e===k)).map(([k,n])=>`<option value="${k}">${n} (${CASOS.filter(c=>c.e===k).length})</option>`).join('');if(!CASOS.some(c=>c.e===esp))esp=CASOS[0].e;$('selEsp').value=esp;}
+function llenarCasos(){$('selCaso').innerHTML=CASOS.filter(c=>c.e===esp).map((c,i)=>`<option value="${c.id}">${i+1}. ${esc(c.t)}</option>`).join('');}
+$('selEsp').onchange=()=>{esp=$('selEsp').value;llenarCasos();elegir($('selCaso').value);};$('selCaso').onchange=()=>elegir($('selCaso').value);
+function elegir(id){$('selCaso').value=id;P=armar(CASOS.find(x=>x.id===id),Math.floor(Math.random()*1e9));st={i:0};pintar();}
+function barra(){return `<div class="pasos">${PASOS.map(([k,n],i)=>`<span class="${i===st.i?'on':''} ${i<st.i?'ok':''}">${i+1}. ${n}</span>`).join('')}<span class="${st.i>=PASOS.length?'on':''}">Resultado</span></div>`;}
+function resumen(P){const c=P.c,tot=Object.values(P.pts).reduce((a,b)=>a+b,0);return {n:Math.round(tot),html:`<div class="res">${PASOS.map(([k,n])=>`<div>${n}<b>${Math.round(P.pts[k]||0)}/${PTS[k]}</b></div>`).join('')}</div><div class="cap"><b>${esc(c.ddx[c.dx])}.</b> ${esc(c.ex)}</div><p class="pie">Fuentes: ${c.ref.map(k=>`<a href="${esc(REF[k])}" target="_blank" rel="noopener">${esc(nomF(REF[k]))}</a>`).join(' · ')}</p>`};}
+function nomF(u){return u.includes('cornell')?'Cornell University':u.includes('pmc.ncbi')?'Artículo de revisión (PMC)':u.includes('ufl.edu')?'Universidad de Florida':'Manual Veterinario MSD';}
+function pintar(){const R=$('panelCaso');
+ if(st.i>=PASOS.length){const r=resumen(P);R.innerHTML=barra()+`<h2>${esc(P.c.t)}</h2><div class="nota">${r.n}/100</div>${r.html}<div class="acciones"><button class="btn" id="rep">Repetir este paciente</button><button class="btn sec" id="otra">Siguiente paciente</button></div>`;
+  $('rep').onclick=()=>elegir(P.c.id);$('otra').onclick=()=>{const l=CASOS.filter(x=>x.e===esp),i=l.findIndex(x=>x.id===P.c.id);if(i<l.length-1)elegir(l[i+1].id);else{const ks=Object.keys(ESP).filter(k=>CASOS.some(x=>x.e===k));esp=ks[(ks.indexOf(esp)+1)%ks.length];$('selEsp').value=esp;llenarCasos();elegir(CASOS.find(x=>x.e===esp).id);}};window.scrollTo({top:R.offsetTop-10,behavior:'smooth'});return;}
+ const [k]=PASOS[st.i];R.innerHTML=barra()+cab(P)+htmlPaso(P,k,'p')+'<div id="fb"></div><div class="acciones"><button class="btn" id="resp">'+({an:'Preguntar',ex:'Examinar',pr:'Pedir resultados'}[k]||'Revisar')+'</button></div>';montar();
+ if(k==='an')limitar(R,'p','an',MAXP);if(k==='ex')limitar(R,'p','ex',MAXE);if(k==='pr')limitar(R,'p','pr',MAXT);if(k==='dd')limitar(R,'p','dd',3);
+ $('resp').onclick=()=>{const s=sel(R,'p_'+k);if(!valido(P,k,s)){$('fb').innerHTML=`<div class="msg er">${k==='dd'?'Escoja exactamente 3.':'Escoja al menos una opción.'}</div>`;return;}
+  P.sel[k]=s;P.pts[k]=calificar(P,k,s);revelar(P,k,s,R,'p',true);$('fb').innerHTML=`<div class="msg ${P.pts[k]>=PTS[k]-.01?'ok':'in'}">${Math.round(P.pts[k])}/${PTS[k]} puntos. ${PISTA[k]}</div>`;
+  $('resp').textContent=st.i===PASOS.length-1?'Ver el resultado':'Siguiente';$('resp').onclick=()=>{st.i++;pintar();};};}
+/* ---------- examen ---------- */
+let EX=null;const NEX=4;
+function inicioExamen(){if(window.__demo){$('panelExamen').innerHTML=`<h2>Examen</h2><p>El examen de ${NEX} pacientes viene con el acceso completo.</p><button class="btn" id="exC">Comprar el acceso</button>`;$('exC').onclick=()=>window.__comprar&&window.__comprar();return;}
+ $('panelExamen').innerHTML=`<h2>Examen</h2><p>${NEX} pacientes al azar. Verá las respuestas del propietario, los hallazgos y los resultados que pida, pero no su puntaje hasta el final.</p><button class="btn" id="exI">Empezar</button>`;$('exI').onclick=()=>{const r=rng(Date.now()%1e9);EX={l:mezclar(CASOS,r).slice(0,NEX).map(c=>armar(c,Math.floor(r()*1e9))),i:0,paso:0,notas:[]};exPaso();};}
+function exPaso(){const Q=EX.l[EX.i],Pn=$('panelExamen'),[k,n]=PASOS[EX.paso];Pn.innerHTML=`<p class="pie">Paciente ${EX.i+1} de ${EX.l.length} · Paso ${EX.paso+1} de ${PASOS.length}: ${n}</p>${cab(Q)}${htmlPaso(Q,k,'e')}<div id="exM"></div><div class="acciones"><button class="btn" id="exS">${({an:'Preguntar',ex:'Examinar',pr:'Pedir resultados'}[k]||'Siguiente')}</button></div>`;montar();
+ if(k==='an')limitar(Pn,'e','an',MAXP);if(k==='ex')limitar(Pn,'e','ex',MAXE);if(k==='pr')limitar(Pn,'e','pr',MAXT);if(k==='dd')limitar(Pn,'e','dd',3);
+ const sigue=()=>{EX.paso++;if(EX.paso<PASOS.length){exPaso();return;}EX.notas.push({c:Q.c,n:Math.round(Object.values(Q.pts).reduce((a,b)=>a+b,0))});EX.i++;EX.paso=0;if(EX.i<EX.l.length){exPaso();window.scrollTo({top:Pn.offsetTop-10});}else finExamen();};
+ $('exS').onclick=()=>{const s=sel(Pn,'e_'+k);if(!valido(Q,k,s)){$('exM').innerHTML=`<div class="msg er">${k==='dd'?'Escoja exactamente 3.':'Escoja al menos una opción.'}</div>`;return;}Q.pts[k]=calificar(Q,k,s);
+  if(k==='an'||k==='ex'||k==='pr'){revelar(Q,k,s,Pn,'e',false);$('exS').textContent='Siguiente';$('exS').onclick=sigue;}else sigue();};}
+function finExamen(){const n=Math.round(EX.notas.reduce((a,x)=>a+x.n,0)/EX.notas.length);window.__nota&&window.__nota({modo:'examen',titulo:'Examen de historia clínica',nota:n});
+ $('panelExamen').innerHTML=`<h2>Resultado del examen</h2><div class="nota">${n}/100</div><p>${n>=80?'Muy bien.':n>=60?'Aprobado. Repase los pacientes con menor nota.':'Repase la guía y practique más.'}</p><div class="tbl"><table><thead><tr><th>Paciente</th><th>Diagnóstico</th><th>Nota</th></tr></thead><tbody>${EX.notas.map(x=>`<tr><td>${esc(x.c.t)}</td><td>${esc(x.c.ddx[x.c.dx])}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div><div class="acciones"><button class="btn" id="exO">Hacer otro examen</button></div>`;$('exO').onclick=()=>{EX=null;inicioExamen();};}
+/* ---------- guía y créditos ---------- */
+function pintarGuia(){$('panelGuia').innerHTML=`<h2>Guía de la historia clínica</h2>
+<h3>1. El orden de la consulta</h3><ol><li><b>Reseña</b>: especie, raza, sexo, edad y peso.</li><li><b>Motivo de consulta</b> en palabras del propietario.</li><li><b>Anamnesis</b>: desde cuándo, cómo empezó, cómo ha evolucionado, alimentación, vacunas, desparasitación, ambiente y contacto con otros animales, medicamentos y enfermedades anteriores. Pregunte primero lo que orienta al problema.</li><li><b>Examen físico</b>: constantes y luego los sistemas, empezando por el relacionado con el motivo.</li><li><b>Lista de problemas y diferenciales</b>: los diagnósticos que pueden explicar todos los hallazgos.</li><li><b>Pruebas</b>: las que confirman o descartan los diferenciales, no todas las posibles.</li><li><b>Diagnóstico y plan</b>: tratamiento, controles y lo que se explica al propietario.</li></ol>
+<h3>2. Constantes de referencia en reposo</h3><div class="tbl"><table><thead><tr><th>Especie</th><th>Temperatura</th><th>Frec. cardiaca</th><th>Frec. respiratoria</th></tr></thead><tbody>${Object.entries(NORM).map(([k,v])=>`<tr><td>${ESP[k]}</td><td>${v.T}</td><td>${v.FC}</td><td>${v.FR}</td></tr>`).join('')}</tbody></table></div><p class="pie">Valores en reposo de las tablas del Manual Veterinario MSD (en bovinos, vaca lechera; en caballos, la temperatura es la de yeguas y sementales). Cambian con la edad, la raza, el tamaño y el estrés: un animal asustado en consulta suele tener la frecuencia más alta.</p><h3>3. Signos de alarma</h3><ul><li>Mucosas pálidas, llenado capilar lento y pulso débil: posible choque.</li><li>Un gato macho que intenta orinar y no puede es una urgencia.</li><li>Un perro grande con arcadas sin vómito y abdomen distendido es una urgencia.</li><li>Un caballo con cólico y frecuencia cardiaca alta necesita examen inmediato y sonda nasogástrica.</li></ul>
+<h3>Fuentes</h3><ul>${[[REF.VIT_T,'Manual MSD: temperatura rectal normal'],[REF.VIT_R,'Manual MSD: frecuencia respiratoria en reposo'],[REF.VIT_C,'Manual MSD: frecuencia cardiaca en reposo'],[REF.COLUF,'Universidad de Florida: examen del caballo con cólico']].map(([u,t])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul>`;}
+function pintarCred(){const u=[...new Set(CASOS.map(c=>c.foto))].sort();$('panelCred').innerHTML=`<h2>Créditos</h2><p>Las fotos son reales y vienen de Wikimedia Commons, con licencias libres que permiten el uso comercial. Solo se cambió su tamaño.</p><p>Los pacientes, sus respuestas y sus resultados son simulados. Claude escribió los casos a partir del Manual Veterinario MSD y las demás fuentes citadas en cada caso, revisadas en diciembre de 2026; conviene que un médico veterinario los revise.</p><h3>Fotos</h3><ul class="creds">${u.map(n=>{const k=CRED[n];return k?`<li><a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(k.t)}</a> · ${esc(k.a)} · ${esc(k.lic)}</li>`:'';}).join('')}</ul><h3>Contacto</h3><p>soporte@skynetgenesis.com</p>`;}
+function irTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['practica','examen','guia','creditos'].forEach(x=>$('t-'+x).classList.toggle('oculto',x!==t));}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
+window.__iniciar=function(d){CASOS=(d&&d.casos)||D.casos;llenarEsp();llenarCasos();pintarGuia();pintarCred();EX=null;inicioExamen();elegir(CASOS.find(c=>c.e===esp).id);};
+function barraDemo(n){const d=document.createElement('div');d.id='demobar';d.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';d.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(d);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():null;window.__iniciar(d);if(window.__demo&&d)barraDemo(d.casos.length+' de '+(d.total||15)+' pacientes');})();
+window.__test={P:()=>P,st:()=>st};
+})();
+</script>
+</body>
+</html>
