@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Imágenes Diagnósticas Virtual</title>
+<meta name="color-scheme" content="light only">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--tx:#1b2430;--mu:#5b6675;--bo:#dfe4ea;--bg:#f4f6f9;--ok:#1b8a4c;--er:#c62828;--wa:#9a5b00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:var(--tx)}
+header{background:var(--az);color:#fff;padding:14px 18px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header .marca{display:flex;align-items:center;gap:12px;flex:1 1 auto}
+header h1{margin:0;font-size:20px;font-weight:650}
+header .sub{opacity:.75;font-size:13px;margin-top:2px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;width:100%}
+nav.tabs button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;color:var(--az);border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--az)}
+h3{font-size:15px;margin:16px 0 8px;color:var(--az)}
+.oculto{display:none!important}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.campo{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.campo label{font-size:13px;color:var(--mu)}
+select{border:1px solid #c9d1e0;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px;max-width:100%}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
+.btn.sec{background:#fff;color:var(--ac);border:1px solid #c3cce0}
+.btn:disabled{opacity:.5;cursor:default}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.pasos span{border:1px solid var(--bo);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;color:var(--mu)}
+.pasos span.on{background:var(--az);color:#fff;border-color:var(--az)}
+.pasos span.ok::after{content:" ✓";color:var(--ok)}
+.pasos span.on.ok::after{color:#9fe3b9}
+.hist{background:#f7f9fc;border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;line-height:1.5;margin-bottom:8px}
+.hist b{color:var(--az)}
+.chip{display:inline-block;background:#eef3fb;color:var(--az);border-radius:14px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0}
+.msg{border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.45}
+.msg.ok{background:#eaf7ef;color:#145c37}.msg.er{background:#fdf0ed;color:#8c2513}.msg.in{background:#eef3fb;color:var(--az)}.msg.wa{background:#fff6e5;color:#6b4200}
+.preg{border:1px solid var(--bo);border-radius:12px;padding:12px 14px;margin:10px 0}
+.preg>p{margin:0 0 8px;font-weight:600}
+.preg label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;line-height:1.38}
+.preg label:hover{background:#f4f7fb}
+.preg input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ac)}
+.preg label.bien{background:#eaf7ef}.preg label.malr{background:#fdf0ed}.preg label.falta{background:#fff6e5}
+.visor{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.visor{grid-template-columns:1fr}}
+.foto{position:relative;width:100%;aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden;touch-action:none}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .15s;transform-origin:center;user-select:none;-webkit-user-drag:none}
+.zoom{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid #c3cce0;background:#fff;cursor:pointer;font-size:18px}
+.miniat{display:flex;gap:8px;margin-top:10px}
+.miniat button{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:72px;height:54px;overflow:hidden}
+.miniat button.on{border-color:var(--ac)}
+.miniat img{width:100%;height:100%;object-fit:cover;display:block}
+.pie{font-size:12px;color:var(--mu);margin-top:6px}
+.sinfoto{background:#fff6e5;border:1px dashed #e0b15a;border-radius:12px;padding:22px;text-align:center;color:#6b4200;line-height:1.5}
+.nota{font-size:40px;font-weight:700;color:var(--az)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bo);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:13px}
+.guia p,.guia li{line-height:1.55}
+.guia ol,.guia ul{padding-left:22px}
+footer{color:var(--mu);font-size:12.5px;text-align:center;padding:18px}
+#lupa{position:fixed;inset:0;background:rgba(10,15,25,.94);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;flex-direction:column;gap:10px}
+#lupa .foto{max-width:1000px;aspect-ratio:auto;height:min(78vh,900px);background:transparent}
+#lupa .zoom button{background:#fff}
+.creds li{margin-bottom:6px;font-size:14px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:10px 0}
+.res div{border:1px solid var(--bo);border-radius:10px;padding:8px 10px;font-size:14px}
+.res b{display:block;font-size:20px;color:var(--az)}
+.inv td.n,.inv th.n{text-align:right;font-variant-numeric:tabular-nums}
+.mat{border-collapse:collapse;width:100%;font-size:14px}.mat th,.mat td{border-bottom:1px solid var(--bo);padding:8px;text-align:center}.mat td:first-child,.mat th:first-child{text-align:left}
+.mat input{width:22px;height:22px;accent-color:var(--ac)}.mat td.bien{background:#eaf7ef}.mat td.malr{background:#fdf0ed}.mat td.falta{background:#fff6e5}
+.num{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}.num label{display:flex;flex-direction:column;gap:6px;font-size:14px;min-width:220px;flex:1}
+.num input{border:1px solid #c9d1e0;border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px;max-width:200px}
+.num input.bien{border-color:var(--ok);background:#eaf7ef}.num input.malr{border-color:var(--er);background:#fdf0ed}
+.zona{display:inline-block;background:#fff6e5;color:#6b4200;border-radius:14px;padding:4px 10px;font-size:13px;margin:4px 0 8px}
+.qfoto{max-width:360px;width:100%;border-radius:10px;border:1px solid var(--bo);display:block;margin:4px 0 8px;cursor:zoom-in}
+.orden{background:#eef4ff;border:1px solid #cfdcf5;border-radius:10px;padding:10px 14px;margin:8px 0}.orden b{display:block;font-size:13px;color:#33507a;margin-bottom:2px}
+.ajus{display:flex;flex-wrap:wrap;gap:10px 18px;margin:8px 0;font-size:13px;align-items:center}.ajus label{display:flex;align-items:center;gap:6px}.ajus input[type=range]{width:120px;accent-color:var(--ac)}
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.atlas button{border:1px solid var(--bo);background:#fff;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;text-align:left}.atlas img{width:100%;height:120px;object-fit:cover;display:block;background:#000}.atlas span{display:block;padding:6px 8px;font-size:12px;line-height:1.3}
+.foto img{transition:none}.cap{background:#f6f8fb;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:14px}
+#cta{margin-left:auto;border:1px solid #fff;background:#fff;color:#0b2a4a;border-radius:18px;padding:7px 14px;font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#0b2a4a;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="marca">
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="4"/><path d="M24 12v24"/><path d="M17 17c4 2 10 2 14 0"/><path d="M16 23c5 2 11 2 16 0"/><path d="M17 29c4 2 10 2 14 0"/></svg>
+    <div><h1>Imágenes Diagnósticas Virtual</h1><div class="sub">Visor de radiografías, ecografías y tomografías veterinarias</div></div>
+  </div>
+  <nav class="tabs"><button data-tab="practica" class="on">Práctica</button><button data-tab="examen">Examen</button><button data-tab="atlas">Atlas</button><button data-tab="guia">Guía</button><button data-tab="creditos">Créditos</button></nav>
+</header>
+<main>
+<section id="t-practica">
+  <div class="card"><div class="fila">
+    <div class="campo"><label for="selReg">Región</label><select id="selReg"></select></div>
+    <div class="campo" style="flex:1;min-width:220px"><label for="selCaso">Caso</label><select id="selCaso"></select></div>
+  </div></div>
+  <div class="card" id="panelCaso"></div>
+</section>
+<section id="t-examen" class="oculto"><div class="card" id="panelExamen"></div></section>
+<section id="t-atlas" class="oculto"><div class="card" id="panelAtlas"></div></section>
+<section id="t-guia" class="oculto"><div class="card guia" id="panelGuia"></div></section>
+<section id="t-creditos" class="oculto"><div class="card guia" id="panelCred"></div></section>
+</main>
+<footer>Imágenes reales de pacientes publicadas con licencia libre. Las historias clínicas son simuladas. Material de estudio: no reemplaza la lectura de un especialista.</footer>
+<div id="lupa" class="oculto" role="dialog" aria-label="Imagen ampliada"><div class="foto" id="lupaFoto"><img alt=""></div><div class="zoom" id="lupaZoom"></div><button class="btn sec" id="lupaX">Cerrar</button></div>
+<script src="datos.js?v=1"></script>
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=window.IMAG,CRED=D.cred;let CASOS=[];
+const ESP={perro:'Perro',gato:'Gato',pequeno:'Perro o gato',vaca:'Bovino',caballo:'Caballo',ave:'Ave',reptil:'Reptil'};
+const REGS=['Tórax','Abdomen','Reproductor','Musculoesquelético','Columna','Cabeza y dientes','Grandes animales','Exóticos'];
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mezclar(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const fot=n=>`f/${n}.jpg`;
+/* ---------- visor con brillo, contraste e inversión ---------- */
+function visor(c,pref){return `<div class="foto" id="${pref}F" style="background:#000"><img id="${pref}I" alt="Imagen diagnóstica" src="${fot(c.foto)}"></div><div class="zoom" id="${pref}Z"></div><div class="ajus"><label>Brillo <input type="range" min="40" max="180" value="100" id="${pref}B" aria-label="Brillo"></label><label>Contraste <input type="range" min="40" max="220" value="100" id="${pref}C" aria-label="Contraste"></label><label><input type="checkbox" id="${pref}N"> Invertir</label></div><div class="pie">Fuente: ${esc(CRED[c.id]||'')}. Toque la imagen dos veces para verla en grande.</div>`;}
+function zoomCtl(cont,img,extra){const Z={z:1,x:0,y:0};const ap=()=>{const m=(Z.z-1)*50;Z.x=Math.max(-m,Math.min(m,Z.x));Z.y=Math.max(-m,Math.min(m,Z.y));img.style.transform=`translate(${Z.x}%,${Z.y}%) scale(${Z.z})`;};
+ cont.innerHTML=['izq|‹|Mover a la izquierda','der|›|Mover a la derecha','arr|˄|Mover arriba','aba|˅|Mover abajo','mas|+|Ampliar','men|−|Reducir','ini|⟲|Ver completa y restaurar'].map(s=>{const[a,t,l]=s.split('|');return `<button data-z="${a}" aria-label="${l}" title="${l}">${t}</button>`;}).join('');
+ cont.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const a=b.dataset.z;if(a==='mas')Z.z=Math.min(5,Z.z+.4);if(a==='men')Z.z=Math.max(1,Z.z-.4);if(a==='izq')Z.x+=8;if(a==='der')Z.x-=8;if(a==='arr')Z.y+=8;if(a==='aba')Z.y-=8;if(a==='ini'){Z.z=1;Z.x=0;Z.y=0;extra&&extra();}ap();});
+ const mar=img.parentElement;let d=null;mar.onpointerdown=e=>{if(Z.z<=1)return;d={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y};mar.setPointerCapture(e.pointerId);};mar.onpointermove=e=>{if(!d)return;const r=mar.getBoundingClientRect();Z.x=d.zx+(e.clientX-d.x)/r.width*100/Z.z;Z.y=d.zy+(e.clientY-d.y)/r.height*100/Z.z;ap();};mar.onpointerup=mar.onpointercancel=()=>d=null;
+ mar.addEventListener('wheel',e=>{e.preventDefault();Z.z=Math.max(1,Math.min(5,Z.z+(e.deltaY<0?.3:-.3)));ap();},{passive:false});}
+function montar(pref){const img=$(pref+'I');if(!img)return;const B=$(pref+'B'),C=$(pref+'C'),N=$(pref+'N');const fil=()=>{img.style.filter=`brightness(${B.value}%) contrast(${C.value}%)${N.checked?' invert(1)':''}`;};[B,C,N].forEach(x=>x.oninput=fil);
+ zoomCtl($(pref+'Z'),img,()=>{B.value=100;C.value=100;N.checked=false;fil();});img.ondblclick=()=>lupa(img.src,img.style.filter);}
+function lupa(src,f){$('lupa').classList.remove('oculto');const im=$('lupaFoto').querySelector('img');im.src=src;im.style.filter=f||'';$('lupaFoto').style.background='#000';zoomCtl($('lupaZoom'),im);}
+$('lupaX').onclick=()=>$('lupa').classList.add('oculto');addEventListener('keydown',e=>{if(e.key==='Escape')$('lupa').classList.add('oculto');});
+/* ---------- armar preguntas ---------- */
+function opciones(c,campo,r){const TK=s=>['radiograf','ecograf','doppler','tomograf','resonancia','mielograf','fluoroscop','contraste','intraoral'].filter(t=>s.toLowerCase().includes(t));const sub=(a,b)=>{const A=TK(a),B=TK(b);return A.length&&A.every(t=>B.includes(t));};const okX=x=>x.id!==c.id&&x[campo]!==c[campo]&&!(c.grp&&x.grp===c.grp&&campo!=='mod')&&!(campo==='mod'&&sub(x.mod,c.mod));const mismos=mezclar(CASOS.filter(x=>okX(x)&&x.reg===c.reg),r),otros=mezclar(CASOS.filter(x=>okX(x)&&x.reg!==c.reg),r);const v=[];for(const x of mismos.concat(otros)){if(!v.includes(x[campo])&&x[campo]!==c[campo])v.push(x[campo]);if(v.length===3)break;}return mezclar([c[campo]].concat(v),r);}
+function armar(c,seed){const r=rng(seed);return {c,Q:[{k:'mod',p:'¿Qué técnica de imagen se usó?',o:opciones(c,'mod',r),pts:20},{k:'hall',p:'¿Cuál es el hallazgo principal?',o:opciones(c,'hall',r),pts:40},{k:'dx',p:'¿Cuál es el diagnóstico más probable?',o:opciones(c,'dx',r),pts:40}]};}
+function htmlCaso(P,pre){const c=P.c;return `<span class="chip">${esc(ESP[c.e])} · ${esc(c.reg)}</span><div class="visor"><div><div class="hist">${esc(c.hist)}</div><p class="pie">Use los botones para ampliar y mover la imagen, y las barras para ajustar brillo y contraste, como en una estación de lectura.</p></div><div>${visor(c,pre+'v')}</div></div>`;}
+function htmlQ(P,pre,idx){return P.Q.filter((_,i)=>idx==null||i===idx).map((q,j)=>{const i=idx==null?j:idx;return `<div class="preg"><p>${i+1}. ${esc(q.p)}</p>${q.o.map((t,n)=>`<label><input type="radio" name="${pre}_${i}" value="${n}"><span>${esc(t)}</span></label>`).join('')}</div>`;}).join('');}
+function revisa(P,pre,R,i,marca){const q=P.Q[i],s=R.querySelector(`input[name="${pre}_${i}"]:checked`);if(!s)return null;const ok=q.o[+s.value]===P.c[q.k];if(marca)R.querySelectorAll(`input[name="${pre}_${i}"]`).forEach(inp=>{inp.disabled=true;const l=inp.closest('label');l.classList.toggle('bien',q.o[+inp.value]===P.c[q.k]);l.classList.toggle('malr',inp.checked&&!ok);});return ok?q.pts:0;}
+/* ---------- práctica ---------- */
+let reg=null,P=null,st=null;
+function llenarRegs(){const rs=REGS.filter(g=>CASOS.some(c=>c.reg===g));$('selReg').innerHTML=rs.map(g=>`<option value="${g}">${g} (${CASOS.filter(c=>c.reg===g).length})</option>`).join('');if(!rs.includes(reg))reg=rs[0];$('selReg').value=reg;}
+function llenarCasos(){$('selCaso').innerHTML=CASOS.filter(c=>c.reg===reg).map((c,i)=>`<option value="${c.id}">Caso ${i+1} · ${esc(ESP[c.e])}</option>`).join('');}
+$('selReg').onchange=()=>{reg=$('selReg').value;llenarCasos();elegir($('selCaso').value);};$('selCaso').onchange=()=>elegir($('selCaso').value);
+function elegir(id){$('selCaso').value=id;P=armar(CASOS.find(x=>x.id===id),Math.floor(Math.random()*1e9));st={i:-1,pts:0};pintar();}
+const NOMS=['Imagen','Técnica','Hallazgo','Diagnóstico'];
+function barra(){return `<div class="pasos">${NOMS.map((n,i)=>`<span class="${i-1===st.i?'on':''} ${i-1<st.i?'ok':''}">${i+1}. ${n}</span>`).join('')}<span class="${st.i>=3?'on':''}">Resultado</span></div>`;}
+function pintar(){const R=$('panelCaso');
+ if(st.i>=3){R.innerHTML=barra()+`<div class="nota">${st.pts}/100</div><div class="visor"><div><div class="cap"><b>${esc(P.c.dx)}.</b> ${esc(P.c.cap)}</div><p class="pie">Estudio: ${esc(P.c.tec)}.</p></div><div>${visor(P.c,'rv')}</div></div><div class="acciones"><button class="btn" id="otra">Siguiente caso</button></div>`;montar('rv');
+  $('otra').onclick=()=>{const l=CASOS.filter(x=>x.reg===reg),i=l.findIndex(x=>x.id===P.c.id);if(i<l.length-1)elegir(l[i+1].id);else{const rs=REGS.filter(g=>CASOS.some(c=>c.reg===g));reg=rs[(rs.indexOf(reg)+1)%rs.length];$('selReg').value=reg;llenarCasos();elegir(CASOS.find(c=>c.reg===reg).id);}};window.scrollTo({top:R.offsetTop-10,behavior:'smooth'});return;}
+ R.innerHTML=barra()+htmlCaso(P,'p')+(st.i>=0?htmlQ(P,'p',st.i):'')+'<div id="fb"></div><div class="acciones"><button class="btn" id="resp">'+(st.i<0?'Empezar a leer':'Revisar')+'</button></div>';montar('pv');
+ if(st.i<0){$('resp').onclick=()=>{st.i=0;pintar();};return;}
+ $('resp').onclick=()=>{const p=revisa(P,'p',R,st.i,true);if(p==null){$('fb').innerHTML='<div class="msg er">Escoja una respuesta.</div>';return;}st.pts+=p;const q=P.Q[st.i];
+  $('fb').innerHTML=`<div class="msg ${p?'ok':'in'}">${p?'Correcto':'La respuesta es: '+esc(P.c[q.k])}.</div>`;$('resp').textContent=st.i===2?'Ver el resultado':'Siguiente';$('resp').onclick=()=>{st.i++;pintar();};};}
+/* ---------- examen ---------- */
+let EX=null;const NEX=8;
+function inicioExamen(){if(window.__demo){$('panelExamen').innerHTML=`<h2>Examen</h2><p>El examen de ${NEX} imágenes viene con el acceso completo.</p><button class="btn" id="exC">Comprar el acceso</button>`;$('exC').onclick=()=>window.__comprar&&window.__comprar();return;}
+ $('panelExamen').innerHTML=`<h2>Examen</h2><p>${NEX} imágenes al azar. Responda las tres preguntas de cada una sin ver las respuestas; al final verá su nota.</p><button class="btn" id="exI">Empezar</button>`;$('exI').onclick=()=>{const r=rng(Date.now()%1e9);EX={l:mezclar(CASOS,r).slice(0,NEX).map(c=>armar(c,Math.floor(r()*1e9))),i:0,notas:[]};exCaso();};}
+function exCaso(){const Q=EX.l[EX.i],Pn=$('panelExamen');Pn.innerHTML=`<p class="pie">Imagen ${EX.i+1} de ${EX.l.length}</p>${htmlCaso(Q,'e')}${htmlQ(Q,'e')}<div id="exM"></div><div class="acciones"><button class="btn" id="exS">${EX.i<EX.l.length-1?'Siguiente imagen':'Terminar'}</button></div>`;montar('ev');
+ $('exS').onclick=()=>{const ps=[0,1,2].map(i=>revisa(Q,'e',Pn,i,false));if(ps.some(x=>x==null)){$('exM').innerHTML='<div class="msg er">Responda las tres preguntas antes de seguir.</div>';return;}EX.notas.push({c:Q.c,n:ps.reduce((a,b)=>a+b,0)});EX.i++;if(EX.i<EX.l.length){exCaso();window.scrollTo({top:Pn.offsetTop-10});}else finExamen();};}
+function finExamen(){const n=Math.round(EX.notas.reduce((a,x)=>a+x.n,0)/EX.notas.length);window.__nota&&window.__nota({modo:'examen',titulo:'Examen de imágenes diagnósticas',nota:n});
+ $('panelExamen').innerHTML=`<h2>Resultado del examen</h2><div class="nota">${n}/100</div><p>${n>=80?'Muy bien.':n>=60?'Aprobado. Repase en el Atlas las imágenes con menor nota.':'Repase la guía y el Atlas, y practique más.'}</p><div class="tbl"><table><thead><tr><th>Diagnóstico</th><th>Nota</th></tr></thead><tbody>${EX.notas.map(x=>`<tr><td>${esc(x.c.dx)}</td><td>${x.n}</td></tr>`).join('')}</tbody></table></div><div class="acciones"><button class="btn" id="exO">Hacer otro examen</button></div>`;$('exO').onclick=()=>{EX=null;inicioExamen();};}
+/* ---------- atlas, guía y créditos ---------- */
+function pintarAtlas(){const P=$('panelAtlas');P.innerHTML=`<h2>Atlas</h2><p>Todas las imágenes con su descripción. Toque una para verla en el visor.</p>${REGS.filter(g=>CASOS.some(c=>c.reg===g)).map(g=>`<h3>${g}</h3><div class="atlas">${CASOS.filter(c=>c.reg===g).map(c=>`<button data-id="${c.id}"><img src="${fot(c.foto)}" alt="" loading="lazy"><span>${esc(c.dx)}</span></button>`).join('')}</div>`).join('')}<div id="atv"></div>`;
+ P.querySelectorAll('.atlas button').forEach(b=>b.onclick=()=>{const c=CASOS.find(x=>x.id===b.dataset.id);$('atv').innerHTML=`<div class="card" style="margin-top:14px"><span class="chip">${esc(ESP[c.e])} · ${esc(c.reg)}</span><h3>${esc(c.dx)}</h3><div class="visor"><div><div class="cap">${esc(c.cap)}</div><p class="pie">Estudio: ${esc(c.tec)}.</p></div><div>${visor(c,'av')}</div></div></div>`;montar('av');$('atv').scrollIntoView({behavior:'smooth'});});}
+function pintarGuia(){$('panelGuia').innerHTML=`<h2>Guía de lectura</h2>
+<h3>1. Las cinco opacidades radiográficas</h3><p>De más oscura a más clara: gas, grasa, tejido blando o líquido, hueso o mineral, y metal. Dos estructuras de la misma opacidad que se tocan pierden su borde (signo de la silueta).</p>
+<h3>2. Lea siempre con orden</h3><ol><li>Revise los datos del paciente, la proyección y el marcador de lado.</li><li>Juzgue la calidad: posición, exposición y movimiento.</li><li>Recorra toda la imagen con el mismo orden (por ejemplo, de afuera hacia adentro) antes de mirar la lesión que «salta a la vista».</li><li>Describa el hallazgo (tamaño, forma, borde, opacidad o ecogenicidad, ubicación) y solo después proponga el diagnóstico.</li></ol>
+<h3>3. Siempre dos proyecciones</h3><p>Una sola proyección esconde lesiones por superposición. En tórax y abdomen se toman al menos la lateral y la ventrodorsal o dorsoventral; en huesos, dos proyecciones perpendiculares.</p>
+<h3>4. Ecografía</h3><ul><li><b>Anecoico</b> (negro): líquido sin partículas. <b>Hipoecoico</b>: más oscuro que el tejido vecino. <b>Hiperecoico</b>: más brillante.</li><li><b>Sombra acústica</b>: detrás de hueso, cálculos o cuerpos extraños.</li><li><b>Líneas A</b>: reverberaciones horizontales de la pleura normal. <b>Líneas B</b>: verticales, se mueven con el pulmón; muchas sugieren líquido en el intersticio.</li><li><b>Doppler</b>: muestra si hay flujo, por ejemplo latido fetal o un vaso ocupado por un trombo.</li></ul>
+<h3>5. Cuándo pasar a otra técnica</h3><p>La tomografía resuelve la superposición (cráneo, columna, articulaciones complejas). La resonancia muestra la médula, el disco y el encéfalo. Los estudios con contraste muestran la luz de un órgano hueco, por ejemplo la uretra.</p>
+<h3>6. Ajustes del visor</h3><p>El brillo y el contraste ayudan a ver bordes finos; invertir la imagen hace que algunos detalles resalten. No cambian el estudio: solo la forma de verlo.</p>
+<p class="pie">Esta guía resume lo que trabaja el libro «Imágenes diagnósticas en veterinaria» de POLIANDES.</p>`;}
+function pintarCred(){$('panelCred').innerHTML=`<h2>Créditos</h2><p>Todas las imágenes son de pacientes reales. Vienen de artículos científicos de acceso abierto con licencia CC BY 4.0 y de Wikimedia Commons, licencias que permiten el uso comercial. Solo se cambió su tamaño; las flechas y marcas son las de los autores originales.</p><p>Las descripciones resumen en español la leyenda de cada artículo. Las historias clínicas cortas son simuladas y las escribió Claude para dar contexto. No se usaron imágenes de Radiopaedia ni de otras fuentes de uso no comercial.</p><h3>Fuentes de las imágenes</h3><ul class="creds">${CASOS.map(c=>`<li>${esc(c.dx)}: ${esc(CRED[c.id])}</li>`).join('')}</ul><h3>Contacto</h3><p>soporte@skynetgenesis.com</p>`;}
+function irTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['practica','examen','atlas','guia','creditos'].forEach(x=>$('t-'+x).classList.toggle('oculto',x!==t));}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
+window.__iniciar=function(d){CASOS=(d&&d.casos)||D.casos;llenarRegs();llenarCasos();pintarAtlas();pintarGuia();pintarCred();EX=null;inicioExamen();elegir(CASOS.find(c=>c.reg===reg).id);};
+function barraDemo(n){const d=document.createElement('div');d.id='demobar';d.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';d.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(d);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():null;window.__iniciar(d);if(window.__demo&&d)barraDemo(d.casos.length+' de '+(d.total||56)+' casos');})();
+window.__test={P:()=>P,st:()=>st};
+})();
+</script>
+</body>
+</html>
