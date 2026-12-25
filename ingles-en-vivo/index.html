@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es" translate="no"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Inglés en Vivo · Simulador Profesional de Inglés Básico</title>
+<meta name="description" content="Practique inglés básico en una calle turística en 3D: saludos, horas, direcciones, pedidos, precios, pasado, comparaciones y conversación con visitantes que le hablan. Demostración gratis.">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api"><meta name="google" content="notranslate"><meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css?v=1"></head><body>
+<header class="barra"><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1866B0"/><path d="M10 14h28a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H22l-8 7v-7h-4a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z" fill="none" stroke="#fff" stroke-width="4.200" stroke-linejoin="round"/><path d="M49 26h5a4 4 0 0 1 4 4v13a4 4 0 0 1-4 4h-3v7l-8-7H31" fill="none" stroke="#A9D0F5" stroke-width="4.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.500 25h.1M24 25h.1M32.500 25h.1" stroke="#F2A128" stroke-width="6" stroke-linecap="round"/></svg>
+<div class="tt"><h1>Inglés en Vivo</h1><small>Inglés básico</small></div>
+<nav class="nav" id="nav" aria-label="Secciones"></nav><button id="inst" type="button">Instalar</button></header>
+<canvas id="v3" aria-label="La calle en 3D. Arrastre para mirar alrededor."></canvas><div id="ets"></div>
+<div id="hud" hidden><button type="button" id="hl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span><b id="ht"></b><small id="hs"></small></span></button><button type="button" id="hv">Ver la calle</button><button type="button" id="ha" hidden>Saltar</button><button type="button" id="hm"></button></div>
+<button type="button" id="alt" aria-label="Agrandar o reducir el ejercicio"><i></i></button>
+<div class="marco"><aside class="lat" id="lat" aria-label="Etapas"></aside><main id="m" tabindex="-1"></main></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"><link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/meshopt_decoder.module.js"><link rel="modulepreload" href="3d/local.js?v=2"><link rel="modulepreload" href="3d/gente.js?v=1">
+<script type="module" src="3d/escenas.js?v=2"></script>
+<script src="mapa.js?v=1"></script><script src="app.js?v=1"></script><script src="cuenta.js?v=1"></script><script src="salida-doble.js?v=1"></script>
+</body></html>
