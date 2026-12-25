@@ -1,5 +1,5 @@
 // Qué pasa en la oficina con cada ejercicio: dónde se atiende, quién llega y qué se mueve al responder bien. Los cálculos y la nota los lleva app.js con el servidor.
-import * as F from './local.js?v=1';
+import * as F from './local.js?v=2';
 const { anda, pausa, mira, vista, V3, cam, ritmo } = F;
 const pesos = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CO');
 const LG = {

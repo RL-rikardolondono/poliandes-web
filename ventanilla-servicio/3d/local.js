@@ -11,6 +11,9 @@ const cv = document.getElementById('v3');
 export const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio, 1.1)); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = .95;
 const DIR = new URL('.', import.meta.url).href;
+const LM = THREE.DefaultLoadingManager; let cargando = false, fin = null; LM.onStart = () => { cargando = true; }; LM.onLoad = () => { cargando = false; fin?.(); }; // si todo ya llegó (caché), no se espera
+const yaLlego = () => new Promise(r => { if (!cargando) return r(); fin = r; setTimeout(r, 9000); });
+const entornos = new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = DIR + 't/entornos.webp'; }); entornos.catch(() => {});
 export const S = new THREE.Scene(), FX = new THREE.Group(); S.add(FX); S.fog = new THREE.Fog(0xd5e2ec, 40, 150);
 export const cam = new THREE.PerspectiveCamera(36, 1, .1, 220);
 // luz de apoyo: solo la proyectan personas y objetos que se mueven; la del local ya viene calculada
@@ -40,7 +43,7 @@ async function traeLocal(L) {
   for (const o of [...mu.scene.children]) { const L2 = []; o.updateMatrixWorld(true); o.traverse(m => { if (m.isMesh) L2.push([m.geometry.clone().applyMatrix4(m.matrixWorld), matMov(m.material.name)]); }); GE[o.name] = L2; }
 }
 async function reflejos() { // el retrato de cada sala ya viene hecho (pruebas/entornos.py): de ahí salen los reflejos y la luz de las personas
-  const im = await new Promise((r, x) => { const i = new Image(); i.onload = () => r(i); i.onerror = x; i.src = DIR + 't/entornos.webp'; }), W = 256, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H * 6; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
+  const im = await entornos, W = 256, H = 128, c = document.createElement('canvas'); c.width = W; c.height = H * 6; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0);
   const pm = new THREE.PMREMGenerator(R), LUT = Uint16Array.from({ length: 256 }, (_, v) => THREE.DataUtils.toHalfFloat((v / 255) ** 2 * 8)), uno = THREE.DataUtils.toHalfFloat(1);
   ['calle', 'espera', 'info', 'llamadas', 'reclamos', 'calidad'].forEach((z, i) => { const d = x.getImageData(0, i * H, W, H).data, b = new Uint16Array(W * H * 4); for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) { const o = ((H - 1 - y) * W + k) * 4, q = (y * W + k) * 4; b[q] = LUT[d[o]]; b[q + 1] = LUT[d[o + 1]]; b[q + 2] = LUT[d[o + 2]]; b[q + 3] = uno; } const t = new THREE.DataTexture(b, W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; const e = pm.fromEquirectangular(t).texture; t.dispose(); ENV[z] = e; for (const m of fijos[z] || []) { m.envMap = e; m.envMapIntensity = 1; } });
   mVid.envMap = ENV.calle; for (const h of hojas) h.material.envMap = /arbol/.test(h.name + h.parent.name) ? ENV.calle : ENV.espera; donde = '';
@@ -132,5 +135,5 @@ const QUIEN = ['pao', 'and', 'mar', 'glo', 'fab', 'rut', 'oct', 'sof', 'jul', 'c
 const OTROS = { ag1: ['cla', '#ffd9a8', 1], ag2: ['cli', '#a9dcff', 1], q1: ['jul', '#ffc9a0'], q2: ['rut', '#ffd0c0'], q3: ['cli', '#ffb79a'], q4: ['cla', '#b8f0d0'], q5: ['pao', '#a9d4ff'], q6: ['jul', '#b9f0c8'], q7: ['glo', '#ffc4b0'], q8: ['cli', '#c8b8ff'] };
 export async function carga() {
   const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); await Promise.all([traeGente(QUIEN, DIR), traeLocal(L)]); puestos.arma();
-  const di = g => armar('diadema', g), P = Object.fromEntries(QUIEN.map(k => [k, new Gente(k, { tabla: 1, diadema: k === 'and' ? di : 0 })])); for (const k in OTROS) { const [n, tinte, d] = OTROS[k]; P[k] = new Gente(n, { tinte, diadema: d ? di : 0 }); } await new Promise(r => { THREE.DefaultLoadingManager.onLoad = r; setTimeout(r, 9000); }); await reflejos(); return P;
+  const di = g => armar('diadema', g), P = Object.fromEntries(QUIEN.map(k => [k, new Gente(k, { tabla: 1, diadema: k === 'and' ? di : 0 })])); for (const k in OTROS) { const [n, tinte, d] = OTROS[k]; P[k] = new Gente(n, { tinte, diadema: d ? di : 0 }); } await yaLlego(); await reflejos(); return P;
 }

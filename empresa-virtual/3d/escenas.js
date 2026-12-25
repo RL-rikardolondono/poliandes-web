@@ -1,5 +1,5 @@
 // Qué pasa en la empresa con cada documento: dónde se atiende, quién llega y qué se mueve al registrarlo bien. Las cuentas y la nota las lleva app.js con el servidor.
-import * as F from './local.js?v=5';
+import * as F from './local.js?v=6';
 const { anda, pausa, mira, vista, monta, camion, Tarima, V3, cam, ritmo } = F;
 const pesos = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CO');
 const LG = {
