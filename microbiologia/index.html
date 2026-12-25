@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Microbiología Virtual</title>
+<meta name="color-scheme" content="light only">
+<meta name="mc-api" content="https://montacargas-ia.onrender.com/api">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png"><meta name="theme-color" content="#ffffff">
+<style>
+:root{color-scheme:light;--az:#0b2a4a;--ac:#1565c0;--tx:#1b2430;--mu:#5b6675;--bo:#dfe4ea;--bg:#f4f6f9;--ok:#1b8a4c;--er:#c62828;--wa:#9a5b00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--tx);background:var(--bg);-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:var(--tx)}
+header{background:var(--az);color:#fff;padding:14px 18px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header .marca{display:flex;align-items:center;gap:12px;flex:1 1 auto}
+header h1{margin:0;font-size:20px;font-weight:650}
+header .sub{opacity:.75;font-size:13px;margin-top:2px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;width:100%}
+nav.tabs button{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:20px;padding:8px 14px;cursor:pointer;white-space:nowrap}
+nav.tabs button.on{background:#fff;color:var(--az);border-color:#fff}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--bo);border-radius:14px;padding:16px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 10px;color:var(--az)}
+h3{font-size:15px;margin:16px 0 8px;color:var(--az)}
+.oculto{display:none!important}
+.fila{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.campo{display:flex;flex-direction:column;gap:5px;min-width:150px}
+.campo label{font-size:13px;color:var(--mu)}
+select{border:1px solid #c9d1e0;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px;max-width:100%}
+.btn{border:0;background:var(--ac);color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;min-height:44px}
+.btn.sec{background:#fff;color:var(--ac);border:1px solid #c3cce0}
+.btn:disabled{opacity:.5;cursor:default}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.pasos{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px}
+.pasos span{border:1px solid var(--bo);background:#fff;border-radius:20px;padding:7px 12px;font-size:14px;color:var(--mu)}
+.pasos span.on{background:var(--az);color:#fff;border-color:var(--az)}
+.pasos span.ok::after{content:" ✓";color:var(--ok)}
+.pasos span.on.ok::after{color:#9fe3b9}
+.hist{background:#f7f9fc;border-left:4px solid var(--ac);padding:10px 14px;border-radius:8px;line-height:1.5;margin-bottom:8px}
+.hist b{color:var(--az)}
+.chip{display:inline-block;background:#eef3fb;color:var(--az);border-radius:14px;padding:3px 10px;font-size:13px;margin:0 6px 6px 0}
+.msg{border-radius:10px;padding:10px 14px;margin:10px 0;line-height:1.45}
+.msg.ok{background:#eaf7ef;color:#145c37}.msg.er{background:#fdf0ed;color:#8c2513}.msg.in{background:#eef3fb;color:var(--az)}.msg.wa{background:#fff6e5;color:#6b4200}
+.preg{border:1px solid var(--bo);border-radius:12px;padding:12px 14px;margin:10px 0}
+.preg>p{margin:0 0 8px;font-weight:600}
+.preg label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-radius:8px;cursor:pointer;line-height:1.38}
+.preg label:hover{background:#f4f7fb}
+.preg input[type=radio],.preg input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--ac)}
+.preg label.bien{background:#eaf7ef}.preg label.malr{background:#fdf0ed}.preg label.falta{background:#fff6e5}
+.visor{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.visor{grid-template-columns:1fr}}
+.foto{position:relative;width:100%;aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden;touch-action:none}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .15s;transform-origin:center;user-select:none;-webkit-user-drag:none}
+.zoom{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid #c3cce0;background:#fff;cursor:pointer;font-size:18px}
+.miniat{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.miniat button{border:2px solid transparent;border-radius:8px;padding:0;background:none;cursor:pointer;width:76px;height:58px;overflow:hidden}
+.miniat button.on{border-color:var(--ac)}
+.miniat img{width:100%;height:100%;object-fit:cover;display:block}
+.pie{font-size:12px;color:var(--mu);margin-top:6px;line-height:1.4}
+.sinfoto{background:#f7f9fc;border:1px dashed #c3cce0;border-radius:12px;padding:20px;color:var(--mu);line-height:1.5}
+.nota{font-size:40px;font-weight:700;color:var(--az)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bo);text-align:left;vertical-align:top}
+th{color:var(--mu);font-weight:600;font-size:13px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.S{color:var(--ok);font-weight:700}.R{color:var(--er);font-weight:700}
+.halo{display:inline-block;border-radius:50%;background:radial-gradient(circle,#f6f3e7 60%,#d9c9a3 100%);border:1px solid #cbbd9a;vertical-align:middle;margin-right:8px}
+.halo i{display:block;width:10px;height:10px;border-radius:50%;background:#fff;border:1px solid #b9a97f;margin:auto;position:relative;top:50%;transform:translateY(-50%)}
+.atbrow{display:flex;align-items:center;gap:6px}
+.atbr{display:flex;align-items:center;gap:12px;border:1px solid var(--bo);border-radius:10px;padding:8px 10px;margin:8px 0;flex-wrap:wrap}
+.atbr .ai{flex:none;width:56px;display:flex;justify-content:center}
+.atbr .ad{flex:1 1 150px;min-width:0}
+.atbr .ad b{display:block}
+.atbr .ad small{color:var(--mu);font-size:12.5px}
+.atbr .sel{flex:none}
+.sel{display:flex;gap:6px;flex-wrap:nowrap}
+.sel button{border:1px solid #c9d1e0;background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;min-width:46px;min-height:44px;font-weight:600}
+.sel button.on{background:var(--az);color:#fff;border-color:var(--az)}
+.sel button.bien{background:#eaf7ef;border-color:var(--ok);color:#145c37}
+.sel button.malr{background:#fdf0ed;border-color:var(--er);color:#8c2513}
+.guia p,.guia li{line-height:1.55}
+.guia ol,.guia ul{padding-left:22px}
+footer{color:var(--mu);font-size:12.5px;text-align:center;padding:18px}
+#lupa{position:fixed;inset:0;background:rgba(10,15,25,.94);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px;flex-direction:column;gap:10px}
+#lupa .foto{max-width:1000px;aspect-ratio:auto;height:min(78vh,900px);background:transparent}
+.creds li{margin-bottom:6px;font-size:14px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.res div{border:1px solid var(--bo);border-radius:10px;padding:8px 10px;font-size:14px}
+.res b{display:block;font-size:20px;color:var(--az)}
+#cta{margin-left:auto;border:1px solid #fff;background:#fff;color:#0b2a4a;border-radius:18px;padding:7px 14px;font:600 14px system-ui,sans-serif;white-space:nowrap;cursor:pointer}#demobar{background:#fff8e6;border-bottom:1px solid #f0dca8;color:#6b4a00;padding:9px 16px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demobar button{border:0;background:#0b2a4a;color:#fff;border-radius:16px;padding:6px 14px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="marca">
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true"><circle cx="24" cy="26" r="15"/><path d="M14 26h20M24 16v20" opacity=".5"/><circle cx="18" cy="21" r="2.4"/><circle cx="30" cy="30" r="2"/><circle cx="29" cy="20" r="1.6"/><path d="M9 11l6 6"/></svg>
+    <div><h1>Microbiología Virtual</h1><div class="sub">Gram, cultivo y antibiograma</div></div>
+  </div>
+  <nav class="tabs"><button data-tab="practica" class="on">Práctica</button><button data-tab="examen">Examen</button><button data-tab="guia">Guía</button><button data-tab="creditos">Créditos</button></nav>
+</header>
+<main>
+<section id="t-practica">
+  <div class="card">
+    <div class="fila">
+      <div class="campo"><label for="selEsp">Especie</label><select id="selEsp"></select></div>
+      <div class="campo" style="flex:1;min-width:220px"><label for="selCaso">Caso</label><select id="selCaso"></select></div>
+    </div>
+  </div>
+  <div class="card" id="panelCaso"></div>
+</section>
+<section id="t-examen" class="oculto"><div class="card" id="panelExamen"></div></section>
+<section id="t-guia" class="oculto"><div class="card guia" id="panelGuia"></div></section>
+<section id="t-creditos" class="oculto"><div class="card guia" id="panelCred"></div></section>
+</main>
+<footer>Material de entrenamiento con casos simulados y fotos reales. No reemplaza la práctica supervisada ni el criterio del médico veterinario.</footer>
+<div id="lupa" class="oculto" role="dialog" aria-label="Foto ampliada"><div class="foto" id="lupaFoto"><img alt=""></div><div class="zoom" id="lupaZoom"></div><button class="btn sec" id="lupaX">Cerrar</button></div>
+<script src="datos.js?v=1"></script>
+<script src="salida-doble.js?v=1"></script>
+<script src="cuenta.js?v=1"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=window.MICRO;let CASOS=[];const CRED=N.cred;
+const ESP={perro:'Perro',gato:'Gato',vaca:'Bovino',oveja:'Ovino',cerdo:'Cerdo',caballo:'Caballo',ave:'Aves'};
+const BIO={normal:'Trabajo en el mesón con guantes y bata; descartar el material en bolsa roja.',
+ zoo:'Agente zoonótico: guantes, bata y lavado de manos; no comer ni beber en el área.',
+ resp:'Posible zoonosis por aerosoles: trabajar en cabina de bioseguridad y con tapabocas N95.',
+ bsl3:'Alto riesgo de infección de laboratorio: NO abrir el cultivo aquí; enviar la muestra a un laboratorio oficial de nivel 3 y notificar.',
+ rabia:'Antes de procesar el encéfalo, descartar rabia: guantes, careta y gafas; enviar encéfalo fresco refrigerado al laboratorio oficial.',
+ noabrir:'NO abrir el cadáver ni cultivar: tomar un frotis de sangre periférica, cubrir el cadáver y notificar a la autoridad sanitaria.'};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mezclar(a,r){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function distract(c,campo,r,n=3){const t=CASOS.filter(x=>x.id!==c.id&&x[campo]&&x[campo]!==c[campo]);const mi=mezclar(t.filter(x=>x.e===c.e),r),ot=mezclar(t.filter(x=>x.e!==c.e),r);const o=[];for(const x of mi.concat(ot)){if(!o.includes(x[campo]))o.push(x[campo]);if(o.length>=n)break;}return o;}
+const esSR=a=>a.length>3&&a[3]!=null;
+function interp(a){if(!esSR(a))return null;return a[2]>=a[3]?'S':'R';}
+// ---------- fotos ----------
+function fotos(c){const L=[];if(c.ig!=null)L.push([c.ig,'Tinción de Gram']);if(c.ic!=null)L.push([c.ic,'Cultivo']);if(c.ix!=null)L.push([c.ix,'Prueba o lesión']);return L;}
+function visorHTML(c,pref,sub){const L=fotos(c);if(!L.length)return `<div class="sinfoto">${esc(sub||'En este caso no hay fotografía: guíese por la descripción del laboratorio.')}</div>`;
+ return `<div class="foto" id="${pref}F"><img id="${pref}I" alt="Imagen de laboratorio" src="f/m${String(L[0][0]).padStart(2,'0')}.jpg"></div>
+ <div class="zoom" id="${pref}Z"></div>${L.length>1?`<div class="miniat">${L.map((x,i)=>`<button data-i="${i}" class="${i?'':'on'}" aria-label="${esc(x[1])}"><img src="f/m${String(x[0]).padStart(2,'0')}.jpg" alt=""></button>`).join('')}</div>`:''}
+ <div class="pie" id="${pref}P"></div>`;}
+function zoomCtl(cont,img){const Z={z:1,x:0,y:0};const ap=()=>{const m=(Z.z-1)*50;Z.x=Math.max(-m,Math.min(m,Z.x));Z.y=Math.max(-m,Math.min(m,Z.y));img.style.transform=`translate(${Z.x}%,${Z.y}%) scale(${Z.z})`;};
+ cont.innerHTML=['izq|‹|Mover a la izquierda','der|›|Mover a la derecha','arr|˄|Mover arriba','aba|˅|Mover abajo','mas|+|Ampliar','men|−|Reducir','ini|⟲|Ver completa'].map(s=>{const[a,t,l]=s.split('|');return `<button data-z="${a}" aria-label="${l}" title="${l}">${t}</button>`;}).join('');
+ cont.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const a=b.dataset.z;if(a==='mas')Z.z=Math.min(4,Z.z+.4);if(a==='men')Z.z=Math.max(1,Z.z-.4);if(a==='izq')Z.x+=8;if(a==='der')Z.x-=8;if(a==='arr')Z.y+=8;if(a==='aba')Z.y-=8;if(a==='ini'){Z.z=1;Z.x=0;Z.y=0;}ap();});
+ const mc=img.parentElement;let d=null;mc.onpointerdown=e=>{if(Z.z<=1)return;d={x:e.clientX,y:e.clientY,zx:Z.x,zy:Z.y};mc.setPointerCapture(e.pointerId);};mc.onpointermove=e=>{if(!d)return;const r=mc.getBoundingClientRect();Z.x=d.zx+(e.clientX-d.x)/r.width*100/Z.z;Z.y=d.zy+(e.clientY-d.y)/r.height*100/Z.z;ap();};mc.onpointerup=mc.onpointercancel=()=>d=null;
+ mc.addEventListener('wheel',e=>{e.preventDefault();Z.z=Math.max(1,Math.min(4,Z.z+(e.deltaY<0?.3:-.3)));ap();},{passive:false});
+ return{reset(){Z.z=1;Z.x=0;Z.y=0;ap();}};}
+function pieFoto(n,rot){const k=CRED[String(n)];return (k?`${esc(rot)} · Foto: ${esc(k.t.replace(/\.[a-z]+$/i,''))}, ${esc(k.a)}, ${esc(k.lic)}, Wikimedia Commons.`:'')+' Toque la foto dos veces para verla en grande.';}
+function montarVisor(c,pref){const L=fotos(c);if(!L.length)return;const img=$(pref+'I'),ctl=zoomCtl($(pref+'Z'),img);$(pref+'P').innerHTML=pieFoto(L[0][0],L[0][1]);
+ img.ondblclick=()=>lupa(img.src);
+ document.querySelectorAll(`#${pref}F ~ .miniat button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${pref}F ~ .miniat button`).forEach(x=>x.classList.toggle('on',x===b));const x=L[+b.dataset.i];img.src=`f/m${String(x[0]).padStart(2,'0')}.jpg`;$(pref+'P').innerHTML=pieFoto(x[0],x[1]);ctl.reset();});}
+function lupa(src){$('lupa').classList.remove('oculto');const im=$('lupaFoto').querySelector('img');im.src=src;zoomCtl($('lupaZoom'),im);}
+$('lupaX').onclick=()=>$('lupa').classList.add('oculto');
+addEventListener('keydown',e=>{if(e.key==='Escape')$('lupa').classList.add('oculto');});
+// ---------- preguntas ----------
+const NOMP={bio:'Bioseguridad',gram:'Gram',cult:'Cultivo',pru:'Pruebas',dx:'Identificación',atb:'Antibiograma',tra:'Tratamiento'};
+function preguntas(c,seed){const r=rng(seed);const P=[];
+ P.push({id:'bio',t:'¿Cómo procesa esta muestra?',tipo:'uno',o:mezclar(Object.entries(BIO),r),ok:c.bio,pts:12});
+ if(c.ig!=null||c.g)P.push({id:'gram',t:'¿Qué observa en la tinción de Gram?',tipo:'uno',o:mezclar([[c.g,c.g]].concat(distract(c,'g',r).map(x=>[x,x])),r),ok:c.g,pts:14});
+ if(c.col)P.push({id:'cult',t:'¿Qué describe el cultivo?',tipo:'uno',o:mezclar([[c.col,c.col]].concat(distract(c,'col',r).map(x=>[x,x])),r),ok:c.col,pts:14});
+ const cl=c.pr.filter(p=>p[2]);
+ if(cl.length)P.push({id:'pru',t:'¿Cuáles pruebas pide para confirmar? Marque las que correspondan.',tipo:'multi',o:mezclar(todasPruebas(c,r),r),req:cl.map(p=>p[0]),pts:16});
+ P.push({id:'dx',t:'¿Cuál es el agente identificado?',tipo:'uno',o:mezclar([[c.dx,c.dx]].concat(distract(c,'dx',r).map(x=>[x,x])),r),ok:c.dx,pts:20});
+ if(c.atb.length)P.push({id:'atb',t:'Lea el antibiograma: marque S o R en cada antibiótico.',tipo:'atb',pts:14});
+ P.push({id:'tra',t:'¿Qué conducta elige?',tipo:'uno',o:mezclar([[c.tr,c.tr]].concat(distract(c,'tr',r).map(x=>[x,x])),r),ok:c.tr,pts:c.atb.length?10:24});
+ const tot=P.reduce((a,p)=>a+p.pts,0);P.forEach(p=>p.pts=p.pts*100/tot);
+ return P;}
+function todasPruebas(c,r){const mias=c.pr.map(p=>p[0]);const otras=[];for(const x of mezclar(CASOS.filter(z=>z.id!==c.id),r))for(const p of x.pr)if(!mias.includes(p[0])&&!otras.includes(p[0]))otras.push(p[0]);
+ return mias.concat(otras.slice(0,Math.max(0,8-mias.length))).map(x=>[x,x]);}
+function htmlAtb(c,pre,bloq){return `<div class="preg atb" data-q="atb"><p>Lea el antibiograma: marque S o R en cada antibiótico.</p>
+ ${c.atb.map((a,i)=>`<div class="atbr"><div class="ai"><span class="halo" style="width:${Math.max(16,Math.min(56,(a[2]-6)*2.2))}px;height:${Math.max(16,Math.min(56,(a[2]-6)*2.2))}px"><i></i></span></div>
+ <div class="ad"><b>${esc(a[0])}</b><small>Disco ${esc(a[1])} · halo <b>${a[2]} mm</b> · ${esSR(a)?'corte S ≥ '+a[3]+' mm':'sin corte EUCAST'}</small></div>
+ <div class="sel" data-i="${i}">${esSR(a)?`<button type="button" data-v="S"${bloq?' disabled':''}>S</button><button type="button" data-v="R"${bloq?' disabled':''}>R</button>`:'<small>CLSI VET01</small>'}</div></div>`).join('')}
+ <p class="pie">S: sensible, el halo llega al corte o lo pasa. R: resistente, el halo no llega. Cortes de EUCAST v16.1 (2026) para los antibióticos de uso humano.</p></div>`;}
+function eventosAtb(raiz){raiz.querySelectorAll('.sel').forEach(d=>d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));}));}
+function leerAtb(c,raiz){const v=[];c.atb.forEach((a,i)=>{if(!esSR(a)){v.push(null);return;}const s=raiz.querySelector(`.sel[data-i="${i}"] button.on`);v.push(s?s.dataset.v:undefined);});return v;}
+function marcaAtb(c,raiz,v){c.atb.forEach((a,i)=>{if(!esSR(a))return;const ok=interp(a);raiz.querySelectorAll(`.sel[data-i="${i}"] button`).forEach(b=>{b.disabled=true;b.classList.toggle('bien',b.dataset.v===ok);b.classList.toggle('malr',b.classList.contains('on')&&b.dataset.v!==ok);});});}
+function puntosAtb(c,v){const n=c.atb.filter(esSR).length;if(!n)return 1;let ok=0;c.atb.forEach((a,i)=>{if(esSR(a)&&v[i]===interp(a))ok++;});return ok/n;}
+function htmlPreg(q,pre,c){if(q.tipo==='atb')return htmlAtb(c,pre,false);
+ const tip=q.tipo==='multi'?'checkbox':'radio';
+ return `<div class="preg" data-q="${q.id}"><p>${q.t}</p>${q.o.map(([k,t],i)=>`<label><input type="${tip}" name="${pre}_${q.id}" value="${q.tipo==='multi'?esc(k):i}"><span>${esc(t)}</span></label>`).join('')}</div>`;}
+function leer(q,pre,raiz,c){if(q.tipo==='atb')return leerAtb(c,raiz);
+ if(q.tipo==='multi')return [...raiz.querySelectorAll(`input[name="${pre}_${q.id}"]:checked`)].map(i=>i.value);
+ const s=raiz.querySelector(`input[name="${pre}_${q.id}"]:checked`);return s?q.o[+s.value][0]:null;}
+function marcar(q,pre,raiz,c,v){if(q.tipo==='atb')return marcaAtb(c,raiz,v);
+ raiz.querySelectorAll(`input[name="${pre}_${q.id}"]`).forEach(inp=>{const l=inp.closest('label');inp.disabled=true;
+  if(q.tipo==='multi'){const k=inp.value,bien=q.req.includes(k);l.classList.toggle('bien',inp.checked&&bien);l.classList.toggle('malr',inp.checked&&!bien);l.classList.toggle('falta',!inp.checked&&bien);}
+  else{const x=q.o[+inp.value][0];l.classList.toggle('bien',x===q.ok);l.classList.toggle('malr',inp.checked&&x!==q.ok);}});}
+function puntos(q,v,c){if(q.tipo==='atb')return puntosAtb(c,v)*q.pts;
+ if(q.tipo==='multi'){const hits=v.filter(k=>q.req.includes(k)).length,mal=v.filter(k=>!q.req.includes(k)).length;return Math.max(0,(hits-mal*.5)/q.req.length)*q.pts;}
+ return v===q.ok?q.pts:0;}
+const vacio=(q,v)=>v==null||((q.tipo==='multi')&&!v.length)||(q.tipo==='atb'&&v.some(x=>x===undefined));
+// ---------- práctica ----------
+let esp='perro',caso=null,est=null;
+function llenarEspecies(){$('selEsp').innerHTML=Object.entries(ESP).filter(([k])=>CASOS.some(c=>c.e===k)).map(([k,n])=>`<option value="${k}">${n} (${CASOS.filter(c=>c.e===k).length})</option>`).join('');if(!CASOS.some(c=>c.e===esp))esp=CASOS[0].e;$('selEsp').value=esp;}
+function llenarCasos(){const l=CASOS.filter(c=>c.e===esp);$('selCaso').innerHTML=l.map((c,i)=>`<option value="${c.id}">${i+1}. ${esc(c.t)}</option>`).join('');}
+$('selEsp').onchange=()=>{esp=$('selEsp').value;llenarCasos();elegir($('selCaso').value);};
+$('selCaso').onchange=()=>elegir($('selCaso').value);
+function elegir(id){caso=CASOS.find(c=>c.id===id);$('selCaso').value=id;est={i:0,P:preguntas(caso,Math.floor(Math.random()*1e9)),res:{}};pintar();}
+function cabecera(c){return `<span class="chip">${ESP[c.e]}</span><span class="chip">${esc(c.m)}</span><h2 style="margin-top:4px">${esc(c.t)}</h2><div class="hist"><b>Historia.</b> ${esc(c.h)}</div><div class="hist"><b>Muestra.</b> ${esc(c.m)}</div>`;}
+function labo(c,hasta){let h='';
+ if(hasta>=1&&c.g)h+=`<div class="hist"><b>Gram.</b> ${esc(c.g)}</div>`;
+ if(hasta>=2&&c.col)h+=`<div class="hist"><b>Cultivo.</b> ${esc(c.med)}: ${esc(c.col)}</div>`;
+ if(hasta>=3)h+=`<div class="tbl"><table><thead><tr><th>Prueba</th><th>Resultado</th></tr></thead><tbody>${c.pr.map(p=>`<tr><td>${esc(p[0])}</td><td>${esc(p[1])}</td></tr>`).join('')}</tbody></table></div>`;
+ return h;}
+function nivel(id){return {bio:0,gram:1,cult:2,pru:3,dx:3,atb:3,tra:3}[id]||0;}
+function pintar(){const c=caso,P=est.P,q=P[est.i];
+ const pasos=`<div class="pasos">${P.map((p,i)=>`<span class="${i===est.i?'on':''} ${est.res[p.id]!=null?'ok':''}">${i+1}. ${NOMP[p.id]}</span>`).join('')}<span class="${est.i>=P.length?'on':''}">Resultado</span></div>`;
+ if(est.i>=P.length){const tot=P.reduce((a,p)=>a+(est.res[p.id]||0),0);
+  $('panelCaso').innerHTML=pasos+cabecera(c)+labo(c,3)+`<div class="nota">${Math.round(tot)}/100</div><div class="res">${P.map(p=>`<div>${NOMP[p.id]}<b>${Math.round(est.res[p.id]||0)}/${Math.round(p.pts)}</b></div>`).join('')}</div><div class="msg in"><b>${esc(c.dx)}.</b> ${esc(c.exp)}</div>${c.atb.length?`<div class="msg ok"><b>Conducta:</b> ${esc(c.tr)}</div>`:''}<p class="pie">Fuente: <a href="${esc(c.ref)}" target="_blank" rel="noopener">${esc(fuente(c.ref))}</a></p><div class="acciones"><button class="btn" id="otra">Repetir el caso</button><button class="btn sec" id="sig">Siguiente caso</button></div>`;
+  $('otra').onclick=()=>elegir(c.id);
+  $('sig').onclick=()=>{const l=CASOS.filter(x=>x.e===esp),i=l.findIndex(x=>x.id===c.id);if(i<l.length-1)elegir(l[i+1].id);else{const ks=Object.keys(ESP).filter(k=>CASOS.some(x=>x.e===k));esp=ks[(ks.indexOf(esp)+1)%ks.length];$('selEsp').value=esp;llenarCasos();elegir(CASOS.find(x=>x.e===esp).id);}};
+  window.scrollTo({top:$('panelCaso').offsetTop-10,behavior:'smooth'});return;}
+ const nv=nivel(q.id),conV=nv>=1;
+ $('panelCaso').innerHTML=pasos+`<div class="visor"><div>${cabecera(c)}${labo(c,nv-(q.id==='gram'||q.id==='cult'||q.id==='pru'?1:0))}${conV?visorHTML(c,'pv'):''}</div><div>${htmlPreg(q,'p',c)}<div id="fb"></div><div class="acciones"><button class="btn" id="resp">Responder</button></div></div></div>`;
+ if(conV)montarVisor(c,'pv');
+ if(q.tipo==='atb')eventosAtb($('panelCaso'));
+ $('resp').onclick=()=>{const v=leer(q,'p',$('panelCaso'),c);
+  if(vacio(q,v)){$('fb').innerHTML='<div class="msg er">Complete la respuesta.</div>';return;}
+  marcar(q,'p',$('panelCaso'),c,v);const pt=puntos(q,v,c);est.res[q.id]=pt;let m='';
+  if(q.tipo==='multi'){const falt=q.req.filter(k=>!v.includes(k)),mal=v.filter(k=>!q.req.includes(k));
+   m=pt>=q.pts-.01?'<div class="msg ok">Correcto.</div>':`<div class="msg er">${falt.length?'Faltó pedir: '+falt.map(esc).join(', ')+'. ':''}${mal.length?'No aporta aquí: '+mal.map(esc).join(', ')+'.':''}</div>`;}
+  else if(q.tipo==='atb'){const n=c.atb.filter(esSR).length,ok=Math.round(puntosAtb(c,v)*n);m=ok===n?'<div class="msg ok">Correcto: leyó bien los '+n+'.</div>':`<div class="msg er">Acertó ${ok} de ${n}. Compare cada halo con su corte.</div>`;}
+  else m=pt?'<div class="msg ok">Correcto.</div>':`<div class="msg er">La respuesta es: ${esc(q.id==='bio'?BIO[q.ok]:q.ok)}</div>`;
+  $('fb').innerHTML=m;const b=$('resp');b.textContent=est.i===P.length-1?'Ver el resultado':'Siguiente';b.onclick=()=>{est.i++;pintar();};};}
+function fuente(u){if(u.includes('eucast'))return 'EUCAST, tablas de puntos de corte v16.1';if(u.includes('msdvetmanual'))return 'Manual de Veterinaria MSD';if(u.includes('cornell'))return 'Cornell University, muestras para ántrax';if(u.includes('woah'))return 'OMSA (WOAH), brucelosis';return u;}
+// ---------- examen ----------
+let EX=null;const NEX=6;
+function inicioExamen(){if(window.__demo){$('panelExamen').innerHTML=`<h2>Examen</h2><p>El examen de ${NEX} casos viene con el acceso completo.</p><button class="btn" id="exC">Comprar el acceso</button>`;$('exC').onclick=()=>window.__comprar&&window.__comprar();return;}
+ $('panelExamen').innerHTML=`<h2>Examen</h2><p>${NEX} casos al azar de todas las especies. No verá las respuestas hasta el final. Cada caso vale 100 puntos y la nota es el promedio.</p><button class="btn" id="exI">Empezar</button>`;
+ $('exI').onclick=()=>{const r=rng(Date.now()%1e9);EX={l:mezclar(CASOS,r).slice(0,NEX),i:0,notas:[],s:Math.floor(r()*1e9)};exCaso();};}
+function exCaso(){const c=EX.l[EX.i],P=preguntas(c,EX.s+EX.i),Pn=$('panelExamen');
+ Pn.innerHTML=`<p class="pie">Caso ${EX.i+1} de ${EX.l.length}</p><div class="visor"><div>${cabecera(c)}${labo(c,3)}${visorHTML(c,'ev')}</div><div>${P.map(q=>htmlPreg(q,'e',c)).join('')}<div id="exMsg"></div><div class="acciones"><button class="btn" id="exS">${EX.i<EX.l.length-1?'Siguiente caso':'Terminar'}</button></div></div></div>`;
+ montarVisor(c,'ev');eventosAtb(Pn);
+ $('exS').onclick=()=>{const V=P.map(q=>leer(q,'e',Pn,c));
+  if(V.some((v,i)=>vacio(P[i],v))){$('exMsg').innerHTML='<div class="msg er">Responda todo antes de seguir.</div>';return;}
+  const tot=P.reduce((a,q,i)=>a+puntos(q,V[i],c),0);EX.notas.push({c,tot});EX.i++;
+  if(EX.i<EX.l.length){exCaso();window.scrollTo({top:Pn.offsetTop-10});}else finExamen();};}
+function finExamen(){const n=Math.round(EX.notas.reduce((a,x)=>a+x.tot,0)/EX.notas.length);window.__nota&&window.__nota({modo:'examen',titulo:'Examen de microbiología',nota:n});
+ $('panelExamen').innerHTML=`<h2>Resultado del examen</h2><div class="nota">${n}/100</div><p>${n>=80?'Muy bien.':n>=60?'Aprobado. Repase los casos con menor nota.':'Repase la guía y practique más casos.'}</p><div class="tbl"><table><thead><tr><th>Caso</th><th>Nota</th><th>Agente</th></tr></thead><tbody>${EX.notas.map(x=>`<tr><td>${esc(x.c.t)}</td><td>${Math.round(x.tot)}</td><td>${esc(x.c.dx)}</td></tr>`).join('')}</tbody></table></div><div class="acciones"><button class="btn" id="exO">Hacer otro examen</button></div>`;
+ window.__nota&&window.__nota({modo:'examen',titulo:'Examen de microbiología',nota:n});
+ $('exO').onclick=()=>{EX=null;inicioExamen();};}
+// ---------- guía y créditos ----------
+function pintarGuia(){$('panelGuia').innerHTML=`<h2>Guía de microbiología veterinaria</h2>
+<h3>1. La muestra</h3><ul><li>Se toma antes de empezar el antibiótico y con técnica estéril.</li><li>Orina: por cistocentesis. Leche: después de desinfectar el pezón y descartar los primeros chorros. Absceso: por punción de un absceso cerrado, no del pus que ya drenó. Herida: hisopo del fondo, no de la costra.</li><li>Se envía refrigerada, no congelada, y llega al laboratorio en menos de 24 horas.</li></ul>
+<h3>2. Tinción de Gram</h3><p>Cristal violeta, lugol, alcohol-acetona y safranina. Las Gram positivas quedan moradas y las Gram negativas rosadas. Mire tres cosas: <b>color</b>, <b>forma</b> (coco o bacilo) y <b>agrupación</b> (racimos, cadenas, empalizada).</p>
+<div class="tbl"><table><thead><tr><th>Lo que ve</th><th>Piense en</th></tr></thead><tbody>
+<tr><td>Cocos Gram positivos en racimos</td><td>Staphylococcus</td></tr>
+<tr><td>Cocos Gram positivos en cadenas</td><td>Streptococcus</td></tr>
+<tr><td>Bacilos Gram negativos</td><td>Enterobacterias, Pseudomonas</td></tr>
+<tr><td>Cocobacilos Gram negativos con tinción bipolar</td><td>Pasteurella, Mannheimia</td></tr>
+<tr><td>Bacilos Gram positivos grandes en cadena</td><td>Bacillus, Clostridium</td></tr>
+<tr><td>Bacilos Gram positivos en empalizada o letras chinas</td><td>Corynebacterium</td></tr>
+<tr><td>Bacilos rojos con Ziehl-Neelsen</td><td>Mycobacterium</td></tr></tbody></table></div>
+<h3>3. Medios de cultivo</h3><ul><li><b>Agar sangre:</b> crece casi todo y muestra la hemólisis. Beta: zona clara. Alfa: zona verdosa. Gamma: sin cambio.</li><li><b>MacConkey:</b> solo crecen Gram negativas. Rosadas si fermentan lactosa (E. coli, Klebsiella); incoloras si no (Salmonella, Proteus, Pseudomonas). Pasteurella no crece.</li><li><b>XLD y Hektoen:</b> para Salmonella y Shigella en materia fecal. El centro negro es H₂S.</li><li><b>Löwenstein-Jensen:</b> para micobacterias; demora semanas.</li></ul>
+<h3>4. Pruebas rápidas</h3><ul><li><b>Catalasa:</b> burbujas con agua oxigenada. Separa Staphylococcus (positiva) de Streptococcus (negativa).</li><li><b>Coagulasa:</b> coágulo en plasma. Separa los estafilococos patógenos.</li><li><b>Acetoína (Voges-Proskauer):</b> positiva en S. aureus, negativa en S. pseudintermedius.</li><li><b>Oxidasa:</b> color morado en segundos. Positiva en Pseudomonas y Pasteurella; negativa en enterobacterias.</li><li><b>Indol y ureasa:</b> E. coli es indol positivo; Proteus tiene ureasa fuerte.</li><li><b>CAMP:</b> hemólisis en punta de flecha junto a S. aureus. Positiva en S. agalactiae y Listeria. El CAMP inverso (inhibe la hemólisis) es de Corynebacterium pseudotuberculosis.</li><li><b>Nagler:</b> lecitinasa en agar yema de huevo, para Clostridium perfringens.</li></ul>
+<h3>5. Antibiograma por difusión en disco</h3><ol><li>Suspensión del cultivo puro al 0,5 de McFarland.</li><li>Sembrar en toda la superficie de agar Mueller-Hinton (con 5 % de sangre para los exigentes).</li><li>Poner los discos y llevar a 35 ± 1 °C por 18 ± 2 horas.</li><li>Medir el diámetro del halo en milímetros, incluido el disco, con la placa sobre fondo oscuro.</li><li>Comparar con la tabla: si el halo es mayor o igual al corte S, es sensible; si es menor que el corte R, es resistente.</li></ol>
+<p>Los puntos de corte de este simulador son los de EUCAST v16.1 (2026) para los antibióticos de uso humano. Para los de uso exclusivo veterinario (florfenicol, enrofloxacina, ceftiofur) se usan los del CLSI VET01, que no son los mismos.</p>
+<h3>6. Reglas prácticas</h3><ul><li>Un halo grande no siempre significa un buen tratamiento: debe además llegar al sitio de la infección (vejiga, hueso, pulmón, interior de la célula).</li><li>Un absceso cerrado casi nunca se cura solo con antibiótico: hay que drenarlo.</li><li>En animales de producción se respeta el tiempo de retiro antes de llevar leche, huevos o carne al consumo.</li><li>No se usan antibióticos de última línea humana en veterinaria sin una razón de peso.</li></ul>
+<h3>Fuentes</h3><ul><li><a href="https://www.eucast.org/clinicalbreakpoints" target="_blank" rel="noopener">EUCAST. Tablas de puntos de corte, v16.1 (2026)</a></li><li><a href="https://www.msdvetmanual.com/" target="_blank" rel="noopener">Manual de Veterinaria MSD</a></li><li><a href="https://www.vet.cornell.edu/node/6810" target="_blank" rel="noopener">Cornell University: muestras para ántrax</a></li><li><a href="https://www.woah.org/en/disease/brucellosis/" target="_blank" rel="noopener">OMSA (WOAH): brucelosis</a></li></ul>`;}
+function pintarCred(){const u=[...new Set(CASOS.flatMap(c=>[c.ig,c.ic,c.ix]).filter(x=>x!=null))].sort((a,b)=>a-b);
+ $('panelCred').innerHTML=`<h2>Créditos</h2><p>Las fotografías son reales y vienen de Wikimedia Commons, con licencias libres que permiten el uso comercial (CC BY, CC BY-SA, CC0 o dominio público). Solo se les cambió el tamaño.</p>
+ <p>Cada foto se identifica en su pie con el título original, para que usted vea de qué preparación o cultivo salió. Algunos casos usan la imagen de una especie bacteriana cercana cuando no existe una foto libre de la especie exacta; el pie siempre dice cuál es.</p>
+ <p>Los casos clínicos son simulados. Claude los redactó con base en las fuentes citadas en cada caso (EUCAST y el Manual de Veterinaria MSD, entre otras). Se recomienda que un microbiólogo veterinario los revise antes de usarlos en evaluaciones oficiales.</p>
+ <h3>Fotografías</h3><ul class="creds">${u.map(n=>{const k=CRED[String(n)];return `<li><a href="${esc(k.u)}" target="_blank" rel="noopener">${esc(k.t)}</a> · ${esc(k.a)} · ${esc(k.lic)}</li>`;}).join('')}</ul>
+ <h3>Puntos de corte</h3><p>EUCAST. Breakpoint tables for interpretation of MICs and zone diameters, versión 16.1, válida desde el 24 de junio de 2026.</p>
+ <h3>Contacto</h3><p>soporte@skynetgenesis.com</p>`;}
+function irTab(t){document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));['practica','examen','guia','creditos'].forEach(x=>$('t-'+x).classList.toggle('oculto',x!==t));}
+document.querySelectorAll('nav.tabs button').forEach(b=>b.onclick=()=>irTab(b.dataset.tab));
+window.__iniciar=function(d){CASOS=(d&&d.casos)||N.casos;llenarEspecies();llenarCasos();pintarGuia();pintarCred();EX=null;inicioExamen();elegir(CASOS.find(c=>c.e===esp).id);};
+function barraDemo(n){const d=document.createElement('div');d.id='demobar';d.innerHTML='<span>Demostración gratuita: '+n+'. Compre el acceso por un año para abrirlo completo.</span><button type="button">Comprar</button>';d.querySelector('button').onclick=()=>window.__comprar&&window.__comprar();document.getElementById('top').after(d);}
+(async()=>{if(window.__espera&&!window.__abierto)await new Promise(r=>window.__inicia=r);const d=window.__datos?await window.__datos():null;window.__iniciar(d);if(window.__demo&&d)barraDemo(d.casos.length+' de '+(d.total||21)+' casos');})();
+window.__test={est:()=>({caso:caso&&caso.id,i:est.i,res:est.res}),P:()=>est.P,caso:()=>caso,interp};
+})();
+</script>
+</body>
+</html>
