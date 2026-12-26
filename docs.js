@@ -50,7 +50,7 @@
 (function(){
   function poner(){
     var der=document.querySelector("#menu .dd.der"); if(!der||document.getElementById("dd-adm")) return;
-    der.insertAdjacentHTML("beforebegin",'<div class="dd" id="dd-adm"><button>Administrativo ▾</button><div class="sub"><a href="https://academia-etdh.skynetgenesis.com/administrativo.html"><b>Documentos administrativos</b><small>Privado · solo rectoría (usuario de AcademIA)</small></a><a href="https://academia-etdh.skynetgenesis.com/administrativo.html#manual"><b>Manual de marca</b><small>Privado · sellos, colores, letras y textos</small></a><a href="https://academia-etdh.skynetgenesis.com/administrativo.html#pizarra"><b>Pizarra del equipo</b><small>Privado · fechas y tareas del semestre</small></a></div></div>');
+    der.insertAdjacentHTML("beforebegin",'<div class="dd" id="dd-adm"><button>Administrativo ▾</button><div class="sub" style="left:auto;right:0;min-width:280px"><a href="https://academia-etdh.skynetgenesis.com/administrativo.html"><b>Documentos administrativos</b><small style="display:block;font-size:.78rem;opacity:.75">Privado · solo rectoría (usuario de AcademIA)</small></a><a href="https://academia-etdh.skynetgenesis.com/administrativo.html#manual"><b>Manual de marca</b><small style="display:block;font-size:.78rem;opacity:.75">Privado · sellos, colores, letras y textos</small></a><a href="https://academia-etdh.skynetgenesis.com/administrativo.html#pizarra"><b>Pizarra del equipo</b><small style="display:block;font-size:.78rem;opacity:.75">Privado · fechas y tareas del semestre</small></a></div></div>');
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",poner); else poner();
 })();
