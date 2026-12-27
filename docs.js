@@ -87,3 +87,8 @@ function ir(){css();poner();ajustar();setTimeout(ajustar,400);setTimeout(ajustar
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ir);else ir();
 window.addEventListener("resize",ajustar);window.addEventListener("load",ajustar);
 })();
+
+/* 27 dic 2026: «Campus virtual 2026» (Moodle) solo hasta el 31 dic 2026 y botón AcademIA al lado */
+(function(){var AC="https://academia-etdh.skynetgenesis.com/?ingreso=poliandes";function nuevo(cls){var b=document.createElement("a");b.id="btnAcademia";b.className=cls;b.href=AC;b.textContent="AcademIA";return b;}
+function go(){var fin=new Date()>=new Date("2027-01-01T00:00:00-05:00");document.querySelectorAll('a[href*="campusvirtualpoliandes"]').forEach(function(a){var esBtn=a.classList.contains("btn");if(esBtn&&!document.getElementById("btnAcademia"))a.insertAdjacentElement("afterend",nuevo(a.className));if(fin){a.remove();return;}if(a.textContent.trim()==="Campus virtual")a.textContent="Campus virtual 2026";});}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
