@@ -92,3 +92,21 @@ window.addEventListener("resize",ajustar);window.addEventListener("load",ajustar
 (function(){var AC="https://academia-etdh.skynetgenesis.com/?ingreso=poliandes";function nuevo(cls){var b=document.createElement("a");b.id="btnAcademia";b.className=cls;b.href=AC;b.textContent="AcademIA";return b;}
 function go(){var fin=new Date()>=new Date("2027-01-01T00:00:00-05:00");document.querySelectorAll('a[href*="campusvirtualpoliandes"]').forEach(function(a){var esBtn=a.classList.contains("btn");if(esBtn&&!document.getElementById("btnAcademia"))a.insertAdjacentElement("afterend",nuevo(a.className));if(fin){a.remove();return;}if(a.textContent.trim()==="Campus virtual")a.textContent="Campus virtual 2026";});}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go();})();
+
+/* 28 dic 2026: UNA sola entrada «Entrar a AcademIA» (estudiantes, docentes y funcionarios) y el Moodle 2026 oculto (solo rectoría). SkyNet Genesis. */
+(function(){var U="https://academia-etdh.skynetgenesis.com/?portal=poliandes",T="Entrar a AcademIA";
+function go(){
+document.querySelectorAll('a[href*="campusvirtualpoliandes"]').forEach(function(a){a.remove()});
+document.querySelectorAll('a[href*="academia-etdh.skynetgenesis.com"]').forEach(function(a){var h=a.getAttribute("href")||"";
+if(/matricula|administrativo|antiguo/.test(h))return;
+if(!/[?&](portal|ingreso)=|\.com\/?$/.test(h))return;
+a.href=U;if(/egresad/i.test(a.textContent))return;
+var b=a.querySelector("b");if(b){b.textContent=T;var s=a.querySelector("small");if(s)s.textContent="Estudiantes, docentes y funcionarios"}
+else if(a.id==="btnAcademia"||a.classList.contains("btn")||a.children.length===0)a.textContent=T;
+else{var w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT),n,f=0;while(n=w.nextNode()){if(!f&&n.nodeValue.trim()){n.nodeValue=T;f=1}else if(f&&!/^\s*$/.test(n.nodeValue)&&!(n.parentNode&&n.parentNode.tagName==="SMALL"))n.nodeValue=""}}});
+document.querySelectorAll(".sub,p,div.botones,.acciones").forEach(function(c){var vistos=0;[].slice.call(c.querySelectorAll(':scope>a')).forEach(function(a){if(a.getAttribute("href")===U&&/Entrar a AcademIA/.test(a.textContent)){if(vistos)a.remove();vistos++}})});
+document.querySelectorAll("p,li").forEach(function(e){if(/campus virtual actual \(Moodle\)/i.test(e.textContent)&&e.textContent.length<400)e.textContent="Después de matricularse en línea, toque «Entrar a AcademIA» y entre con su número de documento y la contraseña que creó. Desde AcademIA abre su campus virtual."});
+var cv=document.getElementById("dd-cv27");if(cv&&!cv.dataset.uno){cv.dataset.uno=1;var sb=cv.querySelector(".sub");if(sb)sb.remove();var bt=cv.querySelector("button");if(bt){bt.textContent=T;bt.addEventListener("click",function(){location.href=U})}}
+}
+function ir(){go();setTimeout(go,50);setTimeout(go,600)}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ir);else ir();})();
